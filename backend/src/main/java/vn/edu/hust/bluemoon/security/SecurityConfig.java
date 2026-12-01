@@ -58,6 +58,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/health", "/api/v1/auth/csrf", "/api/v1/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/apartments", "/api/v1/apartments/**").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers("/api/v1/apartments", "/api/v1/apartments/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/campaigns").hasAnyRole("ADMIN", "CASHIER")
+                .requestMatchers("/api/v1/campaigns", "/api/v1/campaigns/**", "/api/v1/residents/{id}/residency-events").hasRole("ADMIN")
                 .requestMatchers("/api/v1/households", "/api/v1/households/**", "/api/v1/residents").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/v1/fee-types").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/fee-types").hasRole("ADMIN")
