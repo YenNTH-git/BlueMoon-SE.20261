@@ -25,6 +25,13 @@
 8. Xác minh nhánh từ xa đã nhận commit.
 9. Tiếp tục phần công việc tiếp theo.
 
+### Phân công và ghi nhận đóng góp
+
+- Lập kế hoạch theo story, độ phức tạp và thời gian dự kiến của ba thành viên. Có thể dùng tỷ lệ 3–3–4 theo từng đợt, luân phiên phần lớn hơn tùy năng lực và lịch của nhóm. Xem lại tại Sprint Review dựa trên việc đã bàn giao và khối lượng còn lại.
+- Số commit dùng để đối chiếu lịch sử. Phân bổ công việc dựa trên đóng góp thực tế, gồm triển khai, kiểm thử, tài liệu và review. Mỗi phần việc có người phụ trách và tiêu chí nghiệm thu rõ ràng.
+- Trước khi commit, kiểm tra danh tính tác giả Git. Dùng tên và email đã được thành viên xác nhận, có thể dùng địa chỉ GitHub noreply. Khi làm việc thay mặt một thành viên, chỉ dùng danh tính người đó khi có xác nhận quyền thực hiện và tác giả thực tế. Chỉ thêm Co-authored-by khi có đồng tác giả thực sự và đã xác nhận danh tính.
+- Không chia nhỏ giả tạo, gán lại tác giả hoặc sửa lịch sử để đạt tỷ lệ. Nếu danh tính chưa rõ, xác nhận với thành viên trước khi ghi công.
+
 ### An toàn Git
 
 - Giữ nguyên repository và remote origin hiện tại. Không force push, xóa lịch sử hoặc giả mạo tác giả hay thời gian commit.
