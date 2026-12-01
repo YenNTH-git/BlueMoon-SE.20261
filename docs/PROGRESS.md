@@ -37,3 +37,8 @@ Theo dõi [yêu cầu](REQUIREMENTS.md), [kiến trúc](ARCHITECTURE.md) và [qu
 - US02-AC01/02 và US03-AC01/02 đã qua smoke test REST với MySQL 26.10 trên cổng 33306. V4 thêm auth_revision để hủy phiên khi đổi mật khẩu, vai trò hoặc trạng thái. SQL xác nhận tài khoản có người cấp, mật khẩu BCrypt và migration thành công.
 - API kiểm tra dữ liệu, chặn trùng, từ chối thủ quỹ truy cập quản trị, chặn thay đổi quyền của chính mình và vô hiệu phiên cũ. Edge headless đã thử chuyển hướng, đăng nhập và tạo tài khoản qua giao diện.
 - Tạm dùng chính sách mật khẩu như lúc khởi tạo quản trị và trạng thái ACTIVE khi cấp tài khoản. Giữ nguyên trạng thái duyệt nghiệp vụ trong Backlog. US24 chưa nghiệm thu AC cấu hình đơn giá (Sprint 2).
+
+## Sprint 1 · Căn hộ
+
+- US05-AC01/02 đã qua smoke test REST với MySQL 33306. Kiểm tra tạo căn và hộ trong cùng giao dịch, trùng mã, diện tích không hợp lệ, bộ lọc, chi tiết, cập nhật trạng thái và lưu dữ liệu qua truy vấn SQL.
+- Edge đã thử tạo căn kèm hộ, lọc, xem chi tiết và cập nhật. Thủ quỹ chỉ nhận mã và ID căn. Bộ lọc phục vụ danh sách Sprint 1, chưa nghiệm thu tìm kiếm mở rộng US09.

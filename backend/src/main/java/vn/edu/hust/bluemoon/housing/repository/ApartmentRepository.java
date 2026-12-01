@@ -1,0 +1,12 @@
+package vn.edu.hust.bluemoon.housing.repository;
+
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.*;
+import vn.edu.hust.bluemoon.housing.entity.Apartment;
+
+public interface ApartmentRepository extends JpaRepository<Apartment, Long>, JpaSpecificationExecutor<Apartment> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Apartment a where a.id = :id")
+    Optional<Apartment> lockById(long id);
+}

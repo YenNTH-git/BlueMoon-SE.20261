@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.context.annotation.*;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.*;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -55,6 +56,8 @@ public class SecurityConfig {
             .csrf(config -> config.csrfTokenRepository(csrf))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/health", "/api/v1/auth/csrf", "/api/v1/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/apartments", "/api/v1/apartments/**").hasAnyRole("ADMIN", "CASHIER")
+                .requestMatchers("/api/v1/apartments", "/api/v1/apartments/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/accounts", "/api/v1/accounts/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/me/password", "/api/v1/me", "/api/v1/auth/logout").hasAnyRole("ADMIN", "CASHIER")
                 .anyRequest().denyAll())

@@ -1,0 +1,31 @@
+package vn.edu.hust.bluemoon.housing.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "households")
+public class Household {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "apartment_id")
+    private Apartment apartment;
+    private String label;
+    private LocalDate startedOn;
+    private LocalDate endedOn;
+
+    protected Household() {}
+
+    public Household(Apartment apartment, String label, LocalDate startedOn) {
+        this.apartment = apartment;
+        this.label = label;
+        this.startedOn = startedOn;
+    }
+
+    public Long id() { return id; }
+    public Apartment apartment() { return apartment; }
+    public String label() { return label; }
+    public LocalDate startedOn() { return startedOn; }
+    public LocalDate endedOn() { return endedOn; }
+}

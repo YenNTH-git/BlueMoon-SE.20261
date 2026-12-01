@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, sessionAction } from '../api/client';
 
-export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, actions }) {
+export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, actions, payload = (input) => input }) {
   const [query, setQuery] = useState({});
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
@@ -43,7 +43,7 @@ export default function Management({ title, description, endpoint, filters = [],
         data[field.name] = field.parse ? field.parse(input[field.name]) : input[field.name];
         return data;
       }, {});
-      await sessionAction(endpoint + (form.id ? '/' + form.id : ''), values, form.id ? 'PATCH' : 'POST');
+      await sessionAction(endpoint + (form.id ? '/' + form.id : ''), payload(values), form.id ? 'PATCH' : 'POST');
       setForm(null);
       setSelected(null);
       setFeedback({ message: 'Đã lưu dữ liệu.' });
@@ -83,7 +83,7 @@ export default function Management({ title, description, endpoint, filters = [],
       <h2>{form.id ? 'Cập nhật thông tin' : 'Thêm mới'}</h2>
       <div className="management-fields">{fields(form).map((field) =>
         <Field key={field.name} field={field} value={field.read ? field.read(form) : form[field.name]}
-          error={feedback?.fields?.[field.name]} />)}</div>
+          error={feedback?.fields?.[field.errorKey ?? field.name]} />)}</div>
       <div className="management-actions">
         <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu'}</button>
         <button type="button" className="outline" disabled={busy} onClick={() => { setForm(null); setFeedback(null); }}>Hủy</button>

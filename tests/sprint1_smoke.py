@@ -78,14 +78,55 @@ def accounts(base, admin):
     print("Accounts: create, duplicate, validation, authorization, profile, role, status and password passed")
 
 
+def apartments(base, admin):
+    code = "DEMO-" + uuid.uuid4().hex[:10]
+    payload = {"code": code, "floor": 2, "areaM2": "70.25", "active": True,
+               "household": {"label": "Hộ kiểm thử", "startedOn": "2026-12-01"}}
+    assert admin.call("/apartments", 400, "POST", {**payload, "areaM2": "0"})
+    bad = admin.call("/apartments", 400, "POST", {**payload, "household": {"label": "Demo"}})
+    assert "household.startedOn" in bad["fieldErrors"]
+    apartment = admin.call("/apartments", 201, "POST", payload)
+    path = "/apartments/" + apartment["id"]
+    assert apartment["household"]["label"] == "Hộ kiểm thử"
+    assert admin.call(path)["areaM2"] == "70.25"
+    admin.call("/apartments", 409, "POST", payload)
+    assert admin.call("/apartments?code=" + code + "&floor=2&active=true")["total"] == 1
+    assert admin.call("/apartments?code=" + code + "&floor=9")["total"] == 0
+    update = {key: value for key, value in payload.items() if key != "household"}
+    assert admin.call(path, 200, "PATCH", {**update, "active": False})["active"] is False
+    admin.call("/apartments/0", 404)
+    cashier = login_cashier(base, admin)
+    assert set(cashier.call(path)) == {"id", "code"}
+    assert set(cashier.call("/apartments?code=" + code)["items"][0]) == {"id", "code"}
+    cashier.call("/apartments?floor=2", 403)
+    cashier.call("/apartments", 403, "POST", payload)
+    cashier.call(path, 403, "PATCH", update)
+    print("Apartments: atomic household create, duplicate, validation, filters, update and redaction passed")
+    return apartment
+
+
+def login_cashier(base, admin):
+    login = "demo_" + uuid.uuid4().hex[:12]
+    password = secrets.token_urlsafe(24)
+    admin.call("/accounts", 201, "POST", {
+        "login": login, "displayName": "Thủ quỹ kiểm thử", "role": "CASHIER", "initialPassword": password,
+    })
+    cashier = Client(base)
+    cashier.login(login, password)
+    return cashier
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:15173")
-    parser.add_argument("--module", choices=["accounts"], default="accounts")
+    parser.add_argument("--module", choices=["accounts", "apartments", "all"], default="all")
     args = parser.parse_args()
     admin = Client(args.base)
     admin.login(os.environ["SMOKE_ADMIN_LOGIN"], os.environ["SMOKE_ADMIN_PASSWORD"])
-    accounts(args.base, admin)
+    if args.module in ("accounts", "all"):
+        accounts(args.base, admin)
+    if args.module in ("apartments", "all"):
+        apartments(args.base, admin)
 
 
 if __name__ == "__main__":

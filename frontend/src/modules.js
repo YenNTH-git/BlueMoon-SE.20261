@@ -6,7 +6,7 @@ import {
 export const overview = { path: '/', label: 'Tổng quan', icon: LayoutDashboard };
 export const groups = [
   { title: 'QUẢN LÝ CƯ TRÚ', modules: [
-    { path: '/can-ho', label: 'Căn hộ', icon: Building2, sprint: 1, detail: 'Hồ sơ căn hộ, diện tích và hộ gia đình.' },
+    { path: '/can-ho', ready: true, label: 'Căn hộ', icon: Building2, sprint: 1, detail: 'Hồ sơ căn hộ, diện tích và hộ gia đình.' },
     { path: '/nhan-khau', label: 'Nhân khẩu', icon: UsersRound, sprint: 1, detail: 'Hồ sơ nhân khẩu và lịch sử biến động cư trú.' },
   ] },
   { title: 'THU PHÍ & ĐÓNG GÓP', modules: [
