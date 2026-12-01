@@ -1,0 +1,72 @@
+package vn.edu.hust.bluemoon.security;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.springframework.context.annotation.*;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.*;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import vn.edu.hust.bluemoon.common.dto.ApiError;
+
+@Configuration
+@EnableMethodSecurity
+public class SecurityConfig {
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    @Bean
+    AuthenticationManager authenticationManager(UserDetailsService users, PasswordEncoder encoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService(users);
+        provider.setPasswordEncoder(encoder);
+        return new ProviderManager(provider);
+    }
+
+    @Bean
+    HttpSessionSecurityContextRepository securityContexts() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    @Bean
+    HttpSessionCsrfTokenRepository csrfTokens() {
+        return new HttpSessionCsrfTokenRepository();
+    }
+
+    @Bean
+    SecurityFilterChain api(HttpSecurity http, HttpSessionSecurityContextRepository contexts,
+            HttpSessionCsrfTokenRepository csrf, ObjectMapper json) throws Exception {
+        return http
+            .securityContext(config -> config.securityContextRepository(contexts))
+            .requestCache(cache -> cache.disable())
+            .csrf(config -> config.csrfTokenRepository(csrf))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/v1/health", "/api/v1/auth/csrf", "/api/v1/auth/login").permitAll()
+                .requestMatchers("/api/v1/me", "/api/v1/auth/logout").hasAnyRole("ADMIN", "CASHIER")
+                .anyRequest().denyAll())
+            .exceptionHandling(errors -> errors
+                .authenticationEntryPoint((req, res, ex) ->
+                    writeError(res, json, 401, "AUTH_REQUIRED", "Bạn cần đăng nhập."))
+                .accessDeniedHandler((req, res, ex) ->
+                    writeError(res, json, 403, "ACCESS_DENIED", "Yêu cầu bị từ chối.")))
+            .logout(logout -> logout.disable())
+            .build();
+    }
+
+    private void writeError(HttpServletResponse response, ObjectMapper json, int status,
+            String code, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        json.writeValue(response.getOutputStream(), ApiError.of(code, message));
+    }
+}
