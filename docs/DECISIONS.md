@@ -1,0 +1,33 @@
+# Quyết định và câu hỏi mở
+
+Đề xuất ngày 01/12/2026, chờ nhóm duyệt.
+
+| ID | Lựa chọn | Lý do |
+| --- | --- | --- |
+| D01 | Modular monolith, SPA cùng origin, Spring Security session và CSRF | Phù hợp MySQL local và kiểm soát quyền tập trung |
+| D02 | Dùng Vite, Flyway và cấu hình qua biến môi trường | Scaffold và schema có thể tái lập. Chốt phiên bản ở Sprint 1 |
+| D03 | Quản trị viên cấp tài khoản | Cách hiểu tạm của luồng đăng ký theo US02 |
+| D04 | Nháp/chốt, snapshot và sổ từng phần | Giữ giá lịch sử và số dư nhất quán |
+| D05 | Thông báo xem/in kỳ chốt. Mỗi lần thu một khoản hoặc một đợt/hộ | Phù hợp cách hiểu tạm của Raw Log |
+| D06 | US25–27 sau v1 | Giữ MoSCoW gốc. Không tính xe, tiện ích vào nợ v1 |
+| D07 | Mã thao tác và bút toán đảo | Hỗ trợ US19, TS05, US18 và US21 |
+
+| Mốc | Câu hỏi cần xác nhận | Nguồn |
+| --- | --- | --- |
+| Sprint 1 | Cấp tài khoản hay tự đăng ký, trạng thái ban đầu, quyền BQT/thủ quỹ, mật khẩu và thời hạn phiên | RAW-019, 021, 022, 029, 036–037 |
+| Sprint 1 | Trường hộ/cư dân tối thiểu, chủ sở hữu nhiều căn, liên kết hộ và giới hạn dữ liệu | RAW-001–003, 043 |
+| Sprint 2 | Đơn giá thực tế, làm tròn, ngày hiệu lực/đến hạn và căn trống. Dải 2.500–16.500 và “từ 7.000” là tham chiếu | RAW-008–009, 011, 028 |
+| Sprint 2 | Biến động hồi tố, ngày tương lai, đợt tạm trú/vắng chồng lấn, kênh thông báo và quy tắc đợt góp | RAW-004–005, 010, 012 |
+| Sprint 3 | Phương thức thu, vượt dư, tiêu chí trùng, thu nhiều kỳ và sửa sai. Đề xuất từ chối vượt dư | RAW-013, 026–027, 030 |
+| Sprint 3–4 | Lịch backup và RPO/RTO, SLA, phạm vi xuất/lưu giữ, mẫu biên nhận và chỉ tiêu báo cáo | RAW-006, 014, 018, 025, 031, 039–043 |
+| Sprint 4 | Hạ tầng đo p95, trình duyệt và kích thước hỗ trợ | TS02, TS06 |
+| Sau v1 | Xác minh “1.200.000 nghìn đồng” cho ô tô và nguồn dữ liệu thu hộ | RAW-023–024 |
+
+US12 được giữ ở Sprint 2 theo Backlog, với ghi thu thật trong Sprint 3. Xếp US18 trong Sprint 4 để có bằng chứng US21-AC02. Mẫu đăng ký công khai, ERD mở rộng và ca kiểm thử trong tài liệu môn học là ví dụ tham khảo.
+
+## Triển khai nền tảng
+
+- Dùng schema `bluemoon_db` theo yêu cầu triển khai. Tách tài khoản runtime và Flyway để giới hạn quyền. Cổng mặc định 3306. Instance 33306 chỉ phục vụ kiểm thử cô lập.
+- Phiên timeout 30 phút và vai trò kỹ thuật `ADMIN`, `CASHIER` là mặc định triển khai. Quy trình cấp tài khoản, giới hạn thử đăng nhập, chính sách mật khẩu và ma trận quyền chi tiết vẫn cần duyệt. Tạo tài khoản đầu tiên là thao tác khởi tạo local có bật cờ rõ ràng.
+- V1–V3 trong Flyway là schema nền theo thiết kế, chưa mở API nghiệp vụ tương ứng. Nếu các giả định thay đổi sau review, thêm migration mới để bảo toàn lịch sử.
+- Chọn Spring Boot 3.4.3 theo nền template và Vite cho frontend. Flyway đi kèm Spring Boot cảnh báo phiên bản MySQL 26.10 mới hơn dải hỗ trợ chính thức của bản Flyway này. Kết quả thử thành công trên instance cục bộ được ghi ở PROGRESS.

@@ -1,0 +1,30 @@
+# Tiến độ BlueMoon
+
+## 01/12/2026 · Sprint 0
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| Kiểm kê | Có docs gốc, template, Microsoft và Git chưa có commit. MySQL2610 ở trạng thái Running khi kiểm tra |
+| Nguồn | Trích xuất lớp văn bản của 3 PDF (3, 3 và 117 trang) và tất cả ô có dữ liệu của 7 sheet. Các ảnh và hình minh họa nhúng PDF chưa được rà soát đầy đủ |
+| Template | Đọc tĩnh cấu trúc, cấu hình phụ thuộc, frontend routes/API và các lớp nghiệp vụ backend liên quan |
+| Hồ sơ | 9 file Markdown, thiết kế và kế hoạch chờ nhóm duyệt |
+| Sprint 1–4 | Chưa triển khai. Chưa có schema, API hay giao diện chạy được của BlueMoon |
+| Runtime | Chưa chạy template hoặc ứng dụng. Chưa xác minh phiên bản MySQL qua SQL |
+
+Theo dõi [yêu cầu](REQUIREMENTS.md), [kiến trúc](ARCHITECTURE.md) và [quyết định](DECISIONS.md). Khi chạy Sprint, ghi ngày, story/AC, trạng thái, bằng chứng test hoặc lý do còn mở.
+
+## 01/12/2026 · Nền tảng Sprint 1
+
+| Hạng mục | Kết quả |
+| --- | --- |
+| Rà soát hình PDF | Xem trực tiếp trang 42, 44, 46, 50, 57, 63, 74–76 và 98 của Tài liệu bài tập. Dùng bố cục đầu–trái–thân và các luồng tách thu bắt buộc/đóng góp để đối chiếu. Kiểu tiền và bảng hóa đơn mẫu chỉ là tham chiếu, schema theo DATABASE.md |
+| Backend | Java 17.0.12, Spring Boot 3.4.3, Maven Wrapper 3.9.9. Clean package thành công sau khi dừng tiến trình cũ đang khóa JAR trên Windows |
+| Frontend | Cài được dependency, npm ls hợp lệ, Vite build thành công. Route tổng quan và căn hộ trả trang SPA. Edge headless render giao diện và trạng thái API/MySQL đã kết nối |
+| API và phiên | Health 200 trực tiếp và qua proxy. Chưa đăng nhập trả 401 với /me. Ghi thiếu CSRF trả 403, dữ liệu rỗng trả 400, mật khẩu sai trả 401, đăng nhập đúng trả ROLE_ADMIN. Token cũ bị từ chối sau đăng nhập. Đăng xuất trả 204, /me sau đó trả 401 |
+| MySQL và Flyway | Instance MySQL 26.10.0 cô lập trên 127.0.0.1:33306. Runtime dùng tài khoản DML, Flyway dùng tài khoản migration riêng. V1–V3 đều thành công, tổng 14 bảng gồm lịch sử Flyway. Khởi động lại xác thực 3 migration và không chạy lại. Mật khẩu quản trị mẫu lưu dạng BCrypt |
+| MySQL2610 | Service chạy và lắng nghe TCP 3306. MySQL trả 1045 khi thử tài khoản ứng dụng không có mật khẩu. Chưa cấp quyền hoặc chạy migration trên service này |
+| Git | Đã xác minh ignore tài liệu gốc, template, Microsoft, thư mục nội bộ, cache, build và tệp bí mật. |
+
+Đăng nhập và kiểm tra phiên là nền cho US01/TS01. US24 mới có khung quyền kỹ thuật, các quyền nghiệp vụ chưa được nghiệm thu. US02, US03, US05, US06 và US10 vẫn còn trong Sprint 1. Các module thu phí, cư trú, báo cáo và quản trị tài khoản đang ở trạng thái điều hướng. Kiểm thử ở trên là smoke test thực tế, Maven hiện chưa có bộ test tự động.
+
+- MySQL2610 trên cổng `3306` chưa được cấu hình hoàn chỉnh cho BlueMoon. Việc kết nối ứng dụng và xác minh migration mới được thực hiện trên instance kiểm thử cô lập cổng `33306`.
