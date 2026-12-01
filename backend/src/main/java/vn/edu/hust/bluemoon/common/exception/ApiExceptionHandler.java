@@ -30,6 +30,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(ApiError.of("INVALID_JSON", "Nội dung JSON không hợp lệ."), headers, status);
     }
 
+    @ExceptionHandler(ApiException.class)
+    ResponseEntity<ApiError> applicationError(ApiException exception) {
+        return ResponseEntity.status(exception.status()).body(ApiError.of(exception.code(), exception.getMessage()));
+    }
+
     @ExceptionHandler(DataAccessException.class)
     ResponseEntity<ApiError> databaseUnavailable() {
         return ResponseEntity.status(503).body(ApiError.of("DATABASE_UNAVAILABLE", "Cơ sở dữ liệu chưa sẵn sàng."));

@@ -31,3 +31,9 @@ Theo dõi [yêu cầu](REQUIREMENTS.md), [kiến trúc](ARCHITECTURE.md) và [qu
 
 - Nhóm xác nhận MySQL2610 cổng `3306`, Flyway và backend cổng `8080` đã khởi động thành công. Kiểm tra trực tiếp service MySQL2610 đang chạy và tiến trình nghe cổng 8080 có kết nối TCP tới MySQL cổng 3306. Health API trả HTTP 200 với `{"status":"UP","database":"UP"}`.
 - Việc chạy Flyway trên cổng `3306` được ghi theo xác nhận của nhóm. Bằng chứng kiểm thử trước đó về từng migration V1–V3 vẫn thuộc instance kiểm thử cổng `33306`. Backend hiện tại được giữ chạy trong suốt lượt kiểm tra.
+
+## 01/12/2026 · Sprint 1, tài khoản
+
+- US02-AC01/02 và US03-AC01/02 đã qua smoke test REST với MySQL 26.10 trên cổng 33306. V4 thêm auth_revision để hủy phiên khi đổi mật khẩu, vai trò hoặc trạng thái. SQL xác nhận tài khoản có người cấp, mật khẩu BCrypt và migration thành công.
+- API kiểm tra dữ liệu, chặn trùng, từ chối thủ quỹ truy cập quản trị, chặn thay đổi quyền của chính mình và vô hiệu phiên cũ. Edge headless đã thử chuyển hướng, đăng nhập và tạo tài khoản qua giao diện.
+- Tạm dùng chính sách mật khẩu như lúc khởi tạo quản trị và trạng thái ACTIVE khi cấp tài khoản. Giữ nguyên trạng thái duyệt nghiệp vụ trong Backlog. US24 chưa nghiệm thu AC cấu hình đơn giá (Sprint 2).

@@ -1,8 +1,9 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Login from './features/Login';
+import Accounts from './features/Accounts';
 import Overview from './features/Overview';
 import { api, sessionAction } from './api/client';
 import { modules } from './modules';
@@ -19,13 +20,27 @@ function Placeholder({ item }) {
 }
 
 function App() {
-  const [session, setSession] = useState(null);
+  const [session, setSession] = useState(undefined);
   const [notice, setNotice] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
-    api('/me', { signal: controller.signal }).then(setSession).catch(() => {});
+    api('/me', { signal: controller.signal }).then(setSession).catch(() => { if (!controller.signal.aborted) setSession(null); });
     return () => controller.abort();
   }, []);
+
+  const isAdmin = session?.authorities.includes('ROLE_ADMIN');
+
+  function protectedPage(element, adminOnly = false) {
+    if (session === undefined) return <p role="status">Đang kiểm tra phiên…</p>;
+    if (!session) return <Navigate to="/dang-nhap" replace />;
+    if (adminOnly && !isAdmin) return <p role="alert" className="notice">Bạn không có quyền truy cập phân hệ này.</p>;
+    return element;
+  }
+
+  function passwordChanged() {
+    setSession(null);
+    setNotice({ message: 'Đã đổi mật khẩu. Vui lòng đăng nhập lại.' });
+  }
 
   async function logout() {
     try {
@@ -45,7 +60,8 @@ function App() {
       <Route element={<Layout session={session} onLogout={logout} />}>
         <Route index element={<Overview />} />
         <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} />} />
-        {modules.map((item) => <Route key={item.path} path={item.path} element={<Placeholder item={item} />} />)}
+        <Route path="/tai-khoan" element={protectedPage(<Accounts isAdmin={isAdmin} onPasswordChanged={passwordChanged} />)} />
+        {modules.filter((item) => item.path !== '/tai-khoan').map((item) => <Route key={item.path} path={item.path} element={<Placeholder item={item} />} />)}
         <Route path="*" element={<section className="panel placeholder"><h1>Không tìm thấy trang</h1><Link to="/">Về tổng quan</Link></section>} />
       </Route>
     </Routes>

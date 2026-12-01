@@ -15,15 +15,16 @@ export async function api(path, options = {}) {
   if (!response.ok || body === null) {
     const error = new Error(body?.message || 'Máy chủ chưa trả về dữ liệu hợp lệ.');
     error.status = response.status;
+    error.fieldErrors = body?.fieldErrors;
     throw error;
   }
   return body;
 }
 
-export async function sessionAction(path, body) {
+export async function sessionAction(path, body, method = 'POST') {
   const csrf = await api('/auth/csrf');
   return api(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
     body: body === undefined ? undefined : JSON.stringify(body),
   });

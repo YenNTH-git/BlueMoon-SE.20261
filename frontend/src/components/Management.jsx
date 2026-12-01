@@ -1,0 +1,127 @@
+import { useEffect, useState } from 'react';
+import { api, sessionAction } from '../api/client';
+
+export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, actions }) {
+  const [query, setQuery] = useState({});
+  const [page, setPage] = useState(0);
+  const [version, setVersion] = useState(0);
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const [selected, setSelected] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({ page, ...query });
+    setLoading(true);
+    setError('');
+    api(endpoint + '?' + params, { signal: controller.signal })
+      .then(setResult)
+      .catch((problem) => { if (problem.name !== 'AbortError') setError(problem.message); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [endpoint, page, query, version]);
+
+  function search(event) {
+    event.preventDefault();
+    const nonempty = [...new FormData(event.currentTarget)].filter(([, value]) => value !== '');
+    setPage(0);
+    setQuery(Object.fromEntries(nonempty));
+  }
+
+  async function save(event) {
+    event.preventDefault();
+    if (form.id && !window.confirm('Xác nhận lưu thay đổi?')) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const input = Object.fromEntries(new FormData(event.currentTarget));
+      const values = fields(form).reduce((data, field) => {
+        data[field.name] = field.parse ? field.parse(input[field.name]) : input[field.name];
+        return data;
+      }, {});
+      await sessionAction(endpoint + (form.id ? '/' + form.id : ''), values, form.id ? 'PATCH' : 'POST');
+      setForm(null);
+      setSelected(null);
+      setFeedback({ message: 'Đã lưu dữ liệu.' });
+      setVersion((value) => value + 1);
+    } catch (problem) {
+      setFeedback({ message: problem.message, fields: problem.fieldErrors, error: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function showDetail(row) {
+    try {
+      setSelected(await api(endpoint + '/' + row.id));
+    } catch (problem) {
+      setFeedback({ message: problem.message, error: true });
+    }
+  }
+
+  function openForm(row) {
+    setFeedback(null);
+    setSelected(null);
+    setForm(row);
+  }
+
+  return <section className="panel management">
+    <div className="management-head">
+      <div><h1>{title}</h1><p>{description}</p></div>
+      {!readOnly && <button className="primary" onClick={() => openForm({})}>Thêm mới</button>}
+    </div>
+    {filters.length > 0 && <form className="management-filters" onSubmit={search}>
+      {filters.map((field) => <Field key={field.name} field={field} />)}
+      <button className="outline">Tìm kiếm</button>
+    </form>}
+    {feedback && <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'notice' : 'success'}>{feedback.message}</p>}
+    {form && <form className="management-form" key={form.id ?? 'new'} onSubmit={save}>
+      <h2>{form.id ? 'Cập nhật thông tin' : 'Thêm mới'}</h2>
+      <div className="management-fields">{fields(form).map((field) =>
+        <Field key={field.name} field={field} value={field.read ? field.read(form) : form[field.name]}
+          error={feedback?.fields?.[field.name]} />)}</div>
+      <div className="management-actions">
+        <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu'}</button>
+        <button type="button" className="outline" disabled={busy} onClick={() => { setForm(null); setFeedback(null); }}>Hủy</button>
+      </div>
+    </form>}
+    {selected && <div className="management-form">
+      <h2>Chi tiết</h2>
+      <dl>{detail.map(([label, read]) => <div key={label}><dt>{label}</dt><dd>{read(selected) ?? '—'}</dd></div>)}</dl>
+      <button className="outline" onClick={() => setSelected(null)}>Đóng</button>
+    </div>}
+    {loading ? <p role="status">Đang tải dữ liệu…</p> : error ?
+      <p role="alert" className="notice">{error} <button className="outline" onClick={() => setVersion(version + 1)}>Thử lại</button></p> :
+      !result?.items.length ? <p>Không tìm thấy dữ liệu.</p> : <div className="table-scroll">
+        <table><thead><tr>{columns.map(([label]) => <th key={label} scope="col">{label}</th>)}
+          {(!readOnly || detail || actions) && <th scope="col">Thao tác</th>}</tr></thead>
+          <tbody>{result.items.map((row) => <tr key={row.id}>
+            {columns.map(([label, read]) => <td key={label}>{read(row) ?? '—'}</td>)}
+            {(!readOnly || detail || actions) && <td><div className="management-actions">
+              {detail && <button className="outline" onClick={() => showDetail(row)}>Chi tiết</button>}
+              {!readOnly && <button className="outline" onClick={() => openForm(row)}>Sửa</button>}
+              {actions?.(row)}
+            </div></td>}
+          </tr>)}</tbody></table>
+      </div>}
+    {result?.total > result?.size && <div className="management-actions pagination">
+      <button className="outline" disabled={page === 0 || loading} onClick={() => setPage(page - 1)}>Trang trước</button>
+      <span>Trang {page + 1} / {Math.ceil(result.total / result.size)}</span>
+      <button className="outline" disabled={(page + 1) * result.size >= result.total || loading} onClick={() => setPage(page + 1)}>Trang sau</button>
+    </div>}
+  </section>;
+}
+
+export function Field({ field, value, error }) {
+  const { name, label, options, type = 'text', required, min, maxLength, minLength, step, pattern } = field;
+  const control = { name, required, defaultValue: value ?? field.defaultValue ?? '', 'aria-invalid': error ? true : undefined };
+  return <label><span>{label}</span>
+    {options ? <select {...control}>{options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select>
+      : <input {...control} type={type} min={min} maxLength={maxLength} minLength={minLength} step={step} pattern={pattern} />}
+    {error && <small role="alert">{error}</small>}
+  </label>;
+}

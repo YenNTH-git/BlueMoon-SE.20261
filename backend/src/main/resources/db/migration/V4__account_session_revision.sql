@@ -1,0 +1,1 @@
+ALTER TABLE accounts ADD COLUMN auth_revision BIGINT NOT NULL DEFAULT 0;

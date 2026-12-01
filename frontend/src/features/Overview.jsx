@@ -53,7 +53,7 @@ export default function Overview() {
         {modules.map((item) => <Link className="tile panel" key={item.path} to={item.path}>
           <div className="tile-top"><span className="heading-icon"><item.icon size={21} /></span><ArrowUpRight size={17} aria-hidden="true" /></div>
           <h3>{item.label}</h3><p>{item.detail}</p>
-          <span className="pending-label">Chưa triển khai</span>
+          <span hidden={item.ready} className="pending-label">Chưa triển khai</span>
         </Link>)}
       </div>
     </section>

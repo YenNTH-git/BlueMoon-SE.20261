@@ -17,7 +17,7 @@ export const groups = [
     { path: '/bao-cao', label: 'Báo cáo', icon: ChartNoAxesColumnIncreasing, sprint: 4, detail: 'Thống kê phí bắt buộc và đóng góp theo đợt.' },
   ] },
   { title: 'HỆ THỐNG', modules: [
-    { path: '/tai-khoan', label: 'Tài khoản', icon: ShieldCheck, sprint: 1, detail: 'Cấp tài khoản và quản lý quyền cho nhân sự.' },
+    { path: '/tai-khoan', ready: true, label: 'Tài khoản', icon: ShieldCheck, sprint: 1, detail: 'Cấp tài khoản và quản lý quyền cho nhân sự.' },
   ] },
 ];
 

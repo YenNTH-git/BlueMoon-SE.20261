@@ -86,3 +86,23 @@ main{padding:clamp(16px,3.5vw,44px);max-width:1480px;margin:auto}
   .refresh{margin-left:0}
   .status-panel{padding:15px}
 }
+
+.management{padding:clamp(16px,3vw,28px);margin-bottom:18px}
+.management-head,.management-actions,.management-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.management-head{justify-content:space-between;margin-bottom:16px}
+.management h1{font-size:clamp(1.6rem,4vw,2.2rem)}
+.management-head p{color:var(--muted);margin-top:5px}
+.management-filters,.management-form,.pagination{margin:14px 0}
+.management-filters{align-items:end}
+.management-form{padding:14px;border:1px solid var(--line);border-radius:10px;background:#f7f9fd}
+.management-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:10px 0}
+.management label{display:grid;gap:5px;font-size:.9rem}
+.management input,.management select{width:100%;border:1px solid #bccce2;padding:9px;border-radius:8px;background:white;color:inherit}
+.management small{color:#882f20}
+.management dl div{display:flex;gap:12px}
+.management dd{margin:0;font-weight:600}
+.management .success{padding:10px;background:#e9f8f1;color:#087150;border-radius:8px;margin:12px 0}
+.table-scroll{overflow:auto}
+.management table{border-collapse:collapse;width:100%;text-align:left}
+.management td,.management th{padding:10px;border-bottom:1px solid var(--line)}
+.management th{background:#f5f8fd}
