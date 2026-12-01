@@ -11,7 +11,7 @@
 - Chia công việc thành các đơn vị nhỏ có ý nghĩa. Sau khi hoàn thành một chức năng, API, màn hình, migration, nhóm test, bản sửa lỗi hoặc tài liệu, kiểm tra chất lượng, commit và push GitHub. Một chức năng lớn có thể chia thành commit backend, frontend, kiểm thử và tài liệu.
 - Không gom cả Sprint vào một commit. Không tạo commit rỗng hoặc thay đổi vô nghĩa để tăng số lượng commit.
 - Dùng Conventional Commits với các loại `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`. Viết commit message bằng tiếng Anh, rõ ràng và đúng nội dung.
-- Chủ động dùng Git qua terminal và tự commit, push sau mỗi phần hoàn thành. Áp dụng cho mọi giai đoạn tiếp theo mà không cần nhắc lại.
+- Chủ động dùng Git qua terminal. Sau mỗi phần việc hoàn thành, kiểm tra thay đổi, tạo commit có ý nghĩa, push ngay và xác minh SHA trên GitHub trước khi tiếp tục phần tiếp theo. Kiểm tra lịch sử và diff để tránh commit trùng. Áp dụng xuyên suốt dự án.
 
 ### Sau mỗi phần công việc
 
@@ -27,7 +27,7 @@
 
 ### Phân công và ghi nhận đóng góp
 
-- Lập kế hoạch theo story, độ phức tạp và thời gian dự kiến của ba thành viên. Có thể dùng tỷ lệ 3–3–4 theo từng đợt, luân phiên phần lớn hơn tùy năng lực và lịch của nhóm. Xem lại tại Sprint Review dựa trên việc đã bàn giao và khối lượng còn lại.
+- Chia phần việc theo khối lượng thực tế và tiêu chí nghiệm thu. Khi ba thành viên đã chấp nhận lời mời, dùng tỷ lệ tham chiếu 3–4–3 theo từng đợt. Khi thành viên thứ tư chấp nhận, rà soát lại backlog, năng lực và thời gian của cả bốn người để điều chỉnh phân công. Xem lại tại Sprint Review.
 - Số commit dùng để đối chiếu lịch sử. Phân bổ công việc dựa trên đóng góp thực tế, gồm triển khai, kiểm thử, tài liệu và review. Mỗi phần việc có người phụ trách và tiêu chí nghiệm thu rõ ràng.
 - Trước khi commit, kiểm tra danh tính tác giả Git. Dùng tên và email đã được thành viên xác nhận, có thể dùng địa chỉ GitHub noreply. Khi làm việc thay mặt một thành viên, chỉ dùng danh tính người đó khi có xác nhận quyền thực hiện và tác giả thực tế. Chỉ thêm Co-authored-by khi có đồng tác giả thực sự và đã xác nhận danh tính.
 - Không chia nhỏ giả tạo, gán lại tác giả hoặc sửa lịch sử để đạt tỷ lệ. Nếu danh tính chưa rõ, xác nhận với thành viên trước khi ghi công.
