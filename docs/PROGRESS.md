@@ -48,3 +48,9 @@ Theo dõi [yêu cầu](REQUIREMENTS.md), [kiến trúc](ARCHITECTURE.md) và [qu
 - US06 đã qua kiểm thử API cho trường tối thiểu fullName, liên kết đúng hộ/căn, trả lỗi theo trường thiếu và chặn truy cập thủ quỹ. Việc chốt bộ trường chính thức vẫn chờ nhóm duyệt.
 - V5 bảo đảm ở MySQL rằng chủ hộ thuộc đúng hộ. Smoke test kiểm tra tạo hộ, hộ trùng, sửa tên, lọc, chặn truy cập chéo, chỉ định chủ hộ. Edge đã thực hiện chọn hộ, thêm, chỉ định chủ hộ và sửa nhân khẩu. SQL xác nhận liên kết đã lưu.
 - Chưa triển khai biến động cư trú, lịch sử chuyển hộ, xuất hồ sơ hoặc tra cứu mở rộng ngoài các bộ lọc phục vụ màn hình Sprint 1.
+
+## Sprint 1 · Danh mục phí
+
+- US10-AC01 đã qua kiểm thử tạo và phân loại khoản phí. Đã kiểm tra mã trùng, dữ liệu không hợp lệ, lọc, sửa tên, ngừng áp dụng và từ chối thao tác của thủ quỹ.
+- US10-AC02: trên MySQL cô lập đã kiểm thử loại phí có khoản thu thuộc kỳ FINALIZED. API từ chối xóa và đổi tính chất, cho ngừng áp dụng, SQL xác nhận kỳ và số tiền 55.000 VNĐ giữ nguyên. Quy tắc dùng trạng thái khi sinh kỳ mới còn chờ Sprint 2 và nhóm duyệt.
+- Clean package backend, build frontend, smoke test HTTP cả bốn module và thao tác Edge đều đạt. Flyway V1–V5 thành công trên MySQL 33306. Backend hiện có cổng 8080 và MySQL cổng 3306 chỉ kiểm tra đọc.

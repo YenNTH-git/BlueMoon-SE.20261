@@ -10,7 +10,7 @@ export const groups = [
     { path: '/nhan-khau', ready: true, adminOnly: true, label: 'Nhân khẩu', icon: UsersRound, sprint: 1, detail: 'Hồ sơ nhân khẩu và lịch sử biến động cư trú.' },
   ] },
   { title: 'THU PHÍ & ĐÓNG GÓP', modules: [
-    { path: '/danh-muc-phi', label: 'Danh mục phí', icon: ReceiptText, sprint: 1, detail: 'Danh mục khoản thu và đơn giá theo diện tích.' },
+    { path: '/danh-muc-phi', ready: true, adminOnly: true, label: 'Danh mục phí', icon: ReceiptText, sprint: 1, detail: 'Danh mục khoản thu và đơn giá theo diện tích.' },
     { path: '/ky-thu', label: 'Kỳ thu', icon: CalendarDays, sprint: 2, detail: 'Lập, xem trước và chốt kỳ thu theo tháng.' },
     { path: '/giao-dich', label: 'Giao dịch thu', icon: HandCoins, sprint: 3, detail: 'Tra cứu khoản phải thu và ghi nhận thanh toán.' },
     { path: '/dong-gop', label: 'Đóng góp', icon: HeartHandshake, sprint: 2, detail: 'Theo dõi các đợt đóng góp tự nguyện.' },

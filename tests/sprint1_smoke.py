@@ -4,6 +4,7 @@ import http.cookiejar
 import json
 import os
 import secrets
+import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -149,10 +150,79 @@ def households(base, admin):
     print("Households: link, duplicate, residents, cross-household checks, head and permissions passed")
 
 
+def fees(base, admin, db_history):
+    code = "FEE-" + uuid.uuid4().hex[:10]
+    data = {"code": code, "name": "Phí kiểm thử", "nature": "MANDATORY"}
+    admin.call("/fee-types", 400, "POST", {**data, "name": ""})
+    admin.call("/fee-types", 400, "POST", {**data, "nature": "INVALID"})
+    type_ = admin.call("/fee-types", 201, "POST", data)
+    admin.call("/fee-types", 409, "POST", data)
+    assert admin.call("/fee-types?code=" + code + "&active=true")["items"] == [type_]
+    path = "/fee-types/" + type_["id"]
+    voluntary = {"name": "Khoản góp kiểm thử", "nature": "VOLUNTARY", "active": True}
+    assert admin.call(path, 200, "PATCH", voluntary)["nature"] == "VOLUNTARY"
+    admin.call("/fee-types/0", 404, "PATCH", voluntary)
+    mandatory = {"name": "Phí kiểm thử", "nature": "MANDATORY", "active": True}
+    assert admin.call(path, 200, "PATCH", mandatory)["nature"] == "MANDATORY"
+    cashier = login_cashier(base, admin)
+    cashier.call("/fee-types", 403)
+    cashier.call("/fee-types", 403, "POST", data)
+    cashier.call(path, 403, "PATCH", voluntary)
+    if db_history:
+        check_finalized_history(admin, type_, mandatory)
+    else:
+        admin.call(path, 403, "DELETE")
+        assert not admin.call(path, 200, "PATCH", {**mandatory, "active": False})["active"]
+    assert admin.call("/fee-types?code=" + code + "&active=false")["total"] == 1
+    print("Fees: classification, validation, duplicate, permissions and retirement passed")
+
+
+def check_finalized_history(admin, type_, update):
+    """Create a fixture only on the disposable MySQL instance."""
+    id_ = int(type_["id"])
+    code = "FIX-" + uuid.uuid4().hex[:18]
+
+    def sql(statement):
+        return subprocess.check_output([
+            "mysql", "--no-defaults", "-h", "127.0.0.1", "-P", "33306", "-u", "bluemoon_app",
+            "--batch", "--skip-column-names", "bluemoon_db", "-e", statement,
+        ], text=True).strip()
+
+    sql(f"""
+        SET @actor = (SELECT MIN(id) FROM accounts WHERE role = 'ADMIN');
+        SET @month = (SELECT DATE_ADD('2100-01-01', INTERVAL COUNT(*) MONTH) FROM billing_periods);
+        INSERT INTO apartments (code, floor, area_m2) VALUES ('{code}', 1, 55);
+        SET @apartment = LAST_INSERT_ID();
+        INSERT INTO households (apartment_id, label, started_on) VALUES (@apartment, 'Demo', '2026-12-01');
+        SET @household = LAST_INSERT_ID();
+        INSERT INTO fee_rates (fee_type_id, effective_month, unit_price, created_by)
+        VALUES ({id_}, @month, 1000, @actor);
+        SET @fee_rate = LAST_INSERT_ID();
+        INSERT INTO billing_periods (billing_month, status, due_on, finalized_at, finalized_by)
+        VALUES (@month, 'FINALIZED', @month, CURRENT_TIMESTAMP, @actor);
+        SET @period = LAST_INSERT_ID();
+        INSERT INTO charges (period_id, apartment_id, household_id, fee_type_id, fee_rate_id,
+            area_snapshot, rate_snapshot, fee_name_snapshot, amount)
+        VALUES (@period, @apartment, @household, {id_}, @fee_rate, 55, 1000, 'Demo', 55000);
+    """)
+    path = "/fee-types/" + str(id_)
+    admin.call(path, 403, "DELETE")
+    admin.call(path, 409, "PATCH", {**update, "nature": "VOLUNTARY"})
+    assert not admin.call(path, 200, "PATCH", {**update, "name": "Đã ngừng", "active": False})["active"]
+    assert sql(f"""
+        SELECT CONCAT(t.nature, ':', t.active, ':', bp.status, ':', c.amount)
+        FROM charges c JOIN billing_periods bp ON bp.id = c.period_id
+        JOIN fee_types t ON t.id = c.fee_type_id WHERE t.id = {id_}
+    """) == "MANDATORY:0:FINALIZED:55000"
+    print("Fees: finalized-period history preserved in MySQL")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:15173")
-    parser.add_argument("--module", choices=["accounts", "apartments", "households", "all"], default="all")
+    parser.add_argument("--module", choices=["accounts", "apartments", "households", "fees", "all"], default="all")
+    parser.add_argument("--db-history", action="store_true",
+                        help="Seed a finalized fee only on the disposable MySQL instance at port 33306")
     args = parser.parse_args()
     admin = Client(args.base)
     admin.login(os.environ["SMOKE_ADMIN_LOGIN"], os.environ["SMOKE_ADMIN_PASSWORD"])
@@ -162,6 +232,8 @@ def main():
         apartments(args.base, admin)
     if args.module in ("households", "all"):
         households(args.base, admin)
+    if args.module in ("fees", "all"):
+        fees(args.base, admin, args.db_history)
 
 
 if __name__ == "__main__":
