@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, sessionAction } from '../api/client';
 
-export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, actions, payload = (input) => input }) {
+export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, actions, payload = (input) => input }) {
   const [query, setQuery] = useState({});
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
@@ -103,7 +103,7 @@ export default function Management({ title, description, endpoint, filters = [],
             {columns.map(([label, read]) => <td key={label}>{read(row) ?? '—'}</td>)}
             {(!readOnly || detail || actions) && <td><div className="management-actions">
               {detail && <button className="outline" onClick={() => showDetail(row)}>Chi tiết</button>}
-              {!readOnly && <button className="outline" onClick={() => openForm(row)}>Sửa</button>}
+              {!readOnly && !createOnly && <button className="outline" onClick={() => openForm(row)}>Sửa</button>}
               {actions?.(row)}
             </div></td>}
           </tr>)}</tbody></table>

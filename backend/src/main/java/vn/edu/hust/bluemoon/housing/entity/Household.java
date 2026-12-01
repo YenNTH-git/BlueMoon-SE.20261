@@ -14,6 +14,7 @@ public class Household {
     private String label;
     private LocalDate startedOn;
     private LocalDate endedOn;
+    private Long headResidentId;
 
     protected Household() {}
 
@@ -23,6 +24,8 @@ public class Household {
         this.startedOn = startedOn;
     }
 
+    public Long headResidentId() { return headResidentId; }
+    public void setHead(long residentId) { headResidentId = residentId; }
     public Long id() { return id; }
     public Apartment apartment() { return apartment; }
     public String label() { return label; }

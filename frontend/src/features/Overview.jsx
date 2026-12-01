@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { modules } from '../modules';
 
-export default function Overview() {
+export default function Overview({ isAdmin }) {
   const [attempt, setAttempt] = useState(0);
   const [check, setCheck] = useState({ state: 'loading' });
   useEffect(() => {
@@ -50,7 +50,7 @@ export default function Overview() {
     <section aria-labelledby="modules-title" className="module-section">
       <h2 id="modules-title">Phân hệ quản lý</h2>
       <div className="tiles">
-        {modules.map((item) => <Link className="tile panel" key={item.path} to={item.path}>
+        {modules.filter((item) => !item.adminOnly || isAdmin).map((item) => <Link className="tile panel" key={item.path} to={item.path}>
           <div className="tile-top"><span className="heading-icon"><item.icon size={21} /></span><ArrowUpRight size={17} aria-hidden="true" /></div>
           <h3>{item.label}</h3><p>{item.detail}</p>
           {!item.ready && <span className="pending-label">Chưa triển khai</span>}

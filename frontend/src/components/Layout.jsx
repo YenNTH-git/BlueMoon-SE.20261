@@ -31,7 +31,7 @@ export default function Layout({ session, onLogout }) {
         <NavigationLink item={overview} close={() => setOpen(false)} />
         {groups.map(({ title, modules }) => <div className="nav-group" key={title}>
           <p>{title}</p>
-          {modules.map((item) => <NavigationLink key={item.path} item={item} close={() => setOpen(false)} />)}
+          {modules.filter((item) => !item.adminOnly || session?.authorities.includes("ROLE_ADMIN")).map((item) => <NavigationLink key={item.path} item={item} close={() => setOpen(false)} />)}
         </div>)}
       </nav>
       <div className="sidebar-foot"><Building2 size={17} /> Ban quản trị BlueMoon</div>

@@ -42,3 +42,9 @@ Theo dõi [yêu cầu](REQUIREMENTS.md), [kiến trúc](ARCHITECTURE.md) và [qu
 
 - US05-AC01/02 đã qua smoke test REST với MySQL 33306. Kiểm tra tạo căn và hộ trong cùng giao dịch, trùng mã, diện tích không hợp lệ, bộ lọc, chi tiết, cập nhật trạng thái và lưu dữ liệu qua truy vấn SQL.
 - Edge đã thử tạo căn kèm hộ, lọc, xem chi tiết và cập nhật. Thủ quỹ chỉ nhận mã và ID căn. Bộ lọc phục vụ danh sách Sprint 1, chưa nghiệm thu tìm kiếm mở rộng US09.
+
+## Sprint 1 · Hộ gia đình và nhân khẩu
+
+- US06 đã qua kiểm thử API cho trường tối thiểu fullName, liên kết đúng hộ/căn, trả lỗi theo trường thiếu và chặn truy cập thủ quỹ. Việc chốt bộ trường chính thức vẫn chờ nhóm duyệt.
+- V5 bảo đảm ở MySQL rằng chủ hộ thuộc đúng hộ. Smoke test kiểm tra tạo hộ, hộ trùng, sửa tên, lọc, chặn truy cập chéo, chỉ định chủ hộ. Edge đã thực hiện chọn hộ, thêm, chỉ định chủ hộ và sửa nhân khẩu. SQL xác nhận liên kết đã lưu.
+- Chưa triển khai biến động cư trú, lịch sử chuyển hộ, xuất hồ sơ hoặc tra cứu mở rộng ngoài các bộ lọc phục vụ màn hình Sprint 1.

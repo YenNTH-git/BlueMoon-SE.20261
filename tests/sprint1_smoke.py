@@ -5,6 +5,7 @@ import json
 import os
 import secrets
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -116,10 +117,42 @@ def login_cashier(base, admin):
     return cashier
 
 
+def households(base, admin):
+    code = "HOUSE-" + uuid.uuid4().hex[:8]
+    admin.call("/apartments", 201, "POST", {"code": code, "floor": 1, "areaM2": "51.25", "active": True})
+    payload = {"apartmentCode": code, "label": "Hộ kiểm thử độc lập", "startedOn": "2026-12-01"}
+    admin.call("/households", 404, "POST", {**payload, "apartmentCode": "missing-" + code})
+    household = admin.call("/households", 201, "POST", payload)
+    admin.call("/households", 409, "POST", payload)
+    path = "/households/" + household["id"]
+    assert admin.call("/households?apartmentCode=" + code)["total"] == 1
+    assert "fullName" in admin.call(path + "/residents", 400, "POST", {})["fieldErrors"]
+    assert admin.call(path + "/residents")["total"] == 0
+    admin.call("/households/0/residents", 404, "POST", {"fullName": "Không ghi"})
+    resident = admin.call(path + "/residents", 201, "POST", {"fullName": "Nhân khẩu kiểm thử"})
+    assert resident["apartmentCode"] == code and resident["householdId"] == household["id"]
+    other = apartments(base, admin)
+    other_id = other["household"]["id"]
+    other_path = "/households/" + other_id
+    admin.call(other_path + "/head", 400, "PATCH", {"residentId": resident["id"]})
+    admin.call(other_path + "/residents/" + resident["id"], 404, "PATCH", {"fullName": "Không ghi"})
+    head = admin.call(path + "/head", 200, "PATCH", {"residentId": resident["id"]})
+    assert head["headResidentId"] == resident["id"]
+    assert admin.call(path + "/residents/" + resident["id"], 200, "PATCH",
+                      {"fullName": "Nhân khẩu đã sửa"})["head"]
+    assert admin.call(path + "/residents?fullName=" + urllib.parse.quote("đã sửa"))["total"] == 1
+    assert admin.call("/residents?apartmentCode=" + code)["items"][0]["fullName"] == "Nhân khẩu đã sửa"
+    cashier = login_cashier(base, admin)
+    for endpoint in ("/households", "/residents", path + "/residents"):
+        cashier.call(endpoint, 403)
+    cashier.call(path + "/head", 403, "PATCH", {"residentId": resident["id"]})
+    print("Households: link, duplicate, residents, cross-household checks, head and permissions passed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:15173")
-    parser.add_argument("--module", choices=["accounts", "apartments", "all"], default="all")
+    parser.add_argument("--module", choices=["accounts", "apartments", "households", "all"], default="all")
     args = parser.parse_args()
     admin = Client(args.base)
     admin.login(os.environ["SMOKE_ADMIN_LOGIN"], os.environ["SMOKE_ADMIN_PASSWORD"])
@@ -127,6 +160,8 @@ def main():
         accounts(args.base, admin)
     if args.module in ("apartments", "all"):
         apartments(args.base, admin)
+    if args.module in ("households", "all"):
+        households(args.base, admin)
 
 
 if __name__ == "__main__":

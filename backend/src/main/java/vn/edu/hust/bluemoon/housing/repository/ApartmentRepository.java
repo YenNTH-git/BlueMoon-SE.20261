@@ -9,4 +9,8 @@ public interface ApartmentRepository extends JpaRepository<Apartment, Long>, Jpa
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Apartment a where a.id = :id")
     Optional<Apartment> lockById(long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Apartment a where a.code = :code")
+    Optional<Apartment> lockByCode(String code);
 }
