@@ -59,6 +59,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/apartments", "/api/v1/apartments/**").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers("/api/v1/apartments", "/api/v1/apartments/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/households", "/api/v1/households/**", "/api/v1/residents").hasRole("ADMIN")
+                .requestMatchers("/api/v1/billing-periods", "/api/v1/billing-periods/**", "/api/v1/fee-types/{id}/rates").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/v1/fee-types").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/v1/fee-types").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/fee-types/{id:[0-9]+}").hasRole("ADMIN")
