@@ -1,0 +1,50 @@
+# Thiết kế cơ sở dữ liệu v1
+
+MySQL InnoDB, utf8mb4. PK BIGINT, tiền VND DECIMAL(18,0), diện tích DECIMAL(10,2), đơn giá DECIMAL(16,4). Java dùng BigDecimal. Dùng DATE cho ngày nghiệp vụ, UTC cho thời điểm và Asia/Ho_Chi_Minh khi hiển thị. Lưu kỳ bằng ngày đầu tháng.
+
+| Bảng | Cột và ràng buộc chính |
+| --- | --- |
+| accounts | id, login UNIQUE, password_hash, role, status, display_name, contact tùy chọn, created_by FK có thể rỗng cho tài khoản khởi tạo |
+| apartments | id, code UNIQUE, floor, area_m2 > 0, active |
+| households | id, apartment_id FK, label, started_on, ended_on tùy chọn. Đề xuất một hộ có hiệu lực mỗi căn tại một thời điểm |
+| residents | id, household_id FK, full_name, current_status. Trường bổ sung chờ duyệt |
+| residency_events | id, resident_id FK, type (ARRIVAL, DEPARTURE, TEMP_STAY, TEMP_ABSENCE), start_on, end_on tùy chọn và ≥ start_on, recorded_at, recorded_by FK |
+| fee_types | id, code UNIQUE, name, nature (MANDATORY, VOLUNTARY), active |
+| fee_rates | id, fee_type_id FK, effective_month, unit_price > 0, created_by FK, UNIQUE(fee_type_id, effective_month) |
+| billing_periods | id, billing_month UNIQUE, status (DRAFT, FINALIZED), due_on, revision, finalized_at/by tùy chọn |
+| charges | id, period_id FK, apartment_id FK, household_id FK, fee_type_id FK, fee_rate_id FK, area_snapshot, rate_snapshot, fee_name_snapshot, amount, UNIQUE(period_id, apartment_id, fee_type_id) |
+| campaigns | id, fee_type_id FK, title, start_on, end_on tùy chọn, status (OPEN, CLOSED) |
+| payments | id, receipt_code UNIQUE, đúng một trong charge_id hoặc campaign_id (FK), contribution_household_id FK bắt buộc khi thu góp, amount > 0, received_at, recorded_by FK, operation_id UNIQUE, request_fingerprint |
+| payment_reversals | id, payment_id FK UNIQUE, reason, reversed_by FK, reversed_at |
+| audit_events | id, actor_id FK, recorded_at, action, resource_type, resource_id, metadata JSON giới hạn trường và tiêu chí xuất |
+
+Căn 1:N hộ theo thời gian, hộ 1:N cư dân, cư dân 1:N sự kiện. Kỳ, căn và loại phí đều 1:N khoản phải thu. Khoản phải thu hoặc đợt góp 1:N giao dịch, giao dịch 0..1 bút toán đảo. Giao dịch bắt buộc kế thừa hộ/căn từ khoản đã chốt. Không cascade delete lịch sử.
+
+- Khóa căn khi thay hộ và kiểm tra khoảng hiệu lực. Lưu biến động và tính trạng thái trong transaction. Quy tắc hồi tố, tương lai và chồng lấn cần duyệt ở Sprint 2.
+- Tính diện tích × đơn giá gần nhất có tháng hiệu lực ≤ tháng kỳ. Đề xuất làm tròn HALF_UP đến đồng. Từ chối lập kỳ khi thiếu dữ liệu. Khóa kỳ khi tái lập nháp hoặc chốt, kiểm tra revision để chốt đúng bản xem trước. Kỳ đã chốt bất biến.
+- Khóa khoản phải thu khi ghi thu. Kiểm tra kỳ đã chốt và dư dựa trên tổng hiệu lực bằng truy vấn đọc nhất quán với khóa. Lưu giao dịch và audit trong một transaction. Thu góp khóa đợt, kiểm tra còn mở và lưu vào hộ hợp lệ. Nếu trùng operation_id, rollback rồi tra lại trong transaction mới, đối chiếu người thao tác và payload.
+- Hủy bằng bút toán đảo và audit trong một transaction, dùng cùng thứ tự khóa đối tượng thu. Giao dịch gốc bất biến. Dư bằng tiền phải thu trừ tổng chưa đảo. Đợt góp chỉ thống kê thực thu và lượt hiệu lực. Đối soát ngày dự kiến nhóm tiền nhận theo thời điểm nhận và số đảo theo thời điểm đảo.
+- Chỉ mục theo mã căn, hộ/tên cư dân, cư dân/ngày hiệu lực, căn/kỳ, khoản thu hoặc đợt trên payments, thời điểm/người thu và đối tượng/thời điểm audit. Dùng EXPLAIN để kiểm tra với dữ liệu mẫu.
+- Flyway theo thứ tự tài khoản/hồ sơ → biểu phí/kỳ/audit → giao dịch. Hibernate kiểm tra schema. Dùng seed giả. Khôi phục backup vào schema kiểm thử và đối chiếu số hồ sơ, giao dịch, số dư và tổng báo cáo.
+
+## ERD
+
+```mermaid
+erDiagram
+  APARTMENTS ||--o{ HOUSEHOLDS : contains
+  HOUSEHOLDS ||--o{ RESIDENTS : includes
+  RESIDENTS ||--o{ RESIDENCY_EVENTS : records
+  FEE_TYPES ||--o{ FEE_RATES : prices
+  FEE_TYPES ||--o{ CAMPAIGNS : categorizes
+  BILLING_PERIODS ||--o{ CHARGES : generates
+  APARTMENTS ||--o{ CHARGES : receives
+  HOUSEHOLDS ||--o{ CHARGES : owes
+  FEE_TYPES ||--o{ CHARGES : categorizes
+  FEE_RATES ||--o{ CHARGES : prices
+  CHARGES o|--o{ PAYMENTS : receives
+  CAMPAIGNS o|--o{ PAYMENTS : receives
+  HOUSEHOLDS o|--o{ PAYMENTS : contributes
+  ACCOUNTS ||--o{ PAYMENTS : records
+  PAYMENTS ||--o| PAYMENT_REVERSALS : reverses
+  ACCOUNTS ||--o{ AUDIT_EVENTS : performs
+```
