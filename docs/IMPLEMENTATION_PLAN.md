@@ -15,3 +15,7 @@ Giữ Sprint 1–4 theo Backlog, trạng thái gốc “Chưa duyệt”. Sprint
 - Unit test công thức, ngày hiệu lực, làm tròn. Test tích hợp MySQL cho unique, rollback, gửi lặp, hai người thu đồng thời. Test API cho phiên hết hạn, quyền và DTO. Test UI cho lỗi mạng, danh sách rỗng, kích thước nhỏ và luồng demo.
 - Done khi AC có bằng chứng chạy, người khác review, build/test và migration trên DB sạch đạt. Khi thiếu AC, ghi trạng thái và lý do.
 - Gói bảo vệ gồm seed giả, hướng dẫn chạy, quyền, bằng chứng test và demo đăng nhập → tạo căn/biểu phí → chốt kỳ → thu từng phần và thu góp → báo cáo → kiểm tra từ chối quyền.
+
+## Phân công review Sprint 1
+
+Tạm chia theo khối lượng 3–4–3. `YenNTH-git` rà soát tài khoản, mật khẩu và quyền. `ogneyu` rà soát căn hộ, liên kết hộ và nhân khẩu. `mintruccute` rà soát danh mục phí, dữ liệu kỳ chốt và các ca nghiệm thu liên quan. Đây là phân công review dự kiến. Khi thành viên thứ tư chấp nhận lời mời, nhóm phân bổ lại các phần review và đầu việc còn mở dựa trên khối lượng thực tế.

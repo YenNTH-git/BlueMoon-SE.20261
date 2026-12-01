@@ -1,6 +1,6 @@
 # BlueMoon
 
-Website quản lý chung cư của nhóm 23, Đại học Bách khoa Hà Nội. Nền tảng hiện có giao diện quản trị tiếng Việt, kiểm tra kết nối thật với MySQL, đăng nhập và đăng xuất. Các phân hệ nghiệp vụ hiển thị trạng thái “Chưa triển khai”.
+Website quản lý chung cư của nhóm 23, Đại học Bách khoa Hà Nội. Nền tảng hiện có giao diện quản trị tiếng Việt, kiểm tra kết nối thật với MySQL, đăng nhập và đăng xuất. Sprint 1 có quản lý tài khoản, căn hộ, hộ gia đình, nhân khẩu và danh mục phí. Các phân hệ thuộc Sprint sau hiển thị trạng thái “Chưa triển khai”.
 
 ## Môi trường
 
@@ -72,6 +72,18 @@ npm.cmd run dev
 Website tại [127.0.0.1:5173](http://127.0.0.1:5173/). API trạng thái qua [proxy frontend](http://127.0.0.1:5173/api/v1/health) hoặc [trực tiếp](http://127.0.0.1:8080/api/v1/health). Khi sẵn sàng, API trả HTTP 200 với `{"status":"UP","database":"UP"}`.
 
 Build bằng `.\mvnw.cmd clean package` trong `backend/` và `npm.cmd run build` trong `frontend/`. Xác minh Flyway trong MySQL bằng `SELECT version, success FROM bluemoon_db.flyway_schema_history ORDER BY installed_rank;`.
+
+## Kiểm thử Sprint 1
+
+Dùng schema hoặc instance MySQL riêng với tài khoản quản trị thử nghiệm. Khi nhập mật khẩu tại terminal bằng `Read-Host -AsSecureString`, đặt `SMOKE_ADMIN_LOGIN` và `SMOKE_ADMIN_PASSWORD` cho tiến trình Python. Chạy từ thư mục gốc sau khi dịch vụ thử nghiệm đã sẵn sàng.
+
+```powershell
+python tests/sprint1_smoke.py --base http://127.0.0.1:15173
+```
+
+Script tạo bản ghi giả, nên chỉ chạy trên môi trường có thể giữ hoặc bỏ dữ liệu thử. Tùy chọn `--db-history` kiểm tra bảo toàn khoản thu đã chốt trên instance MySQL cô lập ở cổng 33306, cần MySQL CLI và biến môi trường `MYSQL_PWD` của tài khoản thử nghiệm. Xóa các biến mật khẩu khỏi terminal sau khi chạy.
+
+Flyway sẽ áp dụng V4–V5 vào lần chạy backend với bản mã mới. Khi backend đang chạy bằng JAR trong `target/`, build bản kiểm thử trong bản sao workspace để Windows không khóa JAR cần đóng gói.
 
 ## Tài liệu
 

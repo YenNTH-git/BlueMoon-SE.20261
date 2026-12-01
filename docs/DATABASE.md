@@ -48,3 +48,9 @@ erDiagram
   PAYMENTS ||--o| PAYMENT_REVERSALS : reverses
   ACCOUNTS ||--o{ AUDIT_EVENTS : performs
 ```
+
+## Migration bổ sung Sprint 1
+
+- V4 thêm `accounts.auth_revision` với mặc định 0 cho tài khoản đã có. Tăng giá trị khi đổi mật khẩu, vai trò hoặc trạng thái để vô hiệu phiên đã cấp.
+- V5 thêm `households.head_resident_id` có thể rỗng. Khóa ngoại ghép `(head_resident_id, id)` tham chiếu `residents(id, household_id)` để chỉ nhận chủ hộ thuộc cùng hộ. Các hộ có sẵn giữ nguyên dữ liệu.
+- Nhân khẩu mới hiện dùng trường tối thiểu `full_name` và trạng thái kỹ thuật `RECORDED`. Các quy tắc biến động cư trú và bộ trường chính thức vẫn chờ duyệt.

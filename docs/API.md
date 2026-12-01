@@ -45,4 +45,26 @@ Lỗi trả {code, message, fieldErrors, requestId}. Dùng 400 cho dữ liệu s
 
 - `GET /api/v1/health` công khai, truy vấn `SELECT 1` qua datasource. HTTP 200 trả `status` và `database` đều là `UP`. Lỗi truy vấn DB trả HTTP 503.
 - `GET /api/v1/auth/csrf` trả `headerName` và `token`. `POST /api/v1/auth/login` và `POST /api/v1/auth/logout` dùng token cùng cookie phiên. Lấy token mới sau đăng nhập.
-- `POST /api/v1/auth/login` và `GET /api/v1/me` trả `login` và `authorities`. `POST /api/v1/auth/logout` trả 204. Các đường dẫn còn lại trong hợp đồng trên là thiết kế.
+- `POST /api/v1/auth/login` và `GET /api/v1/me` trả `login` và `authorities`. `POST /api/v1/auth/logout` trả 204. Các API bổ sung được liệt kê bên dưới.
+
+## API Sprint 1
+
+Các API từ những Sprint sau trong bảng trên vẫn là hợp đồng thiết kế. Các yêu cầu ghi dưới đây dùng CSRF và phiên đăng nhập. PATCH nhận đủ các trường chỉnh sửa của biểu mẫu.
+
+| API | Quyền | Dữ liệu |
+| --- | --- | --- |
+| GET, POST /accounts | Q | Danh sách phân trang hoặc tạo bằng login, displayName, role, initialPassword. Phản hồi có createdBy và status |
+| PATCH /accounts/{id} | Q | displayName, role, status. Cấm tự đổi vai trò hoặc trạng thái |
+| POST /me/password | Q, T | currentPassword, newPassword. Trả 204 và yêu cầu đăng nhập lại |
+| GET /apartments, GET /apartments/{id} | Q, T | Q lọc theo code, floor, active và đọc chi tiết hộ đang liên kết. T chỉ lọc theo code và nhận id, code |
+| POST /apartments | Q | code, floor, areaM2, active. Có thể kèm household {label, startedOn} để lưu cùng một giao dịch |
+| PATCH /apartments/{id} | Q | code, floor, areaM2, active |
+| GET, POST /households | Q | Lọc theo apartmentCode hoặc tạo bằng apartmentCode, label, startedOn. Mỗi căn chỉ có một hộ chưa kết thúc |
+| PATCH /households/{id}/head | Q | residentId thuộc hộ đã chỉ định |
+| GET /residents | Q | Lọc danh sách theo fullName, apartmentCode |
+| GET, POST /households/{id}/residents | Q | Lọc theo fullName hoặc tạo bằng fullName |
+| PATCH /households/{id}/residents/{residentId} | Q | fullName. Nhân khẩu phải thuộc hộ trong URL |
+| GET, POST /fee-types | Q | Lọc theo code, nature, active hoặc tạo bằng code, name, nature (MANDATORY/VOLUNTARY) |
+| PATCH /fee-types/{id} | Q | name, nature, active. Khi có biểu phí, khoản phải thu hoặc đợt góp tham chiếu, giữ nguyên nature. Giữ lịch sử khi ngừng áp dụng |
+
+Đổi mật khẩu, vai trò hoặc trạng thái làm phiên được cấp trước đó mất hiệu lực. Mật khẩu ban đầu và mật khẩu mới tạm dùng quy tắc đã áp dụng lúc bootstrap, tối thiểu 12 ký tự và tối đa 72 byte UTF-8. Phản hồi tài khoản chỉ trả thông tin hiển thị và quyền.
