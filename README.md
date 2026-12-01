@@ -8,6 +8,8 @@ JDK 17, Maven Wrapper 3.9.9, Node.js 24, npm 11 và MySQL local. Backend mặc �
 
 ## Chuẩn bị MySQL local
 
+**Trạng thái local ngày 01/12/2026.** Nhóm xác nhận MySQL2610 ở cổng `3306` đã cấu hình cho `bluemoon_db`, Flyway và backend cổng `8080` đã khởi động thành công. Kiểm tra trực tiếp Health API trả `UP` cho ứng dụng và cơ sở dữ liệu. Nếu môi trường đã sẵn sàng, dùng các bước bên dưới để tham chiếu cấu hình.
+
 Kiểm tra service và cổng trong PowerShell.
 
 ```powershell

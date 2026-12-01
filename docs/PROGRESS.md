@@ -27,4 +27,7 @@ Theo dõi [yêu cầu](REQUIREMENTS.md), [kiến trúc](ARCHITECTURE.md) và [qu
 
 Đăng nhập và kiểm tra phiên là nền cho US01/TS01. US24 mới có khung quyền kỹ thuật, các quyền nghiệp vụ chưa được nghiệm thu. US02, US03, US05, US06 và US10 vẫn còn trong Sprint 1. Các module thu phí, cư trú, báo cáo và quản trị tài khoản đang ở trạng thái điều hướng. Kiểm thử ở trên là smoke test thực tế, Maven hiện chưa có bộ test tự động.
 
-- MySQL2610 trên cổng `3306` chưa được cấu hình hoàn chỉnh cho BlueMoon. Việc kết nối ứng dụng và xác minh migration mới được thực hiện trên instance kiểm thử cô lập cổng `33306`.
+## 01/12/2026 · Xác nhận môi trường local
+
+- Nhóm xác nhận MySQL2610 cổng `3306`, Flyway và backend cổng `8080` đã khởi động thành công. Kiểm tra trực tiếp service MySQL2610 đang chạy và tiến trình nghe cổng 8080 có kết nối TCP tới MySQL cổng 3306. Health API trả HTTP 200 với `{"status":"UP","database":"UP"}`.
+- Việc chạy Flyway trên cổng `3306` được ghi theo xác nhận của nhóm. Bằng chứng kiểm thử trước đó về từng migration V1–V3 vẫn thuộc instance kiểm thử cổng `33306`. Backend hiện tại được giữ chạy trong suốt lượt kiểm tra.
