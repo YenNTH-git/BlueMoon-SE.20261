@@ -1,5 +1,13 @@
 # Tiến độ BlueMoon
 
+## Sprint 2 · Đợt góp và biến động cư trú
+
+- Nhánh `sprint2/campaigns` có màn hình và API mở, xem và đóng đợt góp. Quản trị viên chỉ dùng loại tự nguyện đang áp dụng, thủ quỹ đọc danh sách. Đóng lặp giữ nguyên trạng thái và không ghi trùng audit.
+- US07 đã kiểm thử ghi lịch sử, trạng thái hiệu lực, hết hạn đợt tạm thời, từ chối ngày đảo ngược hoặc chồng lấn và kiểm soát quyền. Quy tắc tạm là ngày bắt đầu đến hôm nay, ghi theo thứ tự, đợt tạm có ngày kết thúc.
+- Build backend/frontend và smoke test trên MySQL 26.10 cô lập cổng 33306 đạt. SQL xác nhận audit, trạng thái cư trú đã lưu và không có phí tự nguyện trong bảng khoản phải thu.
+- US12 hiện có thiết lập đợt. Ghi nhận tiền góp và nghiệm thu công nợ đầy đủ cùng sổ thu ở Sprint 3. US20 tiếp tục ở Sprint 3. TS04 có audit biểu phí, kỳ, đợt góp và cư trú, còn hủy giao dịch ở mốc sau.
+
+
 ## 01/12/2026 · Sprint 0
 
 | Hạng mục | Trạng thái |

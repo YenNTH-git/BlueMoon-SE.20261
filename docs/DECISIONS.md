@@ -31,3 +31,9 @@ US12 được giữ ở Sprint 2 theo Backlog, với ghi thu thật trong Sprint
 - Phiên timeout 30 phút và vai trò kỹ thuật `ADMIN`, `CASHIER` là mặc định triển khai. Quy trình cấp tài khoản, giới hạn thử đăng nhập, chính sách mật khẩu và ma trận quyền chi tiết vẫn cần duyệt. Tạo tài khoản đầu tiên là thao tác khởi tạo local có bật cờ rõ ràng.
 - V1–V3 trong Flyway là schema nền theo thiết kế, chưa mở API nghiệp vụ tương ứng. Nếu các giả định thay đổi sau review, thêm migration mới để bảo toàn lịch sử.
 - Chọn Spring Boot 3.4.3 theo nền template và Vite cho frontend. Flyway đi kèm Spring Boot cảnh báo phiên bản MySQL 26.10 mới hơn dải hỗ trợ chính thức của bản Flyway này. Kết quả thử thành công trên instance cục bộ được ghi ở PROGRESS.
+
+## Giả định Sprint 2 chờ duyệt
+
+- Kỳ phí dùng căn hoạt động có hộ hiệu lực vào ngày đầu của tháng, bỏ qua căn trống. Dùng diện tích và đơn giá hiệu lực để tính tiền, làm tròn HALF_UP đến đồng. Tái lập nháp cần revision khớp và không tác động kỳ đã chốt.
+- Thông báo v1 xem/in từ dữ liệu chốt. Kênh gửi vẫn chờ duyệt. Đợt góp mở/đóng thủ công, ngày kết thúc là dự kiến.
+- Biến động cư trú ghi tuần tự, không chồng lấn và chỉ nhận ngày bắt đầu đến hôm nay. Đợt tạm cần ngày kết thúc. API tính lại trạng thái hiệu lực khi đọc để tránh hiển thị nhầm đợt đã hết hạn.
