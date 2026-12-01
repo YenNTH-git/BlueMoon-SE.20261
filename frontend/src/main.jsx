@@ -7,6 +7,7 @@ import Accounts from './features/Accounts';
 import Apartments from './features/Apartments';
 import Households from './features/Households';
 import FeeTypes from './features/FeeTypes';
+import BillingPeriods from './features/BillingPeriods';
 import Overview from './features/Overview';
 import { api, sessionAction } from './api/client';
 import { modules } from './modules';
@@ -67,6 +68,7 @@ function App() {
         <Route path="/can-ho" element={protectedPage(<Apartments isAdmin={isAdmin} />)} />
         <Route path="/nhan-khau" element={protectedPage(<Households />, true)} />
         <Route path="/danh-muc-phi" element={protectedPage(<FeeTypes />, true)} />
+        <Route path="/ky-thu" element={protectedPage(<BillingPeriods />, true)} />
         {modules.filter((item) => !item.ready).map((item) => <Route key={item.path} path={item.path} element={<Placeholder item={item} />} />)}
         <Route path="*" element={<section className="panel placeholder"><h1>Không tìm thấy trang</h1><Link to="/">Về tổng quan</Link></section>} />
       </Route>

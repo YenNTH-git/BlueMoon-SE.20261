@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import FeeRates from './FeeRates';
 import Management from '../components/Management';
 
 const natures = [['MANDATORY', 'Bắt buộc'], ['VOLUNTARY', 'Tự nguyện']];
@@ -19,10 +21,16 @@ function fields(row) {
 }
 
 export default function FeeTypes() {
-  return <Management title="Danh mục phí" description="Quản lý khoản phí bắt buộc và khoản đóng góp tự nguyện."
-    endpoint="/fee-types" columns={columns} fields={fields} filters={[
+  const [fee, setFee] = useState(null);
+  return <>
+    <Management title="Danh mục phí" description="Quản lý khoản phí bắt buộc và khoản đóng góp tự nguyện."
+    endpoint="/fee-types" columns={columns} fields={fields}
+    actions={(row) => row.nature === 'MANDATORY' && <button className="outline" onClick={() => setFee(row)}>Đơn giá</button>}
+    filters={[
       { ...code, required: false },
       { ...nature, defaultValue: '', options: [['', 'Tất cả'], ...natures] },
       { ...active, options: [['', 'Tất cả'], ...statusOptions] },
-    ]} />;
+    ]} />
+    {fee && <FeeRates fee={fee} onClose={() => setFee(null)} />}
+  </>;;
 }
