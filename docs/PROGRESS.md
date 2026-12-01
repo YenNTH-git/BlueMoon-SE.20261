@@ -54,3 +54,9 @@ Theo dõi [yêu cầu](REQUIREMENTS.md), [kiến trúc](ARCHITECTURE.md) và [qu
 - US10-AC01 đã qua kiểm thử tạo và phân loại khoản phí. Đã kiểm tra mã trùng, dữ liệu không hợp lệ, lọc, sửa tên, ngừng áp dụng và từ chối thao tác của thủ quỹ.
 - US10-AC02: trên MySQL cô lập đã kiểm thử loại phí có khoản thu thuộc kỳ FINALIZED. API từ chối xóa và đổi tính chất, cho ngừng áp dụng, SQL xác nhận kỳ và số tiền 55.000 VNĐ giữ nguyên. Quy tắc dùng trạng thái khi sinh kỳ mới còn chờ Sprint 2 và nhóm duyệt.
 - Clean package backend, build frontend, smoke test HTTP cả bốn module và thao tác Edge đều đạt. Flyway V1–V5 thành công trên MySQL 33306. Backend hiện có cổng 8080 và MySQL cổng 3306 chỉ kiểm tra đọc.
+
+## Sprint 2 · Biểu phí và kỳ thu
+
+- Đã triển khai US11, US13 và thông báo xem/in của US14 trên nhánh `sprint2/billing-periods`. Kiểm thử REST và MySQL 26.10 cô lập cổng 33306 xác nhận quyền, trùng đơn giá/tháng, rollback khi thiếu giá, làm tròn, revision cũ, giữ nguyên số tiền kỳ chốt và chặn thông báo khi kỳ còn nháp. Build backend và frontend đạt.
+- US24 đã kiểm tra thủ quỹ bị từ chối cấu hình và quản trị viên thêm đơn giá có audit. TS04 có nhật ký biểu phí và kỳ thu. Kiểm tra nhật ký khi đảo giao dịch thuộc mốc sau.
+- Chính sách thử nghiệm chờ nhóm duyệt: lấy căn đang hoạt động có hộ hiệu lực ngày đầu tháng, bỏ qua căn trống, làm tròn HALF_UP đến đồng, hạn nộp từ đầu kỳ. Đơn giá do quản trị nhập. Thông báo chỉ xem và in.
