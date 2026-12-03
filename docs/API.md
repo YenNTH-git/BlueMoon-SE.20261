@@ -68,3 +68,9 @@ Các API từ những Sprint sau trong bảng trên vẫn là hợp đồng thi�
 | PATCH /fee-types/{id} | Q | name, nature, active. Khi có biểu phí, khoản phải thu hoặc đợt góp tham chiếu, giữ nguyên nature. Giữ lịch sử khi ngừng áp dụng |
 
 Đổi mật khẩu, vai trò hoặc trạng thái làm phiên được cấp trước đó mất hiệu lực. Mật khẩu ban đầu và mật khẩu mới tạm dùng quy tắc đã áp dụng lúc bootstrap, tối thiểu 12 ký tự và tối đa 72 byte UTF-8. Phản hồi tài khoản chỉ trả thông tin hiển thị và quyền.
+
+## API Sprint 2
+
+- Quản trị viên quản lý biểu phí và kỳ thu. Đơn giá nhập bằng `effectiveMonth` dạng YYYY-MM và `unitPrice` dạng chuỗi. Tạo kỳ dùng `month` và `dueOn`. Tái lập nháp và chốt kỳ nhận `revision` từ bản xem trước. Thông báo chỉ đọc ở kỳ chốt và có bản in từ trình duyệt.
+- Quản trị viên mở đợt góp với `feeTypeId`, `title`, `startOn`, `endOn` tùy chọn. Thủ quỹ chỉ đọc danh sách. `POST /campaigns/{id}/close` trả 204, kể cả đợt đã đóng. Trạng thái OPEN/CLOSED phản ánh thao tác đóng của quản trị viên.
+- Biến động cư trú do quản trị viên ghi với `type`, `startOn`, `endOn` cho đợt tạm. Lịch sử có `items`, `page`, `size`, `total`, `currentStatus`. Thêm thành công trả 201 với `currentStatus`. Quy tắc ngày là thiết lập tạm chờ nhóm duyệt.

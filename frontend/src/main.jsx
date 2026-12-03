@@ -4,6 +4,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Login from './features/Login';
 import Accounts from './features/Accounts';
+import Campaigns from './features/Campaigns';
 import Apartments from './features/Apartments';
 import Households from './features/Households';
 import FeeTypes from './features/FeeTypes';
@@ -64,6 +65,7 @@ function App() {
       <Route element={<Layout session={session} onLogout={logout} />}>
         <Route index element={<Overview isAdmin={isAdmin} />} />
         <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} />} />
+        <Route path="/dong-gop" element={protectedPage(<Campaigns isAdmin={isAdmin} />)} />
         <Route path="/tai-khoan" element={protectedPage(<Accounts isAdmin={isAdmin} onPasswordChanged={passwordChanged} />)} />
         <Route path="/can-ho" element={protectedPage(<Apartments isAdmin={isAdmin} />)} />
         <Route path="/nhan-khau" element={protectedPage(<Households />, true)} />

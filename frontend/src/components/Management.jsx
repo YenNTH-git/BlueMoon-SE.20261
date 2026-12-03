@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, sessionAction } from '../api/client';
 
-export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, actions, payload = (input) => input }) {
+export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, actions, renderSummary, payload = (input) => input }) {
   const [query, setQuery] = useState({});
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
@@ -94,6 +94,7 @@ export default function Management({ title, description, endpoint, filters = [],
       <dl>{detail.map(([label, read]) => <div key={label}><dt>{label}</dt><dd>{read(selected) ?? '—'}</dd></div>)}</dl>
       <button className="outline" onClick={() => setSelected(null)}>Đóng</button>
     </div>}
+    {!loading && !error && result && renderSummary?.(result)}
     {loading ? <p role="status">Đang tải dữ liệu…</p> : error ?
       <p role="alert" className="notice">{error} <button className="outline" onClick={() => setVersion(version + 1)}>Thử lại</button></p> :
       !result?.items.length ? <p>Không tìm thấy dữ liệu.</p> : <div className="table-scroll">
