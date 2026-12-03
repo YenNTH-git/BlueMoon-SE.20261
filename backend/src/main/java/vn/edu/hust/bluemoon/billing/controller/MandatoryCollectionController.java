@@ -1,0 +1,45 @@
+package vn.edu.hust.bluemoon.billing.controller;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.util.UUID;
+import org.springframework.http.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+import vn.edu.hust.bluemoon.billing.service.MandatoryCollectionService;
+import vn.edu.hust.bluemoon.billing.service.MandatoryCollectionService.*;
+import vn.edu.hust.bluemoon.common.dto.PageResult;
+import vn.edu.hust.bluemoon.identity.service.AccountDetailsService.AccountPrincipal;
+
+@RestController
+@RequestMapping("/api/v1/charges")
+public class MandatoryCollectionController {
+    private final MandatoryCollectionService collection;
+
+    public MandatoryCollectionController(MandatoryCollectionService collection) { this.collection = collection; }
+
+    @GetMapping
+    public ChargePage list(@RequestParam(required=false) String apartmentCode,
+            @RequestParam(required=false) YearMonth month, @RequestParam(required=false) Long feeTypeId,
+            @RequestParam(required=false) PaymentStatus paymentStatus, @RequestParam(defaultValue="0") int page,
+            @RequestParam(defaultValue="20") int size) {
+        return collection.list(apartmentCode, month, feeTypeId, paymentStatus, page, size);
+    }
+
+    @GetMapping("/{id}/payments")
+    public PageResult<History> history(@PathVariable long id, @RequestParam(defaultValue="0") int page,
+            @RequestParam(defaultValue="20") int size) {
+        return collection.history(id, page, size);
+    }
+
+    @PostMapping("/{id}/payments")
+    public ResponseEntity<Payment> collect(@PathVariable long id, @RequestHeader("Idempotency-Key") UUID key,
+            @Valid @RequestBody Input input, @AuthenticationPrincipal AccountPrincipal actor) {
+        var result = collection.collect(id, input.amount(), key, actor.id());
+        return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.payment());
+    }
+
+    public record Input(@NotNull @Positive @Digits(integer=18, fraction=0) BigDecimal amount) {}
+}
