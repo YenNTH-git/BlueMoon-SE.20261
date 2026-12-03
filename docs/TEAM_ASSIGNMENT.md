@@ -17,3 +17,19 @@ US20 ở Sprint 3. Sprint 2 xem khoản phải thu trong từng kỳ cho US13 v�
 5. Cập nhật PR đang mở. PR hướng về `main`, có bằng chứng kiểm thử và người review. Giữ các commit khi merge để bảo toàn tác giả. Nếu hai nhánh cùng sửa chỗ đăng ký route hoặc quyền, tích hợp nhánh đã merge bằng `git merge origin/main` trên nhánh còn lại và chạy lại test. Tránh force push hoặc sửa 13 commit Sprint 1.
 
 Người phụ trách review chưa được ghi là tác giả của phần việc do người khác thực hiện. Khi thành viên thứ tư chấp nhận lời mời, rà soát các đầu việc còn mở trước khi điều chỉnh.
+
+## Phân công Sprint 3
+
+| Thành viên | Nhánh và worktree | Phạm vi review, hoàn thiện |
+| --- | --- | --- |
+| Ngo Uyen (`ogneyu`) | `sprint3/mandatory-collections`, `.local/sprint3-collections` | US15, US17, US19. Ghi thu, kiểm tra số dư, khóa đồng thời, mã thao tác và validation. Bàn giao chỉ gồm backend và smoke test của nhóm này. |
+| Nguyen Truc (`mintruccute`) | `sprint3/collections-ops`, `.local/sprint3-operations` | US20, TS03. Giao diện lọc, tổng theo bộ lọc, giao dịch, lịch sử, backup/restore và hồi quy US12. |
+
+Bản tích hợp ghép hai nhánh Sprint 2 cùng thay đổi bàn giao chưa commit và phần Sprint 3 ở hai nhóm trên. Worktree nguồn giữ nguyên. Kế hoạch 6–8 commit mỗi nhóm là dự kiến theo khối lượng đóng góp. Tên và email đã được đối chiếu với GitHub. Chỉ ghi tác giả cho phần đóng góp thực tế đã được xác nhận.
+
+## Bàn giao sau Sprint 3
+
+- `ogneyu` phụ trách review nghiệp vụ thu phí và số dư, rồi chọn các phần Sprint 4 liên quan đến chứng từ, điều chỉnh thu và báo cáo phí.
+- `mintruccute` phụ trách review trải nghiệm thu, chạy hồi quy và đối chiếu quy trình backup/restore. Có thể nhận báo cáo đợt góp, hồ sơ hoặc kiểm thử Sprint 4 sau khi nhóm chốt ưu tiên.
+- `YenNTH-git` chịu trách nhiệm tích hợp bản phát hành Sprint 1–3. Người nhận review và phân công không tự động trở thành tác giả của mã đã triển khai. Các hiệp tác viên clone hoặc cập nhật `main`, tạo nhánh riêng và commit phần mình thực hiện.
+- Sprint 4 chưa bắt đầu. Các đầu việc gốc gồm US04, US08–09, US16, US18, US21–23, TS02 và TS05–07. Cần thêm nghiệm thu giao diện báo cáo cho TS04-AC02, cùng lịch sao lưu và thời hạn khôi phục do nhóm chốt.

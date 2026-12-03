@@ -54,3 +54,9 @@ erDiagram
 - V4 thêm `accounts.auth_revision` với mặc định 0 cho tài khoản đã có. Tăng giá trị khi đổi mật khẩu, vai trò hoặc trạng thái để vô hiệu phiên đã cấp.
 - V5 thêm `households.head_resident_id` có thể rỗng. Khóa ngoại ghép `(head_resident_id, id)` tham chiếu `residents(id, household_id)` để chỉ nhận chủ hộ thuộc cùng hộ. Các hộ có sẵn giữ nguyên dữ liệu.
 - Nhân khẩu mới hiện dùng trường tối thiểu `full_name` và trạng thái kỹ thuật `RECORDED`. Các quy tắc biến động cư trú và bộ trường chính thức vẫn chờ duyệt.
+
+## Sprint 3 · Sổ thu bắt buộc
+
+- Dùng các bảng và khóa ở V1–V5. Thanh toán bắt buộc có `charge_id`, còn thanh toán tự nguyện có `campaign_id` và `contribution_household_id`. Hai luồng dùng chung khóa duy nhất `operation_id`. Dấu vân tay phân biệt loại nghiệp vụ, đối tượng và số tiền. Tái sử dụng mã chỉ khi người thao tác và payload trùng.
+- Khóa dòng charges trước khi kiểm tra số tiền đã thu có hiệu lực. Ghi thanh toán và audit trong cùng giao dịch. Tra cứu tính tổng theo khoản phí, loại giao dịch đã đảo và cung cấp số dư theo bộ lọc. Lịch sử vẫn hiển thị giao dịch đã đảo.
+- Backup dùng consistent snapshot và tạo dump không chứa lệnh xóa bảng. Công cụ restore kiểm thử yêu cầu schema đích có tên riêng, rỗng trước khi nạp. Dữ liệu dump chỉ lưu ở nơi giới hạn quyền truy cập, ngoài Git.
