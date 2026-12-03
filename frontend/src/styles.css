@@ -113,3 +113,8 @@ main{padding:clamp(16px,3.5vw,44px);max-width:1480px;margin:auto}
   body:has(.billing-notice) .billing-notice { position: absolute; inset: 0; border: 0; }
   .billing-notice .no-print { display: none; }
 }
+
+.collection-summary { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.collection-summary div { padding: 12px; border-radius: 8px; background: #eef4fa; }
+.collection-summary dt { color: #384b65; }
+.collection-summary dd { margin: 5px 0 0; color: #102244; font-weight: 700; }
