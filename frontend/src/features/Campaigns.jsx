@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Management from '../components/Management';
+import ContributionForm from './ContributionForm';
 import { api, sessionAction } from '../api/client';
 
 const columns = [
@@ -10,6 +11,7 @@ const columns = [
 
 export default function Campaigns({ isAdmin }) {
   const [types, setTypes] = useState(null);
+  const [campaign, setCampaign] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
@@ -59,9 +61,11 @@ export default function Campaigns({ isAdmin }) {
     {closed && <p className="notice neutral" role="status">Đã đóng đợt đóng góp.</p>}
     {isAdmin && (types === null && !error ? <p role="status">Đang tải loại đóng góp…</p>
       : types?.length === 0 && <p className="notice neutral">Cần có một loại đóng góp tự nguyện đang áp dụng để mở đợt.</p>)}
-    <Management key={version} title="Đợt đóng góp" description="Thiết lập đợt tự nguyện. Ghi nhận tiền góp thuộc Sprint 3."
+    <Management key={version} title="Đợt đóng góp" description="Thiết lập đợt tự nguyện và ghi nhận tiền góp theo hộ."
       endpoint="/campaigns" columns={columns} fields={fields} createOnly readOnly={!isAdmin || !types?.length}
-      actions={isAdmin ? (row) => row.status === 'OPEN' && <button className="outline" disabled={busy}
-        onClick={() => close(row)}>Đóng đợt</button> : undefined} />
+      actions={(row) => row.status === 'OPEN' && (isAdmin ? <button className="outline" disabled={busy}
+        onClick={() => close(row)}>Đóng đợt</button> : <button className="outline" disabled={!!campaign}
+        onClick={() => setCampaign(row)}>Ghi tiền góp</button>)} />
+    {campaign && <ContributionForm key={campaign.id} campaign={campaign} onClose={() => setCampaign(null)} />}
   </>;
 }

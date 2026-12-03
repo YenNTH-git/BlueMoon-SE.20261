@@ -21,15 +21,19 @@ public class BillingPeriodService {
     private static final String PERIOD_VIEW = """
         SELECT CAST(p.id AS CHAR) AS id, DATE_FORMAT(p.billing_month, '%Y-%m') AS month,
           p.due_on AS dueOn, p.status, p.revision,
-          CAST(COALESCE((SELECT SUM(c.amount) FROM charges c WHERE c.period_id=p.id),0) AS CHAR) AS total
+          CAST(COALESCE((SELECT SUM(c.amount) FROM charges c JOIN fee_types f ON f.id=c.fee_type_id WHERE c.period_id=p.id AND f.nature='MANDATORY'),0) AS CHAR) AS total
         FROM billing_periods p
         """;
     private static final String CHARGE_VIEW = """
         SELECT CAST(c.id AS CHAR) AS id, a.code AS apartmentCode, CAST(c.household_id AS CHAR) AS householdId,
           h.label AS householdLabel, c.fee_name_snapshot AS feeName,
           CAST(c.area_snapshot AS CHAR) AS areaM2, CAST(c.rate_snapshot AS CHAR) AS unitPrice,
-          CAST(c.amount AS CHAR) AS amount
+          CAST(c.amount AS CHAR) AS amount,
+          CAST(COALESCE((SELECT SUM(payment.amount) FROM payments payment
+            WHERE payment.charge_id=c.id AND payment.campaign_id IS NULL
+              AND NOT EXISTS (SELECT 1 FROM payment_reversals reversal WHERE reversal.payment_id=payment.id)),0) AS CHAR) AS paid
         FROM charges c JOIN apartments a ON a.id=c.apartment_id JOIN households h ON h.id=c.household_id
+          JOIN fee_types f ON f.id=c.fee_type_id AND f.nature='MANDATORY'
         """;
     private final JdbcTemplate jdbc;
 
@@ -110,8 +114,17 @@ public class BillingPeriodService {
     public PageResult<Map<String,Object>> charges(long id, int page, int size) {
         view(id);
         var paging = PageResult.request(page, size);
-        return new PageResult<>(jdbc.queryForList(CHARGE_VIEW + " WHERE c.period_id=? ORDER BY c.id LIMIT ? OFFSET ?",
-            id, size, paging.getOffset()), page, size, count("SELECT COUNT(*) FROM charges WHERE period_id=?", id));
+        var rows = jdbc.queryForList(CHARGE_VIEW + " WHERE c.period_id=? ORDER BY c.id LIMIT ? OFFSET ?",
+            id, size, paging.getOffset());
+        for (var row : rows) {
+            var amount = new BigDecimal((String) row.get("amount"));
+            var paid = new BigDecimal((String) row.get("paid"));
+            row.put("balance", amount.subtract(paid).max(BigDecimal.ZERO).toPlainString());
+        }
+        return new PageResult<>(rows, page, size, count("""
+            SELECT COUNT(*) FROM charges c JOIN fee_types f ON f.id=c.fee_type_id
+            WHERE c.period_id=? AND f.nature='MANDATORY'
+            """, id));
     }
 
     public Map<String,Object> notice(long id, long householdId) {

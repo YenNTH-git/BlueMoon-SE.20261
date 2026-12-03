@@ -19,6 +19,9 @@ const chargeColumns = [
   ['Đơn giá (₫/m²)', (row) => row.unitPrice], ['Số tiền', (row) => amount(row.amount)],
 ];
 
+const finalizedColumns = [...chargeColumns, ['Đã thu', (row) => amount(row.paid)],
+  ['Còn phải thu', (row) => amount(row.balance)]];
+
 export default function BillingPeriods() {
   const [period, setPeriod] = useState(null);
   const [version, setVersion] = useState(0);
@@ -59,7 +62,7 @@ export default function BillingPeriods() {
   return <>
     <Management key={'periods-' + version} title="Kỳ thu" description="Lập và chốt khoản phí bắt buộc theo tháng."
       endpoint="/billing-periods" fields={fields} columns={periodColumns} createOnly
-      actions={(row) => <button className="outline" onClick={() => { setPeriod(row); setNotice(null); setMessage(null); }}>Xem khoản thu</button>} />
+      actions={(row) => <button className="outline" disabled={busy} onClick={() => { setPeriod(row); setNotice(null); setMessage(null); }}>Xem khoản thu</button>} />
     {message && <p className="notice" role={message.error ? 'alert' : 'status'}>{message.text}</p>}
     {period && <>
       {period.status === 'DRAFT' && <div className="management-actions">
@@ -68,7 +71,7 @@ export default function BillingPeriods() {
       </div>}
       <Management key={period.id + '-' + period.revision} title={'Khoản thu tháng ' + period.month}
         description={'Tổng phải thu ' + amount(period.total)}
-        endpoint={'/billing-periods/' + period.id + '/charges'} readOnly columns={chargeColumns}
+        endpoint={'/billing-periods/' + period.id + '/charges'} readOnly columns={period.status === 'FINALIZED' ? finalizedColumns : chargeColumns}
         actions={period.status === 'FINALIZED' ? (row) => <button className="outline" disabled={busy}
           onClick={() => showNotice(row.householdId)}>Thông báo thu</button> : undefined} />
     </>}
