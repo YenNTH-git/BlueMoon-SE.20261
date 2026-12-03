@@ -106,3 +106,10 @@ main{padding:clamp(16px,3.5vw,44px);max-width:1480px;margin:auto}
 .management table{border-collapse:collapse;width:100%;text-align:left}
 .management td,.management th{padding:10px;border-bottom:1px solid var(--line)}
 .management th{background:#f5f8fd}
+
+@media print {
+  body:has(.billing-notice) * { visibility: hidden; }
+  body:has(.billing-notice) .billing-notice, body:has(.billing-notice) .billing-notice * { visibility: visible; }
+  body:has(.billing-notice) .billing-notice { position: absolute; inset: 0; border: 0; }
+  .billing-notice .no-print { display: none; }
+}
