@@ -11,9 +11,9 @@ export const groups = [
   ] },
   { title: 'THU PHÍ & ĐÓNG GÓP', modules: [
     { path: '/danh-muc-phi', ready: true, adminOnly: true, label: 'Danh mục phí', icon: ReceiptText, sprint: 1, detail: 'Danh mục khoản thu và đơn giá theo diện tích.' },
-    { path: '/ky-thu', label: 'Kỳ thu', icon: CalendarDays, sprint: 2, detail: 'Lập, xem trước và chốt kỳ thu theo tháng.' },
-    { path: '/giao-dich', label: 'Giao dịch thu', icon: HandCoins, sprint: 3, detail: 'Tra cứu khoản phải thu và ghi nhận thanh toán.' },
-    { path: '/dong-gop', label: 'Đóng góp', icon: HeartHandshake, sprint: 2, detail: 'Theo dõi các đợt đóng góp tự nguyện.' },
+    { path: '/ky-thu', ready: true, adminOnly: true, label: 'Kỳ thu', icon: CalendarDays, sprint: 2, detail: 'Lập, xem trước và chốt kỳ thu theo tháng.' },
+    { path: '/giao-dich', ready: true, label: 'Giao dịch thu', icon: HandCoins, sprint: 3, detail: 'Tra cứu khoản phải thu và ghi nhận thanh toán.' },
+    { path: '/dong-gop', ready: true, label: 'Đóng góp', icon: HeartHandshake, sprint: 2, detail: 'Theo dõi các đợt đóng góp tự nguyện.' },
     { path: '/bao-cao', label: 'Báo cáo', icon: ChartNoAxesColumnIncreasing, sprint: 4, detail: 'Thống kê phí bắt buộc và đóng góp theo đợt.' },
   ] },
   { title: 'HỆ THỐNG', modules: [

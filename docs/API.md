@@ -68,3 +68,21 @@ Các API từ những Sprint sau trong bảng trên vẫn là hợp đồng thi�
 | PATCH /fee-types/{id} | Q | name, nature, active. Khi có biểu phí, khoản phải thu hoặc đợt góp tham chiếu, giữ nguyên nature. Giữ lịch sử khi ngừng áp dụng |
 
 Đổi mật khẩu, vai trò hoặc trạng thái làm phiên được cấp trước đó mất hiệu lực. Mật khẩu ban đầu và mật khẩu mới tạm dùng quy tắc đã áp dụng lúc bootstrap, tối thiểu 12 ký tự và tối đa 72 byte UTF-8. Phản hồi tài khoản chỉ trả thông tin hiển thị và quyền.
+
+## API Sprint 2
+
+- Quản trị viên quản lý biểu phí và kỳ thu. Đơn giá nhập bằng `effectiveMonth` dạng YYYY-MM và `unitPrice` dạng chuỗi. Tạo kỳ dùng `month` và `dueOn`. Tái lập nháp và chốt kỳ nhận `revision` từ bản xem trước. Thông báo chỉ đọc ở kỳ chốt và có bản in từ trình duyệt.
+- Quản trị viên mở đợt góp với `feeTypeId`, `title`, `startOn`, `endOn` tùy chọn. Thủ quỹ chỉ đọc danh sách. `POST /campaigns/{id}/close` trả 204, kể cả đợt đã đóng. Trạng thái OPEN/CLOSED phản ánh thao tác đóng của quản trị viên.
+- Biến động cư trú do quản trị viên ghi với `type`, `startOn`, `endOn` cho đợt tạm. Lịch sử có `items`, `page`, `size`, `total`, `currentStatus`. Thêm thành công trả 201 với `currentStatus`. Quy tắc ngày là thiết lập tạm chờ nhóm duyệt.
+
+## Bổ sung nghiệm thu US12
+
+- Thủ quỹ tra hộ hiện hành bằng `GET /api/v1/contribution-household?apartmentCode=...`. API chỉ trả `id` của hộ và `apartmentCode`.
+- Thủ quỹ ghi tiền góp qua `POST /api/v1/payments` với `Idempotency-Key` dạng UUID và body `{campaignId, householdId, amount}`. Số tiền là chuỗi VNĐ nguyên dương, tối đa 18 chữ số. Trả 201 lần đầu và 200 nếu cùng người gửi lại đúng yêu cầu. Nếu mã từng dùng cho nội dung hoặc người khác, trả 409. API chỉ nhận ghi tiền khi đợt đang OPEN và đã đến ngày bắt đầu. Quản trị viên mở/đóng đợt. Ngày kết thúc vẫn là dự kiến.
+- Danh sách khoản phải thu của kỳ bổ sung `paid` và `balance` dưới dạng chuỗi. Chỉ tính các thanh toán phí bắt buộc còn hiệu lực, theo `charge_id`. Bản in thông báo giữ số tiền gốc đã chốt.
+
+## API Sprint 3 · Khoản thu bắt buộc
+
+- `GET /api/v1/charges` cho quản trị viên và thủ quỹ, nhận `apartmentCode`, `month`, `feeTypeId`, `paymentStatus` (UNPAID, PARTIAL, PAID), `page`, `size`. Trả danh sách khoản bắt buộc của kỳ đã chốt và `summary { amount, paid, balance }` cho toàn bộ kết quả phù hợp.
+- `GET /api/v1/charges/{id}/payments` cho hai vai trò, trả lịch sử phân trang gồm mã, thời điểm, người ghi nhận, số tiền và trạng thái đảo. Khoản nháp hoặc không tồn tại trả 404.
+- `POST /api/v1/charges/{id}/payments` cho thủ quỹ, body `{amount}` và header `Idempotency-Key` dạng UUID. Trả 201 khi ghi mới, 200 khi gửi lại đúng yêu cầu của cùng người thao tác, 409 khi dùng lại mã cho nội dung khác hoặc vượt dư. Thu tự nguyện tiếp tục dùng `POST /api/v1/payments` với `campaignId` và `householdId`. Khi tích hợp nên cập nhật client theo hai đường dẫn đang thực hiện.

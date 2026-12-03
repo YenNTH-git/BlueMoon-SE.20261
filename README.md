@@ -1,6 +1,19 @@
 # BlueMoon
 
-Website quản lý chung cư của nhóm 23, Đại học Bách khoa Hà Nội. Nền tảng hiện có giao diện quản trị tiếng Việt, kiểm tra kết nối thật với MySQL, đăng nhập và đăng xuất. Sprint 1 có quản lý tài khoản, căn hộ, hộ gia đình, nhân khẩu và danh mục phí. Các phân hệ thuộc Sprint sau hiển thị trạng thái “Chưa triển khai”.
+Website quản lý chung cư của nhóm 23, Đại học Bách khoa Hà Nội. Nền tảng hiện có giao diện quản trị tiếng Việt, kiểm tra kết nối thật với MySQL, đăng nhập và đăng xuất. Bản Sprint 1–3 có tài khoản, căn hộ, hộ gia đình, nhân khẩu, biểu phí, kỳ thu, cư trú, góp tự nguyện, thu phí bắt buộc và lịch sử giao dịch. Các phân hệ Sprint 4 đang chờ triển khai.
+
+## Clone và chuẩn bị môi trường
+
+```powershell
+git clone https://github.com/YenNTH-git/BlueMoon-SE.20261.git
+Set-Location BlueMoon-SE.20261
+java -version
+node -v
+npm.cmd -v
+mysql --version
+```
+
+Cài JDK 17, Node.js/npm, MySQL Server và MySQL CLI nếu các lệnh trên chưa sẵn sàng. Backend đã có Maven Wrapper. Từ thư mục `backend`, dùng `.\mvnw.cmd -version` để kiểm tra. Khởi động MySQL local trước khi làm các bước bên dưới.
 
 ## Môi trường
 
@@ -84,6 +97,39 @@ python tests/sprint1_smoke.py --base http://127.0.0.1:15173
 Script tạo bản ghi giả, nên chỉ chạy trên môi trường có thể giữ hoặc bỏ dữ liệu thử. Tùy chọn `--db-history` kiểm tra bảo toàn khoản thu đã chốt trên instance MySQL cô lập ở cổng 33306, cần MySQL CLI và biến môi trường `MYSQL_PWD` của tài khoản thử nghiệm. Xóa các biến mật khẩu khỏi terminal sau khi chạy.
 
 Flyway sẽ áp dụng V4–V5 vào lần chạy backend với bản mã mới. Khi backend đang chạy bằng JAR trong `target/`, build bản kiểm thử trong bản sao workspace để Windows không khóa JAR cần đóng gói.
+
+## Sprint 3 · Thu phí bắt buộc
+
+Thủ quỹ dùng **Giao dịch thu** để lọc kỳ đã chốt, ghi nhận thu một phần và xem lịch sử. Quản trị viên có quyền tra cứu và xem lịch sử. Tổng hiển thị theo toàn bộ bộ lọc, gồm phải thu, đã thu và còn phải thu.
+
+Để thử backup/restore, dùng một MySQL cô lập và schema đích đã tạo, rỗng, có tên chứa hậu tố `_restore`. Dùng MySQL login path tại máy bằng `mysql_config_editor`, hoặc cấu hình mật khẩu môi trường khi chạy kiểm thử cô lập. Giữ dump và nhật ký trong thư mục riêng ngoài Git.
+
+```powershell
+$dump = .\scripts\Backup-BlueMoon.ps1 -Username bluemoon_backup -LoginPath bluemoon_backup -Destination .local/backups
+.\scripts\Restore-BlueMoonTest.ps1 -Database bluemoon_restore -Dump $dump -Username bluemoon_restore -LoginPath bluemoon_restore
+```
+
+Đặt lịch tác vụ Windows gọi script backup sau khi nhóm chốt lịch và vị trí lưu. Xem `backup-results.jsonl` để kiểm tra trạng thái từng lần. Tài khoản backup cần đọc schema nguồn và quyền phù hợp với các đối tượng thực tế, tài khoản restore chỉ có quyền trên schema kiểm thử.
+
+## Phát triển trên nhánh riêng
+
+```powershell
+git switch main
+git pull --ff-only origin main
+git switch -c feat/ten-chuc-nang
+git var GIT_AUTHOR_IDENT
+```
+
+Kiểm tra tên và email tác giả trước khi commit. Nếu cần, đặt bằng `git config --local user.name` và `git config --local user.email` trong bản sao của bạn. Sau khi build và kiểm thử, dùng `git status`, `git diff`, stage các file liên quan, rồi commit theo Conventional Commits và push.
+
+```powershell
+git add -- path/to/file
+git diff --cached --check
+git commit -m "feat: describe the actual change"
+git push -u origin HEAD
+```
+
+Trên GitHub, mở Pull Request từ nhánh vừa push về `main`. Đính kèm phạm vi, User Story và bằng chứng kiểm thử. Khi tích hợp, giữ các commit gốc và xác minh SHA. Không force push hoặc đưa bí mật và dữ liệu kiểm thử lên GitHub.
 
 ## Tài liệu
 

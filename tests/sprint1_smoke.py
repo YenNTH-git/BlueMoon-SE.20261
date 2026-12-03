@@ -18,8 +18,8 @@ class Client:
             urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
         )
 
-    def call(self, path, expect=200, method="GET", data=None, csrf=True):
-        headers = {"Accept": "application/json"}
+    def call(self, path, expect=200, method="GET", data=None, csrf=True, extra_headers=None):
+        headers = {"Accept": "application/json", **(extra_headers or {})}
         if method != "GET" and csrf:
             token = self.call("/auth/csrf")
             headers[token["headerName"]] = token["token"]

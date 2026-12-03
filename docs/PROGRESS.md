@@ -1,5 +1,50 @@
 # Tiến độ BlueMoon
 
+## Sprint 2 · Kết quả nghiệm thu bổ sung
+
+| Phạm vi | Kết quả kiểm thử |
+| --- | --- |
+| US07, US11, US13, US14 | 8/8 AC đạt qua kiểm thử biến động, đơn giá, kỳ nháp/chốt và thông báo. |
+| US12 | 2/2 AC đạt. Thủ quỹ ghi đúng hộ/đợt, gửi lặp cùng mã không tạo bản ghi mới, số dư phí bắt buộc giữ nguyên. |
+| TS04 | AC01 đạt với nhật ký đơn giá có người thao tác, thời điểm và đối tượng. AC02 đã chặn PATCH/DELETE audit cho cả hai vai trò, nhưng còn thiếu kịch bản trên màn hình báo cáo chưa triển khai. |
+| US24 (truy vết từ Sprint 1) | 2/2 AC về quyền cấu hình đơn giá và nhật ký, thống kê riêng. |
+
+Tổng Sprint 2 có 5/5 User Story đạt kiểm thử 10/10 AC chức năng. Tính cả TS04 thì 11/12 AC đã có bằng chứng đầy đủ. Các quy tắc nghiệp vụ tạm và review PR còn chờ nhóm xác nhận.
+
+Build sạch backend và Vite đạt trên bản ghép các thay đổi local của hai worktree. Hồi quy REST Sprint 1 và Sprint 2 qua proxy đều đạt, gồm các ca dữ liệu không hợp lệ và phân quyền. Edge kiểm tra cột số dư kỳ chốt, tra hộ và ghi tiền góp. SQL trên MySQL thử nghiệm 33307 xác nhận V1–V5 thành công, audit của đơn giá và tiền góp tồn tại, không có loại tự nguyện trong charges. Flyway vẫn cảnh báo phiên bản MySQL mới hơn dải đã kiểm chứng của thư viện.
+
+### Sprint 3 còn lại
+
+- US15: Luồng thủ quỹ thu phí bắt buộc từng phần, chặn số tiền sai hoặc vượt dư, kiểm soát hai người thu đồng thời.
+- US17: Hoàn thiện số dư theo căn/kỳ sau thu thực tế, xử lý giao dịch hiệu lực nhất quán.
+- US19: Hoàn thiện mã thao tác cho luồng thu bắt buộc và kiểm thử gửi đồng thời, khôi phục khi trạng thái phản hồi chưa rõ.
+- US20: Tra cứu khoản thu theo căn, kỳ, loại phí và trạng thái, phân quyền theo phạm vi.
+- TS03: Lập và kiểm thử backup/restore trên schema riêng, so khớp dữ liệu hữu ích và ghi kết quả.
+- Kiểm thử lại US12 với sổ thu đầy đủ khi tích hợp Sprint 3. Nghiệm thu TS04-AC02 trên màn hình báo cáo khi phát triển ở Sprint 4.
+
+Xem [bàn giao hai worktree](SPRINT2_HANDOFF.md). Phần bổ sung chưa commit, chưa push.
+
+## Sprint 2 · Bàn giao theo tác giả thực tế
+
+- Tiếp tục chuẩn bị và kiểm thử theo hai nhánh đã phân công. Phần chưa xác nhận tác giả giữ dạng thay đổi local để bàn giao. Tạm dừng commit dưới danh tính YenNTH-git.
+- Các PR đang mở để review. Quy tắc này không thay đổi các commit đã push hoặc các mốc nghiệm thu nghiệp vụ.
+
+- Bàn giao biểu phí cho `ogneyu` ở worktree local `.local/sprint2-billing-handoff`. `BillingPeriods.jsx` khóa đổi kỳ khi yêu cầu chốt, lập lại hoặc đọc thông báo đang chạy để tránh gắn phản hồi với kỳ khác. Build frontend và `git diff --check` đạt.
+
+## Sprint 2 · Đợt góp và biến động cư trú
+
+- Nhánh `sprint2/campaigns` có màn hình và API mở, xem và đóng đợt góp. Quản trị viên chỉ dùng loại tự nguyện đang áp dụng, thủ quỹ đọc danh sách. Đóng lặp giữ nguyên trạng thái và không ghi trùng audit.
+- US07 đã kiểm thử ghi lịch sử, trạng thái hiệu lực, hết hạn đợt tạm thời, từ chối ngày đảo ngược hoặc chồng lấn và kiểm soát quyền. Quy tắc tạm là ngày bắt đầu đến hôm nay, ghi theo thứ tự, đợt tạm có ngày kết thúc.
+- Build backend/frontend và smoke test trên MySQL 26.10 cô lập cổng 33306 đạt. SQL xác nhận audit, trạng thái cư trú đã lưu và không có phí tự nguyện trong bảng khoản phải thu.
+- US12 hiện có thiết lập đợt. Ghi nhận tiền góp và nghiệm thu công nợ đầy đủ cùng sổ thu ở Sprint 3. US20 tiếp tục ở Sprint 3. TS04 có audit biểu phí, kỳ, đợt góp và cư trú, còn hủy giao dịch ở mốc sau.
+
+
+## Sprint 2 · Kiểm tra tích hợp trước review
+
+- Hai nhánh hợp nhất thử bằng merge tree sạch. Clean package Java và build React của bản tích hợp đạt. Flyway V1–V5 chạy trên schema MySQL thử nghiệm mới tại cổng 33306, các file migration giữ nguyên.
+- Qua Vite proxy, cả bộ smoke Sprint 2 và hồi quy bốn module Sprint 1 đều đạt. Edge chạy đăng nhập, mở thông báo kỳ đã chốt, tạo/đóng đợt và xem lịch sử cùng trạng thái cư trú.
+- PR #1 và #2 hướng về main, đang ở dạng nháp để nhóm review, xác nhận quy tắc nghiệp vụ và đóng góp thực tế. Main vẫn ở a51028d.
+
 ## 01/12/2026 · Sprint 0
 
 | Hạng mục | Trạng thái |
@@ -54,3 +99,33 @@ Theo dõi [yêu cầu](REQUIREMENTS.md), [kiến trúc](ARCHITECTURE.md) và [qu
 - US10-AC01 đã qua kiểm thử tạo và phân loại khoản phí. Đã kiểm tra mã trùng, dữ liệu không hợp lệ, lọc, sửa tên, ngừng áp dụng và từ chối thao tác của thủ quỹ.
 - US10-AC02: trên MySQL cô lập đã kiểm thử loại phí có khoản thu thuộc kỳ FINALIZED. API từ chối xóa và đổi tính chất, cho ngừng áp dụng, SQL xác nhận kỳ và số tiền 55.000 VNĐ giữ nguyên. Quy tắc dùng trạng thái khi sinh kỳ mới còn chờ Sprint 2 và nhóm duyệt.
 - Clean package backend, build frontend, smoke test HTTP cả bốn module và thao tác Edge đều đạt. Flyway V1–V5 thành công trên MySQL 33306. Backend hiện có cổng 8080 và MySQL cổng 3306 chỉ kiểm tra đọc.
+
+## Sprint 3 · Ghi thu bắt buộc và sao lưu thử nghiệm
+
+- Nhánh local `sprint3/mandatory-collections` ở worktree `.local/sprint3-collections` xây từ nhánh biểu phí Sprint 2. Các thay đổi bàn giao Sprint 2 ở hai worktree cũ được giữ nguyên.
+- Đã build Java và React. MySQL thử nghiệm cổng 33308 kiểm tra lọc căn/tháng/trạng thái, quyền, thu từng phần, số không hợp lệ và vượt dư, gửi lại cùng mã, hai giao dịch cùng số tiền và hai thủ quỹ thu đồng thời. Chỉ một giao dịch được duyệt khi tổng hai lần thu vượt dư. Kiểm thử lại luồng biểu phí Sprint 2 đạt.
+- Thủ quỹ ghi thu bắt buộc bằng `POST /api/v1/charges/{id}/payments` với `Idempotency-Key`. Đường dẫn này cho phép tích hợp cạnh API thu tự nguyện Sprint 2. Quyết định thống nhất hợp đồng `POST /payments` ở bước tích hợp hai nhánh chưa xuất bản. GET /api/v1/charges tra các khoản bắt buộc thuộc kỳ chốt.
+- `scripts/Backup-BlueMoon.ps1` đã ghi SUCCESS và FAILED trong ca thử. Khôi phục trên schema mới khớp 2 căn, 4 tài khoản, 2 khoản thu, 4 giao dịch và tổng 55.501 đồng. Chưa đặt lịch chạy trên môi trường nhóm.
+- Chưa commit hoặc push. Cần đối chiếu phần đóng góp thật và author name/email được phép sử dụng. Mốc tích hợp và hồi quy thu góp trên nhánh Sprint 2 còn mở.
+
+## 02/12/2026 · Kiểm thử tích hợp Sprint 3 sau khi tiếp tục
+
+- Tìm thấy mã đã triển khai, JAR, frontend build và log sao lưu từ lượt trước. MySQL2610 đang chạy trên 3306, backend 8080 và các dịch vụ kiểm thử khi bắt đầu lượt đã dừng. Dùng lại bản tích hợp và khởi động kiểm thử ở 33309/18087/15187 với schema mới, giữ nguyên dữ liệu cũ và mọi worktree.
+- Build Java 17 bằng Maven Wrapper và build React đạt. Bộ smoke REST Sprint 1, Sprint 2 (kỳ thu, cư trú, đợt góp và US12) và Sprint 3 đều đạt trên schema sạch. Edge chạy chuyển hướng đăng nhập, lọc, tổng theo bộ lọc, thu từng phần và tải lịch sử thật. V1–V5 vẫn giữ nguyên.
+- US15, US17, US19, US20 đạt 8/8 AC chức năng. TS03 đạt 2/2 AC trong môi trường kiểm thử: job hẹn giờ thử ghi SUCCESS và lỗi có log FAILED. Restore trên schema rỗng khớp 7 căn, 13 tài khoản, 2 nhân khẩu, 2 khoản thu, 7 thanh toán và 190.501 đồng. Restore lặp vào schema đã có bảng bị chặn. Lịch sao lưu chính thức còn chờ nhóm xác định.
+- `ogneyu` tiếp nhận nhóm backend/smoke ở `sprint3/mandatory-collections`. `mintruccute` tiếp nhận frontend và backup/restore ở `sprint3/collections-ops`. Hai bản vá trong `.local/sprint3-handoff-patches` đều qua `git apply --check` trên bản sạch ở 4ff3364. Hướng dẫn, API, DATABASE và TEAM_ASSIGNMENT nằm trong worktree operations.
+- Kết quả trên là kiểm thử kỹ thuật, chờ review và tích hợp. GitHub vẫn có 13 commit trên main của YenNTH-git và hai PR nháp Sprint 2. Chưa có commit/push Sprint 3 vì chưa đối chiếu được phần đóng góp thực tế với tác giả. Các commit, bản vá Sprint 2 và worktree nguồn được giữ nguyên.
+
+## Sprint 2 · Biểu phí và kỳ thu
+
+- Đã triển khai US11, US13 và thông báo xem/in của US14 trên nhánh `sprint2/billing-periods`. Kiểm thử REST và MySQL 26.10 cô lập cổng 33306 xác nhận quyền, trùng đơn giá/tháng, rollback khi thiếu giá, làm tròn, revision cũ, giữ nguyên số tiền kỳ chốt và chặn thông báo khi kỳ còn nháp. Build backend và frontend đạt.
+- US24 đã kiểm tra thủ quỹ bị từ chối cấu hình và quản trị viên thêm đơn giá có audit. TS04 có nhật ký biểu phí và kỳ thu. Kiểm tra nhật ký khi đảo giao dịch thuộc mốc sau.
+- Chính sách thử nghiệm chờ nhóm duyệt: lấy căn đang hoạt động có hộ hiệu lực ngày đầu tháng, bỏ qua căn trống, làm tròn HALF_UP đến đồng, hạn nộp từ đầu kỳ. Đơn giá do quản trị nhập. Thông báo chỉ xem và in.
+
+## 03/12/2026 · Bản phát hành tích hợp Sprint 1–3
+
+- Quyết định Git mới cho phép commit/push bằng danh tính đã xác minh của YenNTH-git. Giữ nguyên tác giả của lịch sử và chỉ ghi nhận thành viên khác khi có đóng góp thực tế được xác nhận.
+- Nhánh phát hành giữ nguyên lịch sử của PR #1 và #2. Đã đối chiếu 4 worktree, xác thực cả 6 bản vá và ghép 20 file mã nguồn/kiểm thử từ các worktree. Mã nguồn và bản vá đang bàn giao vẫn được giữ tại máy.
+- Build sạch bằng Maven Wrapper và build Vite đạt. REST Sprint 1–3, hồi quy US12, thu từng phần, thanh toán vượt dư, gửi trùng, đồng thời, lọc và quyền đều qua. Edge đã thử lọc, xem tổng, ghi thu, xem lịch sử và ghi tiền góp.
+- MySQL 26.10 cổng 33309 thử với schema mới, Flyway V1–V5 thành công. Job backup ghi SUCCESS và ca lỗi ghi FAILED. Phục hồi sang schema rỗng khớp 8 căn, 14 tài khoản, 2 nhân khẩu, 2 khoản phải thu, 8 thanh toán và 275.601 đồng. Chặn phục hồi lặp. Môi trường MySQL 3306 chưa được triển khai bản phát hành trong lượt này.
+- Sprint 4 chưa triển khai. TS04-AC02 còn chờ nghiệm thu trên màn hình báo cáo. Lịch sao lưu chính thức, RPO/RTO và các quy tắc nghiệp vụ đang dùng tạm vẫn chờ nhóm chốt.

@@ -13,6 +13,12 @@
 - Dùng Conventional Commits với các loại `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`. Viết commit message bằng tiếng Anh, rõ ràng và đúng nội dung.
 - Chủ động dùng Git qua terminal. Sau mỗi phần việc hoàn thành, kiểm tra thay đổi, tạo commit có ý nghĩa, push ngay và xác minh SHA trên GitHub trước khi tiếp tục phần tiếp theo. Kiểm tra lịch sử và diff để tránh commit trùng. Áp dụng xuyên suốt dự án.
 
+### Ghi nhận tác giả và xuất bản
+
+- Có thể commit và push bằng danh tính Git đã xác minh của `YenNTH-git` cho phần việc do chủ repository và trợ lý triển khai theo yêu cầu của chủ repository. Giữ nguyên thông tin tác giả trong lịch sử đã xuất bản.
+- Phân công cho `ogneyu` và `mintruccute` dựa trên khối lượng thực tế. Chỉ ghi tác giả hoặc đồng tác giả khi phần đóng góp cụ thể được xác nhận. Xác minh bằng `git var GIT_AUTHOR_IDENT` trước khi commit và kiểm tra GitHub sau khi push.
+- Mỗi phần hoàn thành phải qua kiểm thử phù hợp, commit bằng Conventional Commits, push nhánh và xác minh SHA. Tích hợp qua PR và giữ nguyên lịch sử. Không force push.
+
 ### Sau mỗi phần công việc
 
 1. Kiểm tra `git status`, `git diff` và nội dung đã stage nếu có.

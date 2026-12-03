@@ -21,11 +21,11 @@ export async function api(path, options = {}) {
   return body;
 }
 
-export async function sessionAction(path, body, method = 'POST') {
+export async function sessionAction(path, body, method = 'POST', headers = {}) {
   const csrf = await api('/auth/csrf');
   return api(path, {
     method,
-    headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
+    headers: { ...headers, 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }

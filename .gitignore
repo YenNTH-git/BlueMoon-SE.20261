@@ -1,4 +1,4 @@
-﻿/Microsoft/
+/Microsoft/
 /reference/
 /docs/*.pdf
 /docs/*.xlsx
@@ -25,3 +25,4 @@ Thumbs.db
 *.local.yml
 *.local.yaml
 /docs/private/
+__pycache__/
