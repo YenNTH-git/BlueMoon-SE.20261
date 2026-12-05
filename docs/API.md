@@ -1,4 +1,26 @@
-# Hợp đồng REST đề xuất
+# Hợp đồng REST BlueMoon BRS 2.0
+
+Prefix `/api/v1`. Phiên Spring Security và CSRF bảo vệ các yêu cầu ghi. JSON dùng chuỗi cho tiền và ID. A là ADMIN, C là CASHIER.
+
+| Phạm vi | API hiện hành | Quyền và đầu vào chính |
+| --- | --- | --- |
+| Phiên và cá nhân | `GET /health`, `GET /auth/csrf`, `POST /auth/login`, `POST /auth/logout`, `GET /me`, `POST /me/password` | Role từ server. Đổi mật khẩu cá nhân với `currentPassword, newPassword, confirmPassword`. |
+| Tài khoản | `GET/POST /accounts`, `PATCH/DELETE /accounts/{id}`, `POST /accounts/{id}/password` | A quản lý CASHIER. Tạo với `login, displayName, initialPassword`; đổi ACTIVE/LOCKED; reset hoặc xóa mềm. |
+| Căn | `GET/POST /apartments`, `GET/PATCH /apartments/{id}` | A,C đọc danh sách và chi tiết chung. A thêm `code, areaM2` hoặc đổi `status`. |
+| Nhân khẩu | `GET/POST /residents`, `GET/DELETE /residents/{id}`, `POST /residents/{id}/verify`, `GET /apartments/options` | A. Thêm với `apartmentCode, fullName, phone, role, residencyType`. |
+| Phí | `GET/POST /fee-types`, `GET/PATCH /fee-types/{id}`, `GET/POST /fee-types/{id}/rates` | A. Thêm phí với `name, description, unit, calculationType, unitPrice, effectiveMonth`. Thêm giá với `unitPrice, effectiveMonth, reason`. |
+| Kỳ | `GET/POST /billing-periods`, `GET /billing-periods/{id}`, các đường dẫn `/regenerate`, `/finalize`, `/charges`, `/notices/{householdId}` theo kỳ | A. Tạo với `month`; bổ sung và chốt nhận `revision`. DRAFT/FINALIZED hiển thị Đang thu/Đã chốt. |
+| Khoản phải thu | `GET /charges`, `GET /charges/fee-options`, `GET /charges/{id}`, `GET/POST /charges/{id}/payments` | A,C đọc. C ghi một khoản với `payerName, amount, method, note`. Thu được ở kỳ đang thu và kỳ đã chốt. |
+| Quỹ | `GET/POST /campaigns`, `GET /campaigns/{id}`, `GET /campaigns/{id}/payments`, `POST /campaigns/{id}/close` | A,C đọc. A tạo với `title, purpose, target, endOn` hoặc đóng. Server tự đóng sau ngày kết thúc giờ Việt Nam. |
+| Góp | `GET /contribution-household?apartmentCode=...`, `POST /payments` | C. Ghi một quỹ với `campaignId, apartmentId, payerName, amount, method, note`. |
+| Lịch sử | `GET /transactions`, `GET /transactions/{id}`, `GET /transactions/export`, `GET /transactions/{id}/receipt` | A,C xem và xuất CSV theo bộ lọc. C xem bản in; in lại không ghi tiền. |
+| Dashboard và báo cáo | `GET /dashboard`, `GET /reports/fees`, `GET /reports/campaigns`, `GET /reports/residency`, `GET /reports/export` | Dashboard theo role từ server. Báo cáo và CSV dành cho A. |
+
+Hai luồng thu dùng `Idempotency-Key` UUID, phương thức `CASH`/`TRANSFER`. Ghi mới trả 201, lặp đúng yêu cầu và người thu trả 200, sai nội dung dùng lại mã hoặc vượt dư trả 409. API không có thao tác sửa, xóa, hoàn tiền hoặc mở lại kỳ/quỹ.
+
+## Hợp đồng trước BRS
+
+Phần dưới chỉ để truy vết Sprint 1–3. Hợp đồng đang áp dụng nằm ở bảng đầu tài liệu.
 
 Prefix /api/v1, JSON UTF-8, tháng YYYY-MM, ngày YYYY-MM-DD, timestamp ISO 8601. Tiền, diện tích và ID là chuỗi trong JSON. Danh sách dùng page từ 0, size 20 (tối đa 100), sort theo trường cho phép và ID để kết quả ổn định. Trả items, page, size, total.
 

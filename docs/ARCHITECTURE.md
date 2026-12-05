@@ -1,5 +1,7 @@
 # Kiến trúc v1
 
+BRS 2.0 giữ kiến trúc React, Spring Boot và MySQL ở tài liệu này. Ma trận quyền, luồng sau khi chốt, tình trạng cư trú và ghi nhận thu hiện hành được mô tả ở [API BRS](API.md) và [quyết định](DECISIONS.md). Các màn hình và quyền dự kiến bên dưới thuộc thiết kế trước BRS.
+
 Đề xuất một ứng dụng Spring Boot chia module nghiệp vụ, một React SPA và một MySQL local. React tổ chức theo tính năng, dùng Vite và React Router. Backend Java 17 dùng Spring MVC, Security, Validation, Data JPA và Flyway. Cấu trúc dự kiến gồm `frontend/src/features`, `frontend/src/components`, `frontend/src/api` và `backend/src/main/java/.../{identity,housing,billing,collections,reporting,audit}`. Trong từng module, controller chuyển DTO sang service, service kiểm tra nghiệp vụ và mở transaction, repository đọc ghi DB.
 
 ```mermaid

@@ -1,6 +1,6 @@
 # BlueMoon
 
-Website quản lý chung cư của nhóm 23, Đại học Bách khoa Hà Nội. Nền tảng hiện có giao diện quản trị tiếng Việt, kiểm tra kết nối thật với MySQL, đăng nhập và đăng xuất. Bản Sprint 1–3 có tài khoản, căn hộ, hộ gia đình, nhân khẩu, biểu phí, kỳ thu, cư trú, góp tự nguyện, thu phí bắt buộc và lịch sử giao dịch. Các phân hệ Sprint 4 đang chờ triển khai.
+Website quản lý chung cư của nhóm 23, Đại học Bách khoa Hà Nội. Bản BRS 2.0 dùng React, Spring Boot và MySQL. Quản trị viên quản lý cư trú, giá phí, kỳ thu, quỹ và tài khoản thủ quỹ. Thủ quỹ ghi từng lần thu, tra cứu lịch sử và in phiếu. Dashboard và báo cáo dùng dữ liệu lưu trong MySQL. Xem [đối chiếu BRS](docs/BRS_GAPS.md).
 
 ## Clone và chuẩn bị môi trường
 
@@ -59,7 +59,7 @@ $env:DB_MIGRATION_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Mật 
 .\mvnw.cmd spring-boot:run
 ```
 
-Để tạo quản trị viên đầu tiên, đặt các biến sau **trước lần khởi động đầu tiên cần tài khoản**. Dùng tên 3–120 ký tự ASCII gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới và mật khẩu tối thiểu 12 ký tự, tối đa 72 byte UTF-8. Ứng dụng lưu mật khẩu đã băm. Dừng backend bằng Ctrl+C và xóa các biến bootstrap trước khi khởi động lại bình thường.
+Để tạo quản trị viên đầu tiên, đặt các biến sau **trước lần khởi động đầu tiên cần tài khoản**. Dùng tên 3–120 ký tự ASCII gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới và mật khẩu tối thiểu 8 ký tự, tối đa 72 byte UTF-8. Ứng dụng lưu mật khẩu đã băm. Dừng backend bằng Ctrl+C và xóa các biến bootstrap trước khi khởi động lại bình thường. Màn quản lý chỉ cấp tài khoản CASHIER.
 
 ```powershell
 $env:BLUEMOON_BOOTSTRAP_ADMIN = 'true'
@@ -86,21 +86,28 @@ Website tại [127.0.0.1:5173](http://127.0.0.1:5173/). API trạng thái qua [p
 
 Build bằng `.\mvnw.cmd clean package` trong `backend/` và `npm.cmd run build` trong `frontend/`. Xác minh Flyway trong MySQL bằng `SELECT version, success FROM bluemoon_db.flyway_schema_history ORDER BY installed_rank;`.
 
-## Kiểm thử Sprint 1
+## Nâng cấp dữ liệu BRS
 
-Dùng schema hoặc instance MySQL riêng với tài khoản quản trị thử nghiệm. Khi nhập mật khẩu tại terminal bằng `Read-Host -AsSecureString`, đặt `SMOKE_ADMIN_LOGIN` và `SMOKE_ADMIN_PASSWORD` cho tiến trình Python. Chạy từ thư mục gốc sau khi dịch vụ thử nghiệm đã sẵn sàng.
+Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên V1–V5 và chạy tiếp V6–V8. Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
+
+## Kiểm thử BRS
+
+Dùng schema hoặc instance MySQL cô lập với tài khoản quản trị kiểm thử. Đặt `SMOKE_ADMIN_LOGIN` và `SMOKE_ADMIN_PASSWORD` cho tiến trình chạy. Chạy từ thư mục gốc sau khi backend sẵn sàng. Các bộ kiểm thử ghi dữ liệu mẫu vào schema này.
 
 ```powershell
-python tests/sprint1_smoke.py --base http://127.0.0.1:15173
+python tests/brs_housing_accounts_smoke.py --base http://127.0.0.1:8080
+python tests/brs_billing_smoke.py http://127.0.0.1:8080
+python tests/brs_payments_campaigns_smoke.py --base http://127.0.0.1:8080
+python tests/brs_history_reporting_smoke.py http://127.0.0.1:8080
 ```
 
-Script tạo bản ghi giả, nên chỉ chạy trên môi trường có thể giữ hoặc bỏ dữ liệu thử. Tùy chọn `--db-history` kiểm tra bảo toàn khoản thu đã chốt trên instance MySQL cô lập ở cổng 33306, cần MySQL CLI và biến môi trường `MYSQL_PWD` của tài khoản thử nghiệm. Xóa các biến mật khẩu khỏi terminal sau khi chạy.
+Kiểm thử T26 cần tùy chọn `--mysql`, `--db-port`, `--db-user`, `--db-name` của script thu và biến `MYSQL_PWD` để dựng quỹ hết hạn trong schema thử. Các script Sprint 1–3 cũ là bài kiểm tra của bản trước BRS và giữ để đối chiếu lịch sử.
 
-Flyway sẽ áp dụng V4–V5 vào lần chạy backend với bản mã mới. Khi backend đang chạy bằng JAR trong `target/`, build bản kiểm thử trong bản sao workspace để Windows không khóa JAR cần đóng gói.
+Kiểm thử giao diện dùng Chromium qua Playwright có sẵn trên máy kiểm thử. Đặt `PLAYWRIGHT_MODULE` trỏ đến module Playwright nếu cài bên ngoài repo, và `BROWSER_EXECUTABLE` nếu dùng trình duyệt hệ thống. Chạy `node tests/brs_ui_smoke.mjs http://127.0.0.1:5173` sau các smoke API. Khi backend đang chạy bằng JAR trong `target/`, build bản kiểm thử ở bản sao workspace để tránh khóa JAR trên Windows.
 
-## Sprint 3 · Thu phí bắt buộc
+## Thu phí và sao lưu
 
-Thủ quỹ dùng **Giao dịch thu** để lọc kỳ đã chốt, ghi nhận thu một phần và xem lịch sử. Quản trị viên có quyền tra cứu và xem lịch sử. Tổng hiển thị theo toàn bộ bộ lọc, gồm phải thu, đã thu và còn phải thu.
+Thủ quỹ dùng **Khoản phải thu** để ghi nhận đúng một khoản và **Đóng góp** để ghi nhận đúng một quỹ mỗi lần. Hai vai trò xem **Giao dịch thu** và xuất CSV. Thủ quỹ xem/in lại từng phiếu tại chi tiết giao dịch. Kỳ đã chốt giữ nguyên các khoản và vẫn nhận tiền nợ.
 
 Để thử backup/restore, dùng một MySQL cô lập và schema đích đã tạo, rỗng, có tên chứa hậu tố `_restore`. Dùng MySQL login path tại máy bằng `mysql_config_editor`, hoặc cấu hình mật khẩu môi trường khi chạy kiểm thử cô lập. Giữ dump và nhật ký trong thư mục riêng ngoài Git.
 

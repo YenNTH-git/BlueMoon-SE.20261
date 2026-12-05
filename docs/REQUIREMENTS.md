@@ -1,5 +1,7 @@
 # Yêu cầu BlueMoon v1
 
+Bản hiện hành theo BRS FINAL 2.0. Xem [đối chiếu mã BRS](BRS_GAPS.md) và [quyết định](DECISIONS.md). Bảng workbook dưới đây giữ ưu tiên và trạng thái gốc để truy vết. Ví dụ US18 đề xuất hủy giao dịch ở backlog cũ, còn Q06 trong BRS loại thao tác đó.
+
 ## Nguồn và phạm vi
 
 - [Đề tài bài tập lớn](De%20tai%20bai%20tap%20lon.pdf), trang PDF 1–3. V1 quản lý khoản thu theo hộ, tra cứu và thống kê, căn hộ, cư trú và đăng nhập bằng tài khoản được cung cấp. Phí gửi xe và thu hộ điện, nước, internet thuộc v2. Nhóm tạm diễn giải luồng đăng ký là cấp tài khoản.
@@ -14,7 +16,7 @@ V1 phục vụ Ban quản trị và thủ quỹ. Phí dịch vụ và phí quả
 
 Bảng ghép hai sheet theo ID, giữ ưu tiên và Sprint từ nguồn.
 
-| Story | Nhu c?u | Epic / Feature | RAW | MoSCoW | Sprint | Tr?ng th?i |
+| Story | Nhu cầu | Epic / Feature | RAW | MoSCoW | Sprint | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
 | US01 | Là thành viên BQT, tôi muốn đăng nhập bằng tài khoản được cấp để truy cập hệ thống quản lý. | EP01 / FE01 | RAW-019 | Must | 1 | Chưa duyệt |
 | US02 | Là quản trị viên được ủy quyền, tôi muốn cấp tài khoản cho nhân sự BQT để họ thực hiện nghiệp vụ đúng quyền. | EP01 / FE02 | RAW-022 | Must | 1 | Chưa duyệt |

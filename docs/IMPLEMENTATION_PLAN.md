@@ -1,5 +1,7 @@
 # Kế hoạch phát triển
 
+Kế hoạch dưới đây là lịch sử Sprint của workbook. Bản BRS 2.0 triển khai theo thứ tự migration → quyền → cư trú → giá/kỳ → thu/quỹ/phiếu → dashboard/báo cáo. Xem [đối chiếu BRS](BRS_GAPS.md) và [tiến độ](PROGRESS.md).
+
 Giữ Sprint 1–4 theo Backlog, trạng thái gốc “Chưa duyệt”. Sprint 0 là hồ sơ thiết kế. Đề xuất 1–2 tuần mỗi Sprint, nhóm chốt theo lịch môn học và năng lực. Mỗi story có đầu việc UI, API/migration và kiểm thử khi thích hợp.
 
 | Sprint | Story theo Backlog | Bàn giao và nghiệm thu |

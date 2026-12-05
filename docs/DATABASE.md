@@ -1,5 +1,16 @@
 # Thiết kế cơ sở dữ liệu v1
 
+## Migration BRS 2.0
+
+- V6 chuyển trạng thái tài khoản INACTIVE thành LOCKED, thêm DELETED và dấu xóa mềm. Giữ ID, lịch sử nhân khẩu và liên kết hộ. Căn cũ không xác định được tình trạng hiển thị “Cần rà soát”. Hồ sơ thiếu bằng chứng xác minh được đưa vào Chờ xác minh. Trường cá nhân chưa biết giữ trống.
+- V7 thêm công thức, mô tả, đơn vị, lý do đổi giá, số lượng snapshot và cảnh báo phát sinh. Hạn nộp cũ giữ trong DB, kỳ mới không ghi. AREA nhân diện tích; FLAT dùng số lượng 1. Làm tròn HALF_UP đến đồng. Phí cũ chưa rõ công thức ở UNCONFIGURED, giữ nguyên bảng giá và các khoản cũ.
+- V8 bổ sung căn, người nộp, phương thức, ghi chú và snapshot chứng từ. Giữ ID, mã phiếu, khóa ngoại và trường lịch sử chưa biết ở NULL. Quỹ cũ thiếu thông tin vẫn xem được; dữ liệu thiếu cần nhóm quyết định. Bảng đảo cũ giữ để loại khoản đã đảo khỏi tổng hiệu lực.
+- Kỳ Đang thu/Đã chốt giữ mã vật lý DRAFT/FINALIZED. Khóa duy nhất chống phát sinh trùng. Ghi tiền khóa khoản/quỹ, kiểm tra tài khoản và số dư/hạn, rồi lưu đúng một giao dịch trong transaction. Các chức năng phiếu và CSV chỉ đọc.
+
+Trước nâng cấp, dừng ứng dụng cũ và dùng script backup. Phục hồi dump vào schema thử mới, chạy BRS để Flyway áp dụng V6–V8, so lại số bản ghi và số tiền. Rà căn `occupancy_status IS NULL`, phí `calculation_type='UNCONFIGURED'` và quỹ thiếu thông tin trước khi chuyển hệ thống. Muốn quay về bản cũ, dùng một schema khác phục hồi từ dump trước nâng cấp. Đối soát giao dịch phát sinh sau backup và giữ schema đã nâng cấp để truy vết.
+
+Phần dưới mô tả dữ liệu và giả định trước BRS. Xem [API hiện hành](API.md).
+
 MySQL InnoDB, utf8mb4. PK BIGINT, tiền VND DECIMAL(18,0), diện tích DECIMAL(10,2), đơn giá DECIMAL(16,4). Java dùng BigDecimal. Dùng DATE cho ngày nghiệp vụ, UTC cho thời điểm và Asia/Ho_Chi_Minh khi hiển thị. Lưu kỳ bằng ngày đầu tháng.
 
 | Bảng | Cột và ràng buộc chính |

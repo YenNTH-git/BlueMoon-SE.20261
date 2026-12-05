@@ -1,5 +1,13 @@
 # Tiến độ BlueMoon
 
+## 03/12/2026 · Kiểm thử BRS 2.0
+
+- Đã cập nhật ADMIN/CASHIER, căn và nhân khẩu, giá hiệu lực, kỳ thu và công nợ, thu từng khoản, quỹ tự đóng, giao dịch/phiếu, dashboard và báo cáo. Báo cáo và CSV đọc dữ liệu thực từ MySQL.
+- Maven Wrapper `clean package` đạt, biên dịch `--release 17` bằng JDK 25 hiện có. Maven không có bộ JUnit. Vite production build, kiểm tra cú pháp script UI và `git diff --check` đạt. Frontend chưa cấu hình lệnh lint.
+- Smoke HTTP theo BRS qua Vite proxy gồm housing/accounts, billing, payments/campaigns và history/reporting đạt. Playwright/Edge headless kiểm tra quyền UI, ghi góp, in lại phiếu, reload và các thao tác bị loại. Xem dấu vết T01–T37 trong [đối chiếu BRS](BRS_GAPS.md).
+- MySQL 8.4.13 cô lập áp dụng V1–V8 trên schema sạch. Trên schema riêng được tạo từ V5, Flyway áp dụng V6–V8 và giữ hai giao dịch tổng 250.000 đồng, mã và liên kết cũ. Khoản 615.000 đồng vẫn đã thu 200.000 đồng, còn 415.000 đồng. Trường lịch sử chưa biết không được thay bằng dữ liệu giả.
+- Chưa nâng cấp schema nhóm sử dụng hoặc kiểm tra máy in vật lý. Các căn cũ chưa rõ trạng thái, biểu phí chưa rõ công thức và quỹ cũ thiếu dữ liệu vẫn cần nhóm rà soát trước triển khai. Giữ nguyên kết quả Sprint dưới đây để truy vết.
+
 ## Sprint 2 · Kết quả nghiệm thu bổ sung
 
 | Phạm vi | Kết quả kiểm thử |

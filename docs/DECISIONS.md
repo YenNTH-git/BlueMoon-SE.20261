@@ -1,5 +1,14 @@
 # Quyết định và câu hỏi mở
 
+## Quyết định áp dụng cho BRS 2.0
+
+- Áp dụng Q01–Q12. Kỳ chốt vẫn thu nợ, bỏ hạn nộp, giao dịch mới chỉ ghi thêm. Lịch sử đảo đã có được giữ.
+- Giá mới là VNĐ nguyên không âm; AREA theo diện tích, FLAT tính một đơn vị/căn; làm tròn HALF_UP đến đồng. Giữ loại phí cũ chưa rõ công thức ở trạng thái cần cấu hình và báo bỏ qua, kể cả phí xe, nước hoặc bảo trì.
+- Quỹ tự đóng sau hết ngày kết thúc theo giờ Việt Nam khi đọc hoặc trước khi ghi nhận. Các trường lịch sử thiếu nguồn giữ trống.
+- Nhóm cần rà lại căn cũ mâu thuẫn, xác nhận công thức phí cũ và quyết định cách xử lý quỹ cũ thiếu mục tiêu hoặc thời hạn. Lịch sao lưu, RPO và RTO vẫn chờ nhóm chốt.
+
+Các mục dưới đây ghi lại quyết định và câu hỏi của bản trước BRS để truy vết.
+
 Đề xuất ngày 01/12/2026, chờ nhóm duyệt.
 
 | ID | Lựa chọn | Lý do |
