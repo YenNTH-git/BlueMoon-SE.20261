@@ -1,79 +1,136 @@
 package vn.edu.hust.bluemoon.housing.service;
 
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.bluemoon.common.dto.PageResult;
 import vn.edu.hust.bluemoon.common.exception.ApiException;
 import vn.edu.hust.bluemoon.housing.dto.ApartmentDtos.*;
-import vn.edu.hust.bluemoon.housing.entity.*;
-import vn.edu.hust.bluemoon.housing.repository.*;
+import vn.edu.hust.bluemoon.housing.dto.HouseholdDtos.ResidentView;
+import vn.edu.hust.bluemoon.housing.entity.Apartment;
+import vn.edu.hust.bluemoon.housing.entity.Apartment.Status;
+import vn.edu.hust.bluemoon.housing.entity.Resident;
+import vn.edu.hust.bluemoon.housing.entity.Resident.HouseholdRole;
+import vn.edu.hust.bluemoon.housing.repository.ApartmentRepository;
+import vn.edu.hust.bluemoon.housing.repository.ResidentRepository;
 
 @Service
 public class ApartmentService {
-    private final ApartmentRepository apartments;
-    private final HouseholdRepository households;
+    private static final Pattern APARTMENT_CODE = Pattern.compile("([A-Z]{1,8})-([0-9]{3,4})");
 
-    public ApartmentService(ApartmentRepository apartments, HouseholdRepository households) {
+    private final ApartmentRepository apartments;
+    private final ResidentRepository residents;
+    private final JdbcTemplate jdbc;
+
+    public ApartmentService(ApartmentRepository apartments, ResidentRepository residents, JdbcTemplate jdbc) {
         this.apartments = apartments;
-        this.households = households;
+        this.residents = residents;
+        this.jdbc = jdbc;
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','CASHIER')")
     @Transactional(readOnly = true)
-    public PageResult<View> list(String code, Integer floor, Boolean active, boolean admin, int page, int size) {
-        if (!admin && (floor != null || active != null)) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "RESTRICTED_FILTER", "Thủ quỹ chỉ có quyền tra mã căn.");
-        }
+    public PageResult<View> list(String search, Integer floor, Status status, int page, int size) {
         Specification<Apartment> filter = (root, query, builder) -> builder.conjunction();
-        if (code != null && !code.isBlank()) {
-            String term = code.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_");
-            filter = filter.and((root, query, builder) -> builder.like(root.get("code"), "%" + term + "%", '!'));
+        if (search != null && !search.isBlank()) {
+            String term = like(search);
+            filter = filter.and((root, query, builder) -> {
+                var matchingHead = query.subquery(Long.class);
+                var resident = matchingHead.from(Resident.class);
+                var household = resident.join("household");
+                matchingHead.select(resident.get("id")).where(
+                    builder.equal(household.get("apartment"), root),
+                    builder.isNull(household.get("endedOn")),
+                    builder.isNull(resident.get("deletedAt")),
+                    builder.equal(resident.get("householdRole"), HouseholdRole.HEAD),
+                    builder.like(resident.get("fullName"), term, '!'));
+                return builder.or(builder.like(root.get("code"), term, '!'),
+                    builder.like(root.get("tower"), term, '!'), builder.exists(matchingHead));
+            });
         }
         if (floor != null) filter = filter.and((root, query, builder) -> builder.equal(root.get("floor"), floor));
-        if (active != null) filter = filter.and((root, query, builder) -> builder.equal(root.get("active"), active));
-        return PageResult.from(apartments.findAll(filter, PageResult.request(page, size))
-            .map(apartment -> View.from(apartment, admin, null)));
+        if (status != null) filter = filter.and((root, query, builder) -> builder.equal(root.get("occupancyStatus"), status));
+        var result = apartments.findAll(filter, PageResult.request(page, size));
+        var ids = result.stream().map(Apartment::id).toList();
+        Map<Long, List<ResidentView>> members = ids.isEmpty() ? Map.of() : residents.currentMembers(ids).stream()
+            .collect(Collectors.groupingBy(resident -> resident.household().apartment().id(),
+                Collectors.mapping(ResidentView::from, Collectors.toList())));
+        return PageResult.from(result.map(apartment -> View.from(apartment, members.getOrDefault(apartment.id(), List.of()))));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','CASHIER')")
     @Transactional(readOnly = true)
-    public View detail(long id, boolean admin) {
-        Apartment apartment = apartments.findById(id).orElseThrow(ApartmentService::missing);
-        return view(apartment, admin);
+    public Detail detail(long id) {
+        return detailOf(apartments.findById(id).orElseThrow(ApartmentService::missing));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    public List<String> codes() {
+        return apartments.codes();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
-    public View create(Create input) {
-        var apartment = save(new Apartment(input.code().strip(), input.floor(), input.areaM2(), input.active()));
-        HouseholdSummary summary = null;
-        if (input.household() != null) {
-            HouseholdInput household = input.household();
-            summary = HouseholdSummary.from(households.save(
-                new Household(apartment, household.label().strip(), household.startedOn())));
+    public Detail create(Create input) {
+        String code = input.code().strip().toUpperCase(Locale.ROOT);
+        var parts = APARTMENT_CODE.matcher(code);
+        if (!parts.matches()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_APARTMENT_CODE", "Mã căn phải có dạng A-1203.");
         }
-        return View.from(apartment, true, summary);
-    }
-
-    @Transactional
-    public View update(long id, Update input) {
-        Apartment apartment = apartments.lockById(id).orElseThrow(ApartmentService::missing);
-        apartment.update(input.code().strip(), input.floor(), input.areaM2(), input.active());
-        return view(save(apartment), true);
-    }
-
-    private View view(Apartment apartment, boolean admin) {
-        HouseholdSummary household = admin ? households.findByApartmentIdAndEndedOnIsNull(apartment.id())
-            .map(HouseholdSummary::from).orElse(null) : null;
-        return View.from(apartment, admin, household);
-    }
-
-    private Apartment save(Apartment apartment) {
+        if (input.status() == Status.OCCUPIED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "APARTMENT_HAS_NO_RESIDENTS", "Căn mới sẽ chuyển sang đang ở khi có nhân khẩu.");
+        }
+        String number = parts.group(2);
+        int floor = Integer.parseInt(number.substring(0, number.length() - 2));
         try {
-            return apartments.saveAndFlush(apartment);
+            var apartment = apartments.saveAndFlush(new Apartment(code, parts.group(1), floor, input.areaM2()));
+            return new Detail(View.from(apartment, List.of()), "0", List.of());
         } catch (DataIntegrityViolationException exception) {
             throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_APARTMENT_CODE", "Mã căn hộ đã tồn tại.");
         }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public Detail update(long id, Update input) {
+        Apartment apartment = apartments.lockById(id).orElseThrow(ApartmentService::missing);
+        long members = residents.countCurrentMembers(id);
+        if (input.status() == Status.VACANT && members > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "APARTMENT_HAS_RESIDENTS", "Không thể chuyển căn còn nhân khẩu sang còn trống.");
+        }
+        if (input.status() == Status.OCCUPIED && members == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "APARTMENT_HAS_NO_RESIDENTS", "Căn đang ở phải có nhân khẩu.");
+        }
+        apartment.setStatus(input.status());
+        return detailOf(apartment);
+    }
+
+    private Detail detailOf(Apartment apartment) {
+        var members = residents.currentMembers(List.of(apartment.id())).stream().map(ResidentView::from).toList();
+        BigDecimal balance = jdbc.queryForObject("""
+            SELECT COALESCE(SUM(c.amount - COALESCE(paid.amount, 0)), 0)
+            FROM charges c LEFT JOIN (
+                SELECT p.charge_id, SUM(p.amount) AS amount FROM payments p
+                LEFT JOIN payment_reversals reversed ON reversed.payment_id = p.id
+                WHERE p.charge_id IS NOT NULL AND reversed.id IS NULL GROUP BY p.charge_id
+            ) paid ON paid.charge_id = c.id WHERE c.apartment_id = ?
+            """, BigDecimal.class, apartment.id());
+        return new Detail(View.from(apartment, members), balance.toPlainString(), members);
+    }
+
+    static String like(String value) {
+        return "%" + value.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
     }
 
     static ApiException missing() {

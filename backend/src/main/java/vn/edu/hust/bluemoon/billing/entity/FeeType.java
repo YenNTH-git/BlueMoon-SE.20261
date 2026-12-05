@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 @Table(name = "fee_types")
 public class FeeType {
     public enum Nature { MANDATORY, VOLUNTARY }
+    public enum CalculationType { AREA, FLAT, UNCONFIGURED }
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -15,17 +16,28 @@ public class FeeType {
     @Column(columnDefinition = "varchar(24)")
     private Nature nature;
     private boolean active;
+    @Column(length = 500)
+    private String description;
+    @Column(length = 40)
+    private String unit;
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar(24)", nullable = false)
+    private CalculationType calculationType;
 
     protected FeeType() {}
 
-    public FeeType(String code, String name, Nature nature) {
+    public FeeType(String code, String name, String description, String unit, CalculationType calculationType) {
         this.code = code;
-        update(name, nature, true);
+        this.nature = Nature.MANDATORY;
+        this.active = true;
+        update(name, description, unit, calculationType, true);
     }
 
-    public void update(String name, Nature nature, boolean active) {
+    public void update(String name, String description, String unit, CalculationType calculationType, boolean active) {
         this.name = name;
-        this.nature = nature;
+        this.description = description;
+        this.unit = unit;
+        this.calculationType = calculationType;
         this.active = active;
     }
 
@@ -34,4 +46,7 @@ public class FeeType {
     public String name() { return name; }
     public Nature nature() { return nature; }
     public boolean active() { return active; }
+    public String description() { return description; }
+    public String unit() { return unit; }
+    public CalculationType calculationType() { return calculationType; }
 }

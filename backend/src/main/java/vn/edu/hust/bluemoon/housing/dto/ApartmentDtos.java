@@ -1,46 +1,37 @@
 package vn.edu.hust.bluemoon.housing.dto;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import jakarta.validation.Valid;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.List;
+import vn.edu.hust.bluemoon.housing.dto.HouseholdDtos.ResidentView;
 import vn.edu.hust.bluemoon.housing.entity.Apartment;
-import vn.edu.hust.bluemoon.housing.entity.Household;
+import vn.edu.hust.bluemoon.housing.entity.Apartment.Status;
 
 public final class ApartmentDtos {
     private ApartmentDtos() {}
 
-    public record HouseholdInput(@NotBlank @Size(max = 150) String label, @NotNull LocalDate startedOn) {}
-
     public record Create(
         @NotBlank @Size(max = 32) String code,
-        @NotNull Integer floor,
-        @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal areaM2,
-        @NotNull Boolean active,
-        @Valid HouseholdInput household
+        @NotNull @DecimalMin("20") @DecimalMax("500") @Digits(integer = 3, fraction = 2) BigDecimal areaM2,
+        Status status
     ) {}
 
-    public record Update(
-        @NotBlank @Size(max = 32) String code,
-        @NotNull Integer floor,
-        @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal areaM2,
-        @NotNull Boolean active
-    ) {}
+    public record Update(@NotNull Status status) {}
 
-    public record HouseholdSummary(String id, String label, LocalDate startedOn) {
-        public static HouseholdSummary from(Household household) {
-            return new HouseholdSummary(household.id().toString(), household.label(), household.startedOn());
+    public record View(String id, String code, String tower, int floor, String areaM2, Status status,
+            String headName, int residentCount) {
+        public static View from(Apartment apartment, List<ResidentView> residents) {
+            String headName = residents.stream().filter(ResidentView::head)
+                .map(ResidentView::fullName).findFirst().orElse(null);
+            return new View(apartment.id().toString(), apartment.code(), apartment.tower(), apartment.floor(),
+                apartment.areaM2().toPlainString(), apartment.status(), headName, residents.size());
         }
     }
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record View(String id, String code, Integer floor, String areaM2, Boolean active, HouseholdSummary household) {
-        public static View from(Apartment apartment, boolean fullAccess, HouseholdSummary household) {
-            return fullAccess
-                ? new View(apartment.id().toString(), apartment.code(), apartment.floor(),
-                    apartment.areaM2().toPlainString(), apartment.active(), household)
-                : new View(apartment.id().toString(), apartment.code(), null, null, null, null);
-        }
-    }
+    public record Detail(
+        @JsonUnwrapped View apartment,
+        String balance,
+        List<ResidentView> residents
+    ) {}
 }

@@ -1,8 +1,11 @@
 package vn.edu.hust.bluemoon.identity.service;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,30 +26,59 @@ public class AccountService {
         this.encoder = encoder;
     }
 
-    public PageResult<View> list(int page, int size) {
-        return PageResult.from(accounts.findAll(PageResult.request(page, size)).map(View::from));
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    public PageResult<View> list(String search, Account.Status status, int page, int size) {
+        Specification<Account> filter = (root, query, criteria) -> criteria.equal(root.get("role"), Account.Role.CASHIER);
+        if (search != null && !search.isBlank()) {
+            String term = "%" + search.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+            filter = filter.and((root, query, criteria) -> criteria.or(
+                criteria.like(root.get("login"), term, '!'), criteria.like(root.get("displayName"), term, '!')));
+        }
+        if (status != null) {
+            filter = filter.and((root, query, criteria) -> criteria.equal(root.get("status"), status));
+        }
+        return PageResult.from(accounts.findAll(filter, PageResult.request(page, size)).map(View::from));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public View create(Create input, AccountPrincipal actor) {
-        String hash = encode(input.initialPassword());
+        cashierRole(input.role());
         if (accounts.existsByLogin(input.login())) throw duplicateLogin();
+        String hash = encode(input.initialPassword());
         try {
             return View.from(accounts.saveAndFlush(new Account(input.login(), input.displayName().strip(),
-                hash, input.role(), actor.id())));
+                hash, Account.Role.CASHIER, actor.id())));
         } catch (DataIntegrityViolationException exception) {
             throw duplicateLogin();
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
-    public View update(long id, Update input, AccountPrincipal actor) {
-        Account account = findLocked(id);
-        if (id == actor.id() && (account.role() != input.role() || account.status() != input.status())) {
-            throw new ApiException(HttpStatus.CONFLICT, "SELF_ACCESS_CHANGE", "Bạn không thể tự đổi quyền hoặc trạng thái.");
+    public View update(long id, Update input) {
+        cashierRole(input.role());
+        if (input.status() == Account.Status.DELETED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_ACCOUNT_STATUS", "Chỉ cập nhật trạng thái khóa hoặc mở khóa.");
         }
-        account.update(input.displayName().strip(), input.role(), input.status());
+        Account account = findCashierLocked(id);
+        account.setStatus(input.status());
         return View.from(account);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public void delete(long id) {
+        findCashierLocked(id).delete(Instant.now());
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public void resetPassword(long id, PasswordReset input) {
+        Account account = findCashierLocked(id);
+        checkConfirmation(input.newPassword(), input.confirmPassword());
+        account.changePassword(encode(input.newPassword()));
     }
 
     @Transactional
@@ -59,7 +91,34 @@ public class AccountService {
                 || !encoder.matches(input.currentPassword(), account.passwordHash())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INCORRECT_PASSWORD", "Mật khẩu hiện tại không đúng.");
         }
+        checkConfirmation(input.newPassword(), input.confirmPassword());
+        if (input.newPassword().equals(input.currentPassword())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "PASSWORD_UNCHANGED", "Mật khẩu mới phải khác mật khẩu hiện tại.");
+        }
         account.changePassword(encode(input.newPassword()));
+    }
+
+    private Account findCashierLocked(long id) {
+        Account account = findLocked(id);
+        if (account.role() != Account.Role.CASHIER) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "CASHIER_REQUIRED", "Chỉ được quản lý tài khoản thủ quỹ.");
+        }
+        if (account.status() == Account.Status.DELETED) {
+            throw new ApiException(HttpStatus.CONFLICT, "ACCOUNT_DELETED", "Tài khoản đã xóa.");
+        }
+        return account;
+    }
+
+    private void cashierRole(Account.Role input) {
+        if (input != null && input != Account.Role.CASHIER) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_ACCOUNT_ROLE", "Chỉ được cấp tài khoản thủ quỹ.");
+        }
+    }
+
+    private void checkConfirmation(String password, String confirmation) {
+        if (!password.equals(confirmation)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "PASSWORD_CONFIRMATION_MISMATCH", "Mật khẩu xác nhận chưa khớp.");
+        }
     }
 
     private Account findLocked(long id) {

@@ -22,7 +22,7 @@ class InitialAdminConfig {
 
             String login = environment.getRequiredProperty("BLUEMOON_ADMIN_LOGIN");
             String password = environment.getRequiredProperty("BLUEMOON_ADMIN_PASSWORD");
-            if (!login.matches("[A-Za-z0-9._-]{3,120}") || password.isBlank() || password.length() < 12
+            if (!login.matches("[A-Za-z0-9._-]{3,120}") || password.isBlank() || password.length() < 8
                     || password.getBytes(StandardCharsets.UTF_8).length > 72) {
                 throw new IllegalArgumentException("Invalid initial administrator credentials");
             }

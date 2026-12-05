@@ -9,6 +9,7 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 import org.springframework.web.bind.annotation.*;
 import vn.edu.hust.bluemoon.common.dto.PageResult;
 import vn.edu.hust.bluemoon.identity.dto.AccountDtos.*;
+import vn.edu.hust.bluemoon.identity.entity.Account.Status;
 import vn.edu.hust.bluemoon.identity.service.AccountService;
 import vn.edu.hust.bluemoon.identity.service.AccountDetailsService.AccountPrincipal;
 
@@ -22,9 +23,10 @@ public class AccountController {
     }
 
     @GetMapping("/accounts")
-    public PageResult<View> list(@RequestParam(defaultValue = "0") int page,
+    public PageResult<View> list(@RequestParam(required = false) String search,
+            @RequestParam(required = false) Status status, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return accounts.list(page, size);
+        return accounts.list(search, status, page, size);
     }
 
     @PostMapping("/accounts")
@@ -34,9 +36,20 @@ public class AccountController {
     }
 
     @PatchMapping("/accounts/{id}")
-    public View update(@PathVariable long id, @Valid @RequestBody Update input,
-            @AuthenticationPrincipal AccountPrincipal actor) {
-        return accounts.update(id, input, actor);
+    public View update(@PathVariable long id, @Valid @RequestBody Update input) {
+        return accounts.update(id, input);
+    }
+
+    @DeleteMapping("/accounts/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable long id) {
+        accounts.delete(id);
+    }
+
+    @PostMapping("/accounts/{id}/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@PathVariable long id, @Valid @RequestBody PasswordReset input) {
+        accounts.resetPassword(id, input);
     }
 
     @PostMapping("/me/password")

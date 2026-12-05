@@ -11,19 +11,24 @@ public final class AccountDtos {
     public record Create(
         @NotBlank @Pattern(regexp = "[A-Za-z0-9._-]{3,120}") String login,
         @NotBlank @Size(max = 150) String displayName,
-        @NotNull Role role,
-        @NotBlank @Size(min = 12, max = 72) String initialPassword
+        Role role,
+        @NotBlank @Size(min = 8, max = 72) String initialPassword
     ) {}
 
     public record Update(
-        @NotBlank @Size(max = 150) String displayName,
-        @NotNull Role role,
+        Role role,
         @NotNull Status status
     ) {}
 
     public record PasswordChange(
         @NotBlank @Size(max = 256) String currentPassword,
-        @NotBlank @Size(min = 12, max = 72) String newPassword
+        @NotBlank @Size(min = 8, max = 72) String newPassword,
+        @NotBlank @Size(max = 72) String confirmPassword
+    ) {}
+
+    public record PasswordReset(
+        @NotBlank @Size(min = 8, max = 72) String newPassword,
+        @NotBlank @Size(max = 72) String confirmPassword
     ) {}
 
     public record View(String id, String login, String displayName, Role role, Status status, String createdBy) {

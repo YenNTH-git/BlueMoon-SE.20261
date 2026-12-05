@@ -1,13 +1,13 @@
 package vn.edu.hust.bluemoon.billing.controller;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
-import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import vn.edu.hust.bluemoon.billing.dto.PaymentInput;
 import vn.edu.hust.bluemoon.billing.service.MandatoryCollectionService;
 import vn.edu.hust.bluemoon.billing.service.MandatoryCollectionService.*;
 import vn.edu.hust.bluemoon.common.dto.PageResult;
@@ -28,6 +28,12 @@ public class MandatoryCollectionController {
         return collection.list(apartmentCode, month, feeTypeId, paymentStatus, page, size);
     }
 
+    @GetMapping("/fee-options")
+    public List<FeeOption> feeOptions() { return collection.feeOptions(); }
+
+    @GetMapping("/{id}")
+    public Charge detail(@PathVariable long id) { return collection.detail(id); }
+
     @GetMapping("/{id}/payments")
     public PageResult<History> history(@PathVariable long id, @RequestParam(defaultValue="0") int page,
             @RequestParam(defaultValue="20") int size) {
@@ -36,10 +42,9 @@ public class MandatoryCollectionController {
 
     @PostMapping("/{id}/payments")
     public ResponseEntity<Payment> collect(@PathVariable long id, @RequestHeader("Idempotency-Key") UUID key,
-            @Valid @RequestBody Input input, @AuthenticationPrincipal AccountPrincipal actor) {
-        var result = collection.collect(id, input.amount(), key, actor.id());
+            @Valid @RequestBody PaymentInput input, @AuthenticationPrincipal AccountPrincipal actor) {
+        var result = collection.collect(id, input, key, actor.id());
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.payment());
     }
 
-    public record Input(@NotNull @Positive @Digits(integer=18, fraction=0) BigDecimal amount) {}
 }

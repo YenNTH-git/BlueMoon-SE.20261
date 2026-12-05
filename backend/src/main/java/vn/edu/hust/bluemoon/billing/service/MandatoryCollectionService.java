@@ -1,8 +1,6 @@
 package vn.edu.hust.bluemoon.billing.service;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.security.*;
 import java.time.YearMonth;
 import java.time.Instant;
 import java.util.*;
@@ -13,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.hust.bluemoon.billing.dto.PaymentInput;
 import vn.edu.hust.bluemoon.common.dto.PageResult;
 import vn.edu.hust.bluemoon.common.exception.ApiException;
 
@@ -24,14 +23,17 @@ public class MandatoryCollectionService {
           (SELECT 1 FROM payment_reversals r WHERE r.payment_id=p.id)
         """;
     private static final String CHARGES = """
-        SELECT c.id,a.code AS apartmentCode,bp.billing_month,c.fee_type_id,
-          c.fee_name_snapshot AS feeName,c.amount, (%s) AS paid
+        SELECT c.id,a.code AS apartmentCode,bp.billing_month,c.fee_type_id, head.full_name AS headName,
+          c.fee_name_snapshot AS feeName,c.amount, (%s) AS paid,
+          c.rate_snapshot AS unitPrice,COALESCE(c.quantity_snapshot,c.area_snapshot) AS quantity
         FROM charges c JOIN apartments a ON a.id=c.apartment_id
         JOIN billing_periods bp ON bp.id=c.period_id JOIN fee_types f ON f.id=c.fee_type_id
-        WHERE bp.status='FINALIZED' AND f.nature='MANDATORY'
+        LEFT JOIN households h ON h.apartment_id=a.id AND h.ended_on IS NULL
+        LEFT JOIN residents head ON head.id=h.head_resident_id AND head.deleted_at IS NULL
+        WHERE f.nature='MANDATORY'
         """.formatted(EFFECTIVE_PAID);
     private static final String RESULT = """
-        SELECT id,apartmentCode,DATE_FORMAT(billing_month,'%%Y-%%m') AS month,feeName,amount,paid,
+        SELECT id,apartmentCode,DATE_FORMAT(billing_month,'%%Y-%%m') AS month,feeName,amount,paid,headName,unitPrice,quantity,
           GREATEST(amount-paid,0) AS balance,
           CASE WHEN paid>=amount THEN 'PAID' WHEN paid>0 THEN 'PARTIAL' ELSE 'UNPAID' END AS paymentStatus
         FROM (%s) AS totals
@@ -54,7 +56,7 @@ public class MandatoryCollectionService {
         var sql = new StringBuilder(CHARGES);
         List<Object> filters = new ArrayList<>();
         if (apartmentCode != null && !apartmentCode.isBlank()) {
-            sql.append(" AND a.code=?");
+            sql.append(" AND LOCATE(?,a.code)>0");
             filters.add(apartmentCode.strip());
         }
         if (month != null) {
@@ -81,58 +83,76 @@ public class MandatoryCollectionService {
             """.formatted(view), filters.toArray());
         filters.add(size);
         filters.add(paging.getOffset());
-        var items = jdbc.query(view + " ORDER BY month DESC,id LIMIT ? OFFSET ?", (rs, index) ->
-            new Charge(rs.getString("id"), rs.getString("apartmentCode"), rs.getString("month"),
-                rs.getString("feeName"), rs.getString("amount"), rs.getString("paid"),
-                rs.getString("balance"), PaymentStatus.valueOf(rs.getString("paymentStatus"))), filters.toArray());
+        var items = jdbc.query(view + " ORDER BY month DESC,id LIMIT ? OFFSET ?", this::mapCharge, filters.toArray());
         return new ChargePage(items, page, size, ((Number) totals.get("total")).longValue(),
             new Summary((String) totals.get("totalAmount"), (String) totals.get("totalPaid"), (String) totals.get("totalBalance")));
+    }
+
+    public List<FeeOption> feeOptions() {
+        return jdbc.query("""
+            SELECT f.id,f.name FROM fee_types f WHERE f.nature='MANDATORY'
+              AND EXISTS (SELECT 1 FROM charges c WHERE c.fee_type_id=f.id)
+            ORDER BY f.name,f.id
+            """, (rs, index) -> new FeeOption(rs.getString("id"), rs.getString("name")));
+    }
+
+    public Charge detail(long chargeId) {
+        return jdbc.query(RESULT.formatted(CHARGES + " AND c.id=?"), this::mapCharge, chargeId)
+            .stream().findFirst().orElseThrow(this::missingCharge);
+    }
+
+    private Charge mapCharge(java.sql.ResultSet rs, int index) throws java.sql.SQLException {
+        return new Charge(rs.getString("id"), rs.getString("apartmentCode"), rs.getString("month"),
+            rs.getString("feeName"), rs.getString("amount"), rs.getString("paid"), rs.getString("balance"),
+            PaymentStatus.valueOf(rs.getString("paymentStatus")), rs.getString("headName"),
+            rs.getBigDecimal("unitPrice").stripTrailingZeros().toPlainString(),
+            rs.getBigDecimal("quantity").stripTrailingZeros().toPlainString());
     }
 
     @Transactional(readOnly = true)
     public PageResult<History> history(long chargeId, int page, int size) {
         var paging = PageResult.request(page, size);
-        if (jdbc.queryForList(CHARGES + " AND c.id=?", chargeId).isEmpty()) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "CHARGE_NOT_FOUND", "Không tìm thấy khoản phí đã chốt.");
-        }
+        detail(chargeId);
         var items = jdbc.query("""
-            SELECT p.id,p.receipt_code,p.amount,p.received_at,a.display_name,
+            SELECT p.id,p.receipt_code,p.amount,p.received_at,p.payer_name,p.method,
+              COALESCE(p.collector_snapshot,a.display_name) AS operator,
               EXISTS(SELECT 1 FROM payment_reversals r WHERE r.payment_id=p.id) AS reversed
             FROM payments p JOIN accounts a ON a.id=p.recorded_by
             WHERE p.charge_id=? ORDER BY p.received_at DESC,p.id DESC LIMIT ? OFFSET ?
             """, (rs, index) -> new History(rs.getString("id"), rs.getString("receipt_code"),
                 rs.getString("amount"), rs.getTimestamp("received_at").toInstant(),
-                rs.getString("display_name"), rs.getBoolean("reversed")), chargeId, size, paging.getOffset());
+                rs.getString("operator"), rs.getBoolean("reversed"), rs.getString("payer_name"),
+                rs.getString("method")), chargeId, size, paging.getOffset());
         Long total = jdbc.queryForObject("SELECT COUNT(*) FROM payments WHERE charge_id=?", Long.class, chargeId);
         return new PageResult<>(items, page, size, Objects.requireNonNull(total));
     }
 
-    public Receipt collect(long chargeId, BigDecimal amount, UUID key, long actor) {
+    public Receipt collect(long chargeId, PaymentInput input, UUID key, long actor) {
         String operation = key.toString();
-        String fingerprint = fingerprint(chargeId, amount);
+        String fingerprint = input.fingerprint("mandatory:" + chargeId);
         try {
             return transactions.execute(transaction -> {
-                if (jdbc.queryForList("SELECT id FROM charges WHERE id=? FOR UPDATE", Long.class, chargeId).isEmpty()) {
-                    throw new ApiException(HttpStatus.NOT_FOUND, "CHARGE_NOT_FOUND", "Không tìm thấy khoản phải thu.");
-                }
+                var target = jdbc.queryForList("""
+                    SELECT c.apartment_id,a.code,c.fee_name_snapshot
+                    FROM charges c JOIN apartments a ON a.id=c.apartment_id JOIN fee_types f ON f.id=c.fee_type_id
+                    WHERE c.id=? AND f.nature='MANDATORY' FOR UPDATE OF c
+                    """, chargeId).stream().findFirst().orElseThrow(this::missingCharge);
+                String collector = activeCashier(actor);
                 var replay = receipt(operation, fingerprint, actor);
                 if (replay != null) return replay;
-                var balance = jdbc.queryForList("""
-                    SELECT c.amount - (%s)
-                    FROM charges c JOIN billing_periods bp ON bp.id=c.period_id
-                      JOIN fee_types f ON f.id=c.fee_type_id
-                    WHERE c.id=? AND bp.status='FINALIZED' AND f.nature='MANDATORY'
+                var balance = jdbc.queryForObject("""
+                    SELECT c.amount - (%s) FROM charges c WHERE c.id=?
                     """.formatted(EFFECTIVE_PAID), BigDecimal.class, chargeId);
-                if (balance.isEmpty()) {
-                    throw conflict("CHARGE_NOT_COLLECTIBLE", "Chỉ ghi thu khoản bắt buộc thuộc kỳ đã chốt.");
-                }
-                if (balance.get(0).compareTo(amount) < 0) {
+                if (balance.compareTo(input.amount()) < 0) {
                     throw conflict("AMOUNT_EXCEEDS_BALANCE", "Số tiền thu vượt số tiền còn phải thu.");
                 }
                 jdbc.update("""
-                    INSERT INTO payments(receipt_code,charge_id,amount,received_at,recorded_by,operation_id,request_fingerprint)
-                    VALUES (?,?,?,CURRENT_TIMESTAMP(6),?,?,?)
-                    """, "BM-" + operation, chargeId, amount, actor, operation, fingerprint);
+                    INSERT INTO payments(receipt_code,charge_id,amount,received_at,recorded_by,operation_id,request_fingerprint,
+                        apartment_id,payer_name,method,note,content_snapshot,apartment_code_snapshot,collector_snapshot)
+                    VALUES (?,?,?,CURRENT_TIMESTAMP(6),?,?,?,?,?,?,?,?,?,?)
+                    """, "BM-" + operation, chargeId, input.amount(), actor, operation, fingerprint,
+                    target.get("apartment_id"), input.payerName(), input.method().name(), input.note(),
+                    target.get("fee_name_snapshot"), target.get("code"), collector);
                 var stored = Objects.requireNonNull(receipt(operation, fingerprint, actor));
                 jdbc.update("""
                     INSERT INTO audit_events(actor_id,recorded_at,action,resource_type,resource_id)
@@ -160,13 +180,15 @@ public class MandatoryCollectionService {
             }, operation).stream().findFirst().orElse(null);
     }
 
-    private String fingerprint(long id, BigDecimal amount) {
-        var input = "mandatory:" + id + ":" + amount.toBigIntegerExact();
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException(exception);
-        }
+    private String activeCashier(long actor) {
+        return jdbc.queryForList("""
+            SELECT display_name FROM accounts WHERE id=? AND role='CASHIER' AND status='ACTIVE' FOR SHARE
+            """, String.class, actor).stream().findFirst().orElseThrow(() ->
+                new ApiException(HttpStatus.FORBIDDEN, "CASHIER_REQUIRED", "Chỉ thủ quỹ đang hoạt động được ghi thu."));
+    }
+
+    private ApiException missingCharge() {
+        return new ApiException(HttpStatus.NOT_FOUND, "CHARGE_NOT_FOUND", "Không tìm thấy khoản phải thu.");
     }
 
     private ApiException conflict(String code, String message) {
@@ -175,9 +197,11 @@ public class MandatoryCollectionService {
 
     public record ChargePage(List<Charge> items, int page, int size, long total, Summary summary) {}
     public record Summary(String amount, String paid, String balance) {}
+    public record FeeOption(String id, String name) {}
     public record Charge(String id, String apartmentCode, String month, String feeName, String amount, String paid,
-            String balance, PaymentStatus paymentStatus) {}
-    public record History(String id, String receiptCode, String amount, Instant receivedAt, String operator, boolean reversed) {}
+            String balance, PaymentStatus paymentStatus, String headName, String unitPrice, String quantity) {}
+    public record History(String id, String receiptCode, String amount, Instant receivedAt, String operator,
+            boolean reversed, String payerName, String method) {}
     public record Payment(String id, String receiptCode, String chargeId, String amount, String operationId) {}
     public record Receipt(Payment payment, boolean created) {}
 }

@@ -17,18 +17,12 @@ public class BillingPeriodController {
 
     public BillingPeriodController(BillingPeriodService billing) { this.billing = billing; }
 
-    @GetMapping("/fee-types/{id}/rates")
-    public PageResult<Map<String,Object>> rates(@PathVariable long id, @RequestParam(defaultValue="0") int page,
-            @RequestParam(defaultValue="20") int size) { return billing.rates(id, page, size); }
-
-    @PostMapping("/fee-types/{id}/rates")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Map<String,Object> addRate(@PathVariable long id, @Valid @RequestBody RateInput input,
-            @AuthenticationPrincipal AccountPrincipal actor) { return billing.addRate(id, input, actor.id()); }
-
     @GetMapping("/billing-periods")
     public PageResult<Map<String,Object>> periods(@RequestParam(defaultValue="0") int page,
             @RequestParam(defaultValue="20") int size) { return billing.list(page, size); }
+
+    @GetMapping("/billing-periods/{id}")
+    public Map<String,Object> period(@PathVariable long id) { return billing.detail(id); }
 
     @PostMapping("/billing-periods")
     @ResponseStatus(HttpStatus.CREATED)

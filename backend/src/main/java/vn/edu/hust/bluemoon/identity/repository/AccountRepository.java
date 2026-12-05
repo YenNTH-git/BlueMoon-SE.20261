@@ -5,7 +5,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.*;
 import vn.edu.hust.bluemoon.identity.entity.Account;
 
-public interface AccountRepository extends JpaRepository<Account, Long> {
+public interface AccountRepository extends JpaRepository<Account, Long>, JpaSpecificationExecutor<Account> {
     Optional<Account> findByLogin(String login);
     boolean existsByLogin(String login);
 

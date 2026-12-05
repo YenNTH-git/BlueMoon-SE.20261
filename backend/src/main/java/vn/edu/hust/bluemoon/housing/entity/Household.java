@@ -25,7 +25,7 @@ public class Household {
     }
 
     public Long headResidentId() { return headResidentId; }
-    public void setHead(long residentId) { headResidentId = residentId; }
+    public void setHead(Long residentId) { headResidentId = residentId; }
     public Long id() { return id; }
     public Apartment apartment() { return apartment; }
     public String label() { return label; }
