@@ -1,37 +1,47 @@
 import Management from '../components/Management';
+import { residentColumns } from './Households';
 
-export const activeOptions = [['true', 'Đang hoạt động'], ['false', 'Ngừng hoạt động']];
-export const parseBoolean = (value) => value === 'true';
-const code = { name: 'code', label: 'Mã căn hộ', required: true, maxLength: 32 };
-const floor = { name: 'floor', label: 'Tầng', type: 'number', required: true, parse: Number };
-const active = { name: 'active', label: 'Trạng thái', options: activeOptions, defaultValue: 'true', parse: parseBoolean };
-const adminColumns = [
+const statuses = [['OCCUPIED', 'Đang ở'], ['VACANT', 'Còn trống']];
+const statusLabel = (status) => statuses.find(([key]) => key === status)?.[1] ?? 'Cần rà soát';
+const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+const columns = [
   ['Mã căn', (row) => row.code],
+  ['Tòa', (row) => row.tower],
   ['Tầng', (row) => row.floor],
   ['Diện tích (m²)', (row) => row.areaM2],
-  ['Trạng thái', (row) => row.active ? 'Đang hoạt động' : 'Ngừng hoạt động'],
+  ['Chủ hộ', (row) => row.headName],
+  ['Số người', (row) => row.residentCount],
+  ['Trạng thái', (row) => statusLabel(row.status)],
+];
+const filters = [
+  { name: 'search', label: 'Mã căn, chủ hộ hoặc tòa' },
+  { name: 'status', label: 'Trạng thái', options: [['', 'Tất cả'], ...statuses] },
 ];
 
 function fields(row) {
-  const base = [code, floor, { name: 'areaM2', label: 'Diện tích (m²)', type: 'number', min: '0.01', step: '0.01', required: true }, active];
-  return row.id ? base : [...base,
-    { name: 'label', errorKey: 'household.label', label: 'Tên hộ (nếu có)', maxLength: 150 },
-    { name: 'startedOn', errorKey: 'household.startedOn', label: 'Ngày bắt đầu của hộ', type: 'date' }];
+  if (row.id) return [{ name: 'status', label: 'Trạng thái căn hộ', required: true,
+    options: [['', 'Chọn trạng thái'], ...statuses] }];
+  return [
+    { name: 'code', label: 'Mã căn hộ (ví dụ A-1203)', required: true, maxLength: 32 },
+    { name: 'areaM2', label: 'Diện tích (m²)', type: 'number', min: '20', step: '0.01', required: true },
+  ];
 }
 
-function payload({ label, startedOn, ...apartment }) {
-  if (label || startedOn) return { ...apartment, household: { label, startedOn: startedOn || null } };
-  return apartment;
+function members(row) {
+  if (!row.residents.length) return 'Căn hộ chưa có nhân khẩu.';
+  const detailColumns = residentColumns.filter(([label]) => label !== 'Mã căn');
+  return <div className="table-scroll">
+    <table>
+      <thead><tr>{detailColumns.map(([label]) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+      <tbody>{row.residents.map((resident) => <tr key={resident.id}>
+        {detailColumns.map(([label, read]) => <td key={label}>{read(resident) ?? '—'}</td>)}
+      </tr>)}</tbody>
+    </table>
+  </div>;
 }
 
 export default function Apartments({ isAdmin }) {
-  const publicColumns = [adminColumns[0]];
-  const filters = [{ ...code, required: false }];
-  if (isAdmin) filters.push({ ...floor, required: false },
-    { ...active, defaultValue: '', options: [['', 'Tất cả'], ...activeOptions] });
-  return <Management title="Căn hộ" description={isAdmin ? 'Quản lý diện tích, tình trạng và hộ đang liên kết.' : 'Tra cứu mã căn hộ.'}
-    endpoint="/apartments" columns={isAdmin ? adminColumns : publicColumns}
-    filters={filters} fields={fields} payload={payload} readOnly={!isAdmin}
-    detail={isAdmin ? [...adminColumns, ['Hộ liên kết', (row) => row.household?.label],
-      ['Ngày bắt đầu', (row) => row.household?.startedOn]] : publicColumns} />;
+  return <Management title="Căn hộ" description="Hồ sơ căn, nhân khẩu hiện hành và công nợ."
+    endpoint="/apartments" columns={columns} filters={filters} fields={fields} readOnly={!isAdmin}
+    detail={[...columns, ['Công nợ', (row) => money.format(BigInt(row.balance))], ['Nhân khẩu', members]]} />;
 }

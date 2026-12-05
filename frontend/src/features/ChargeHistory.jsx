@@ -1,22 +1,35 @@
 import Management from '../components/Management';
+import { Link } from 'react-router-dom';
+import { formatMoney, paymentMethods } from './PaymentForm';
 
-const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 const date = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
+const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 4 });
 const columns = [
-  ['Mã giao dịch', (row) => row.receiptCode],
+  ['Mã giao dịch', (row) => <Link to={'/giao-dich?transaction=' + row.id}>{row.receiptCode}</Link>],
   ['Thời điểm thu', (row) => date.format(new Date(row.receivedAt))],
   ['Người ghi nhận', (row) => row.operator],
-  ['Số tiền', (row) => money.format(BigInt(row.amount))],
+  ['Người nộp', (row) => row.payerName],
+  ['Phương thức', (row) => paymentMethods[row.method]],
+  ['Số tiền', (row) => formatMoney(row.amount)],
   ['Trạng thái', (row) => row.reversed ? 'Đã đảo' : 'Có hiệu lực'],
 ];
 
 export default function ChargeHistory({ charge, onClose }) {
-  return <>
+  return <section className="panel management">
+    <h2>Chi tiết khoản · {charge.apartmentCode}</h2>
+    <p>{charge.feeName} · {charge.month}</p>
+    <dl className="collection-summary">
+      <div><dt>Đơn giá đã lưu</dt><dd>{decimal.format(charge.unitPrice)} ₫</dd></div>
+      <div><dt>Số lượng đã lưu</dt><dd>{decimal.format(charge.quantity)}</dd></div>
+      <div><dt>Tổng phải thu</dt><dd>{formatMoney(charge.amount)}</dd></div>
+      <div><dt>Đã thu</dt><dd>{formatMoney(charge.paid)}</dd></div>
+      <div><dt>Còn phải thu</dt><dd>{formatMoney(charge.balance)}</dd></div>
+    </dl>
     <div className="management-actions">
-      <button className="outline" onClick={onClose}>Đóng lịch sử</button>
+      <button className="outline" onClick={onClose}>Đóng chi tiết</button>
     </div>
     <Management title={'Lịch sử thu · ' + charge.apartmentCode}
       description={charge.feeName + ' · ' + charge.month}
       endpoint={'/charges/' + charge.id + '/payments'} columns={columns} readOnly />
-  </>;
+  </section>;
 }

@@ -1,85 +1,83 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Management from '../components/Management';
 import { api } from '../api/client';
 import ChargeHistory from './ChargeHistory';
+import PaymentForm, { formatMoney, PaymentResult } from './PaymentForm';
 
-const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
-const format = (value) => money.format(BigInt(value));
-const states = [['', 'Tất cả'], ['UNPAID', 'Chưa thu'], ['PARTIAL', 'Thu một phần'], ['PAID', 'Đã thu đủ']];
+const states = [['', 'Tất cả'], ['UNPAID', 'Chưa thu'], ['PARTIAL', 'Thu một phần'], ['PAID', 'Đã thanh toán']];
 const columns = [
-  ['Căn', (row) => row.apartmentCode], ['Tháng', (row) => row.month], ['Loại phí', (row) => row.feeName],
-  ['Phải thu', (row) => format(row.amount)], ['Đã thu', (row) => format(row.paid)],
-  ['Còn lại', (row) => format(row.balance)], ['Trạng thái', (row) => states.find(([key]) => key === row.paymentStatus)?.[1]],
+  ['Căn', (row) => row.apartmentCode], ['Chủ hộ', (row) => row.headName], ['Tháng', (row) => row.month],
+  ['Loại phí', (row) => row.feeName], ['Phải thu', (row) => formatMoney(row.amount)],
+  ['Đã thu', (row) => formatMoney(row.paid)], ['Còn lại', (row) => formatMoney(row.balance)],
+  ['Trạng thái', (row) => states.find(([key]) => key === row.paymentStatus)?.[1]],
 ];
 
 export default function MandatoryCollections({ isAdmin }) {
+  const [params] = useSearchParams();
   const [selected, setSelected] = useState(null);
   const [history, setHistory] = useState(null);
-  const [request, setRequest] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [payment, setPayment] = useState(null);
   const [version, setVersion] = useState(0);
-  const [feedback, setFeedback] = useState(null);
+  const [fees, setFees] = useState([]);
+  const [error, setError] = useState('');
 
-  async function submit(event) {
-    event.preventDefault();
-    const operation = request ?? { key: crypto.randomUUID(), amount: new FormData(event.currentTarget).get('amount') };
-    if (!request && !window.confirm('Xác nhận đã nhận khoản thanh toán này?')) return;
-    setRequest(operation);
-    setBusy(true);
-    setFeedback(null);
-    try {
-      const csrf = await api('/auth/csrf');
-      const saved = await api('/charges/' + selected.id + '/payments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': operation.key, [csrf.headerName]: csrf.token },
-        body: JSON.stringify({ amount: operation.amount }),
-      });
-      setSelected(null);
-      setRequest(null);
-      setVersion((value) => value + 1);
-      setFeedback({ text: 'Đã ghi nhận ' + format(saved.amount) + '. Mã ' + saved.receiptCode });
-    } catch (problem) {
-      const certainRejection = !request && problem.status >= 400 && problem.status < 500;
-      if (certainRejection) setRequest(null);
-      setFeedback({ error: true, text: certainRejection ? problem.message :
-        'Chưa xác nhận kết quả. Hãy gửi lại cùng mã thao tác. ' + problem.message });
-    } finally {
-      setBusy(false);
-    }
+  useEffect(() => {
+    const controller = new AbortController();
+    api('/charges/fee-options', { signal: controller.signal }).then(setFees)
+      .catch((problem) => { if (problem.name !== 'AbortError') setError(problem.message); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const chargeId = params.get('chargeId');
+    const controller = new AbortController();
+    setHistory(null);
+    if (chargeId) api('/charges/' + encodeURIComponent(chargeId), { signal: controller.signal }).then(setHistory)
+      .catch((problem) => { if (problem.name !== 'AbortError') setError(problem.message); });
+    return () => controller.abort();
+  }, [params]);
+
+  function saved(result) {
+    setSelected(null);
+    setPayment(result);
+    setVersion((value) => value + 1);
+  }
+
+  const initialQuery = Object.fromEntries(['apartmentCode', 'month', 'feeTypeId', 'paymentStatus']
+    .filter((name) => params.get(name)).map((name) => [name, params.get(name)]));
+  const feeOptions = fees.map((fee) => [fee.id, fee.name]);
+  if (initialQuery.feeTypeId && !fees.some((fee) => fee.id === initialQuery.feeTypeId)) {
+    feeOptions.unshift([initialQuery.feeTypeId, 'Loại phí đã chọn']);
   }
 
   return <>
-    {feedback && <p className="notice" role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>}
-    <Management key={version} title="Tra cứu và ghi thu phí bắt buộc"
-      description="Tìm khoản thu thuộc kỳ đã chốt." endpoint="/charges" readOnly columns={columns}
+    {error && <p className="notice" role="alert">{error}</p>}
+    {payment && <PaymentResult payment={payment} />}
+    <Management key={params.toString()} refreshKey={version} initialQuery={initialQuery} title="Khoản phải thu"
+      description="Tra cứu công nợ theo căn, tháng và loại phí." endpoint="/charges" readOnly columns={columns}
       filters={[{ name: 'apartmentCode', label: 'Mã căn' }, { name: 'month', label: 'Tháng', type: 'month' },
+        { name: 'feeTypeId', label: 'Loại phí', options: [['', 'Tất cả'], ...feeOptions] },
         { name: 'paymentStatus', label: 'Trạng thái', options: states }]}
       renderSummary={(result) => result.summary && <dl className="collection-summary" aria-label="Tổng theo bộ lọc">
-        <div><dt>Tổng phải thu</dt><dd>{format(result.summary.amount)}</dd></div>
-        <div><dt>Đã thu</dt><dd>{format(result.summary.paid)}</dd></div>
-        <div><dt>Còn phải thu</dt><dd>{format(result.summary.balance)}</dd></div>
+        <div><dt>Tổng phải thu</dt><dd>{formatMoney(result.summary.amount)}</dd></div>
+        <div><dt>Đã thu</dt><dd>{formatMoney(result.summary.paid)}</dd></div>
+        <div><dt>Còn phải thu</dt><dd>{formatMoney(result.summary.balance)}</dd></div>
       </dl>}
       actions={(row) => <>
-        <button className="outline" disabled={!!selected} onClick={() => setHistory(row)}>Lịch sử giao dịch</button>
+        <button className="outline" disabled={!!selected} onClick={() => setHistory(row)}>Chi tiết khoản</button>
         {!isAdmin && row.paymentStatus !== 'PAID' &&
           <button className="outline" disabled={!!selected} onClick={() => {
-            setSelected(row); setHistory(null); setFeedback(null);
-          }}>Ghi thu</button>}
+            setSelected(row); setHistory(null); setPayment(null);
+          }}>Thu tiền</button>}
       </>} />
     {history && <ChargeHistory key={history.id} charge={history} onClose={() => setHistory(null)} />}
     {selected && <section className="panel management">
-      <h2>{selected.apartmentCode} · {selected.feeName}</h2>
-      <p>Phải thu {format(selected.amount)} · Đã thu {format(selected.paid)} · Còn lại {format(selected.balance)}</p>
-      <form className="management-form" onSubmit={submit}>
-        <label>Số tiền thực nhận (₫)
-          <input key={selected.id} name="amount" inputMode="numeric" pattern="[0-9]{1,18}" disabled={busy || !!request} required />
-        </label>
-        <div className="management-actions">
-          <button className="primary" disabled={busy}>{request ? 'Gửi lại' : 'Ghi nhận'}</button>
-          <button type="button" className="outline" disabled={busy || !!request} onClick={() => setSelected(null)}>Hủy</button>
-        </div>
-        {request && <p>Mã thao tác {request.key}</p>}
-      </form>
+      <h2>{selected.apartmentCode} · {selected.feeName} · {selected.month}</h2>
+      <p>Phải thu {formatMoney(selected.amount)} · Đã thu {formatMoney(selected.paid)} · Còn lại {formatMoney(selected.balance)}</p>
+      <PaymentForm key={selected.id} endpoint={'/charges/' + selected.id + '/payments'} headName={selected.headName}
+        apartmentCode={selected.apartmentCode} subject={selected.feeName + ' · ' + selected.month} balance={selected.balance}
+        onCancel={() => setSelected(null)} onSaved={saved} />
     </section>}
   </>;
 }

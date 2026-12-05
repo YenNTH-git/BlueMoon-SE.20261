@@ -1,38 +1,70 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Management from '../components/Management';
-import ResidencyEvents from './ResidencyEvents';
-import { sessionAction } from '../api/client';
+import { api, sessionAction } from '../api/client';
 
-const apartmentCode = { name: 'apartmentCode', label: 'Mã căn hộ' };
-const name = { name: 'fullName', label: 'Họ và tên', required: true, maxLength: 150 };
-const householdFields = () => [
-  { ...apartmentCode, maxLength: 32, required: true },
-  { name: 'label', label: 'Tên hộ', required: true, maxLength: 150 },
-  { name: 'startedOn', label: 'Ngày bắt đầu', type: 'date', required: true },
+const roles = [['HEAD', 'Chủ hộ'], ['MEMBER', 'Thành viên'], ['TENANT', 'Người thuê']];
+const types = [['PERMANENT', 'Thường trú'], ['TEMPORARY', 'Tạm trú']];
+const verifications = [['PENDING', 'Chờ xác minh'], ['VERIFIED', 'Đã xác minh']];
+const labelOf = (choices, value) => choices.find(([key]) => key === value)?.[1] ?? 'Chưa ghi nhận';
+
+export const residentColumns = [
+  ['Mã nhân khẩu', (row) => row.code],
+  ['Họ và tên', (row) => row.fullName],
+  ['Mã căn', (row) => row.apartmentCode],
+  ['Điện thoại', (row) => row.phone],
+  ['Vai trò', (row) => labelOf(roles, row.role)],
+  ['Loại cư trú', (row) => labelOf(types, row.residencyType)],
+  ['Xác minh', (row) => labelOf(verifications, row.verificationStatus)],
 ];
-const householdColumns = [
-  ['Hộ gia đình', (row) => row.label], ['Mã căn', (row) => row.apartmentCode],
-  ['Ngày bắt đầu', (row) => row.startedOn], ['Chủ hộ', (row) => row.headName],
-];
-const residentColumns = [
-  ['Họ và tên', (row) => row.fullName], ['Hộ gia đình', (row) => row.householdLabel],
-  ['Mã căn', (row) => row.apartmentCode], ['Vai trò trong hộ', (row) => row.head ? 'Chủ hộ' : 'Thành viên'],
+
+const filters = [
+  { name: 'search', label: 'Mã nhân khẩu, họ tên hoặc điện thoại' },
+  { name: 'apartmentCode', label: 'Mã căn hộ' },
+  { name: 'role', label: 'Vai trò', options: [['', 'Tất cả'], ...roles] },
+  { name: 'residencyType', label: 'Loại cư trú', options: [['', 'Tất cả'], ...types] },
+  { name: 'verificationStatus', label: 'Xác minh', options: [['', 'Tất cả'], ...verifications] },
 ];
 
 export default function Households() {
-  const [selected, setSelected] = useState(null);
-  const [resident, setResident] = useState(null);
+  const [apartments, setApartments] = useState([]);
+  const [apartmentsError, setApartmentsError] = useState('');
   const [version, setVersion] = useState(0);
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  async function setHead(row) {
-    if (!window.confirm('Xác nhận đặt người này làm chủ hộ?')) return;
+  useEffect(() => {
+    const controller = new AbortController();
+    api('/apartments/options', { signal: controller.signal }).then(setApartments).catch((problem) => {
+      if (problem.name !== 'AbortError') setApartmentsError(problem.message);
+    });
+    return () => controller.abort();
+  }, []);
+
+  function fields() {
+    return [
+      { name: 'apartmentCode', label: 'Căn hộ', required: true,
+        options: [['', 'Chọn căn hộ'], ...apartments.map((code) => [code, code])] },
+      { name: 'fullName', label: 'Họ và tên', required: true, minLength: 3, maxLength: 150 },
+      { name: 'phone', label: 'Điện thoại', type: 'tel', required: true, minLength: 9, maxLength: 16 },
+      { name: 'role', label: 'Vai trò', required: true, options: [['', 'Chọn vai trò'], ...roles] },
+      { name: 'residencyType', label: 'Loại cư trú', required: true, options: [['', 'Chọn loại cư trú'], ...types] },
+    ];
+  }
+
+  async function change(row, verify) {
+    const action = verify ? 'xác minh' : 'xóa';
+    if (!window.confirm('Xác nhận ' + action + ' hồ sơ ' + row.fullName + '?')) return;
+    setNotice(null);
     setBusy(true);
     try {
-      await sessionAction('/households/' + selected.id + '/head', { residentId: row.id }, 'PATCH');
-      setNotice({ message: 'Đã cập nhật chủ hộ.' });
-      setVersion(value => value + 1);
+      const path = '/residents/' + row.id;
+      if (verify) {
+        await sessionAction(path + '/verify');
+      } else {
+        await sessionAction(path, undefined, 'DELETE');
+      }
+      setNotice({ message: verify ? 'Đã xác minh hồ sơ.' : 'Đã xóa nhân khẩu.' });
+      setVersion((value) => value + 1);
     } catch (problem) {
       setNotice({ message: problem.message, error: true });
     } finally {
@@ -41,20 +73,13 @@ export default function Households() {
   }
 
   return <>
-    {notice && <p className="notice" role={notice.error ? 'alert' : 'status'}>{notice.message}</p>}
-    <Management key={'households-' + version} title="Hộ gia đình" description="Liên kết hộ gia đình với căn hộ và quản lý chủ hộ."
-      endpoint="/households" filters={[apartmentCode]} columns={householdColumns} fields={householdFields} createOnly
-      actions={row => <button className="outline" onClick={() => { setSelected(row); setResident(null); setNotice(null); }}>Thành viên</button>} />
-    {selected ? <Management key={selected.id + '-' + version} title={'Nhân khẩu · ' + selected.label}
-      description={'Căn hộ ' + selected.apartmentCode} endpoint={'/households/' + selected.id + '/residents'}
-      filters={[{ ...name, required: false }]} columns={residentColumns} fields={() => [name]}
-      actions={row => <>
-        {!row.head && <button className="outline" disabled={busy} onClick={() => setHead(row)}>Đặt làm chủ hộ</button>}
-        <button className="outline" onClick={() => setResident(row)}>Biến động cư trú</button>
+    {apartmentsError && <p className="notice" role="alert">Không tải được danh sách căn hộ. {apartmentsError}</p>}
+    {notice && <p className={notice.error ? 'notice' : 'success'} role={notice.error ? 'alert' : 'status'}>{notice.message}</p>}
+    <Management key={version} title="Nhân khẩu" description="Quản lý và xác minh nhân khẩu đang gắn với căn hộ."
+      endpoint="/residents" filters={filters} columns={residentColumns} fields={fields} detail={residentColumns} createOnly
+      actions={(row) => <>
+        {row.verificationStatus === 'PENDING' && <button className="outline" disabled={busy} onClick={() => change(row, true)}>Xác minh</button>}
+        <button className="outline" disabled={busy} onClick={() => change(row, false)}>Xóa</button>
       </>} />
-      : <Management title="Nhân khẩu" description="Chọn hộ để thêm hoặc cập nhật nhân khẩu."
-        endpoint="/residents" filters={[{ ...name, required: false }, apartmentCode]} columns={residentColumns} readOnly />}
-    {resident && <ResidencyEvents key={resident.id} resident={resident} onClose={() => setResident(null)} />}
-    {selected && <button className="outline" onClick={() => { setSelected(null); setResident(null); setNotice(null); }}>Xem tất cả nhân khẩu</button>}
   </>;
 }

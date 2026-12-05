@@ -11,19 +11,10 @@ import FeeTypes from './features/FeeTypes';
 import BillingPeriods from './features/BillingPeriods';
 import MandatoryCollections from './features/MandatoryCollections';
 import Overview from './features/Overview';
+import Transactions from './features/Transactions';
+import Reports from './features/Reports';
 import { api, sessionAction } from './api/client';
-import { modules } from './modules';
 import './styles.css';
-
-function Placeholder({ item }) {
-  return <section className="panel placeholder">
-    <span className="heading-icon"><item.icon size={24} /></span>
-    <h1>{item.label}</h1>
-    <p>{item.detail}</p>
-    <p className="notice neutral">Chưa triển khai. Bắt đầu theo kế hoạch Sprint {item.sprint}.</p>
-    <Link to="/">Về tổng quan</Link>
-  </section>;
-}
 
 function App() {
   const [session, setSession] = useState(undefined);
@@ -64,7 +55,7 @@ function App() {
     </div>}
     <Routes>
       <Route element={<Layout session={session} onLogout={logout} />}>
-        <Route index element={<Overview isAdmin={isAdmin} />} />
+        <Route index element={protectedPage(<Overview isAdmin={isAdmin} />)} />
         <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} />} />
         <Route path="/dong-gop" element={protectedPage(<Campaigns isAdmin={isAdmin} />)} />
         <Route path="/tai-khoan" element={protectedPage(<Accounts isAdmin={isAdmin} onPasswordChanged={passwordChanged} />)} />
@@ -72,8 +63,9 @@ function App() {
         <Route path="/nhan-khau" element={protectedPage(<Households />, true)} />
         <Route path="/danh-muc-phi" element={protectedPage(<FeeTypes />, true)} />
         <Route path="/ky-thu" element={protectedPage(<BillingPeriods />, true)} />
-        <Route path="/giao-dich" element={protectedPage(<MandatoryCollections isAdmin={isAdmin} />)} />
-        {modules.filter((item) => !item.ready).map((item) => <Route key={item.path} path={item.path} element={<Placeholder item={item} />} />)}
+        <Route path="/khoan-phai-thu" element={protectedPage(<MandatoryCollections isAdmin={isAdmin} />)} />
+        <Route path="/giao-dich" element={protectedPage(<Transactions isAdmin={isAdmin} />)} />
+        <Route path="/bao-cao" element={protectedPage(<Reports />, true)} />
         <Route path="*" element={<section className="panel placeholder"><h1>Không tìm thấy trang</h1><Link to="/">Về tổng quan</Link></section>} />
       </Route>
     </Routes>

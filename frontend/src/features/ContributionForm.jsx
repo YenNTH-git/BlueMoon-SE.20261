@@ -1,23 +1,20 @@
 import { useState } from 'react';
-import { api, sessionAction } from '../api/client';
+import { api } from '../api/client';
+import PaymentForm, { PaymentResult } from './PaymentForm';
 
-export default function ContributionForm({ campaign, onClose }) {
-  const [code, setCode] = useState('');
-  const [household, setHousehold] = useState(null);
-  const [amount, setAmount] = useState('');
-  const [pending, setPending] = useState(null);
+export default function ContributionForm({ campaign, onClose, onSaved }) {
+  const [apartment, setApartment] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function findHousehold(event) {
+  async function findApartment(event) {
     event.preventDefault();
+    const apartmentCode = new FormData(event.currentTarget).get('code').trim();
     setBusy(true);
-    setHousehold(null);
     setError('');
     try {
-      const query = new URLSearchParams({ apartmentCode: code.trim() });
-      setHousehold(await api('/contribution-household?' + query));
+      setApartment(await api('/contribution-household?' + new URLSearchParams({ apartmentCode })));
     } catch (problem) {
       setError(problem.message);
     } finally {
@@ -25,46 +22,22 @@ export default function ContributionForm({ campaign, onClose }) {
     }
   }
 
-  async function receive(event) {
-    event.preventDefault();
-    if (!pending && !window.confirm('Xác nhận đã nhận tiền đóng góp của hộ này?')) return;
-    const request = pending ?? { operationId: crypto.randomUUID(), campaignId: campaign.id, householdId: household.id, amount };
-    const { operationId, ...body } = request;
-    setPending(request);
-    setError('');
-    setBusy(true);
-    try {
-      setReceipt(await sessionAction('/payments', body, 'POST', { 'Idempotency-Key': operationId }));
-      setPending(null);
-    } catch (problem) {
-      if (problem.status >= 400 && problem.status < 500 && !pending) {
-        setPending(null);
-        setError(problem.message);
-      } else {
-        setError('Chưa xác nhận kết quả. Hãy gửi lại cùng mã thao tác. ' + problem.message);
-      }
-    } finally {
-      setBusy(false);
-    }
+  function saved(payment) {
+    setReceipt(payment);
+    onSaved();
   }
 
   return <section className="panel management">
     <h2>Ghi nhận đóng góp · {campaign.title}</h2>
-    {receipt ? <p className="success" role="status">Đã ghi {new Intl.NumberFormat('vi-VN').format(BigInt(receipt.amount))} ₫ cho căn {household.apartmentCode}. Mã {receipt.receiptCode}.</p> : <>
-      <form className="management-filters" onSubmit={findHousehold}>
-        <label>Mã căn hộ<input required maxLength={32} value={code} disabled={busy || !!pending}
-          onChange={(event) => { setCode(event.target.value); setHousehold(null); setError(''); }} /></label>
-        <button className="outline" disabled={busy || !!pending}>Tìm hộ</button>
-      </form>
-      {household && <form className="management-form" onSubmit={receive}>
-        <p>Hộ đang liên kết với căn <strong>{household.apartmentCode}</strong></p>
-        <label>Số tiền thực nhận (₫)<input inputMode="numeric" pattern="[0-9]{1,18}" required
-          value={amount} disabled={busy || !!pending} onChange={(event) => setAmount(event.target.value)} /></label>
-        <button className="primary" disabled={busy}>{pending ? 'Gửi lại' : 'Ghi nhận đã thu'}</button>
-        {pending && <p>Mã thao tác {pending.operationId}</p>}
+    {receipt ? <PaymentResult payment={receipt} label="In phiếu đóng góp" />
+      : apartment ? <PaymentForm endpoint="/payments" subject={campaign.title} apartmentCode={apartment.apartmentCode}
+        context={{ campaignId: campaign.id, apartmentId: apartment.apartmentId }} headName={apartment.headName}
+        onCancel={() => setApartment(null)} onSaved={saved} />
+      : <form className="management-filters" onSubmit={findApartment}>
+        <label>Mã căn hộ<input name="code" required maxLength={32} disabled={busy} /></label>
+        <button className="outline" disabled={busy}>Tìm căn</button>
       </form>}
-    </>}
     {error && <p className="notice" role="alert">{error}</p>}
-    <button className="outline" disabled={busy || !!pending} onClick={onClose}>Đóng</button>
+    {(!apartment || receipt) && <button className="outline" disabled={busy} onClick={onClose}>Đóng</button>}
   </section>;
 }

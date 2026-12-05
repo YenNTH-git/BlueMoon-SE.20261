@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api, sessionAction } from '../api/client';
 
-export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, actions, renderSummary, payload = (input) => input }) {
-  const [query, setQuery] = useState({});
+export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, actions, renderSummary, initialQuery = {}, refreshKey, payload = (input) => input }) {
+  const [query, setQuery] = useState(initialQuery);
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
   const [result, setResult] = useState(null);
@@ -23,7 +23,7 @@ export default function Management({ title, description, endpoint, filters = [],
       .catch((problem) => { if (problem.name !== 'AbortError') setError(problem.message); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [endpoint, page, query, version]);
+  }, [endpoint, page, query, version, refreshKey]);
 
   function search(event) {
     event.preventDefault();
@@ -75,7 +75,7 @@ export default function Management({ title, description, endpoint, filters = [],
       {!readOnly && <button className="primary" onClick={() => openForm({})}>Thêm mới</button>}
     </div>
     {filters.length > 0 && <form className="management-filters" onSubmit={search}>
-      {filters.map((field) => <Field key={field.name} field={field} />)}
+      {filters.map((field) => <Field key={field.name} field={field} value={initialQuery[field.name]} />)}
       <button className="outline">Tìm kiếm</button>
     </form>}
     {feedback && <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'notice' : 'success'}>{feedback.message}</p>}

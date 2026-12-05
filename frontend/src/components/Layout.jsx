@@ -27,13 +27,13 @@ export default function Layout({ session, onLogout }) {
         <span className="brand-mark"><Moon size={24} /></span>
         <span><strong>BlueMoon</strong><small>Quản lý chung cư</small></span>
       </NavLink>
-      <nav aria-label="Điều hướng chính">
+      {session && <nav aria-label="Điều hướng chính">
         <NavigationLink item={overview} close={() => setOpen(false)} />
         {groups.map(({ title, modules }) => <div className="nav-group" key={title}>
           <p>{title}</p>
           {modules.filter((item) => !item.adminOnly || session?.authorities.includes("ROLE_ADMIN")).map((item) => <NavigationLink key={item.path} item={item} close={() => setOpen(false)} />)}
         </div>)}
-      </nav>
+      </nav>}
       <div className="sidebar-foot"><Building2 size={17} /> Ban quản trị BlueMoon</div>
     </aside>
     <div className="workspace">
