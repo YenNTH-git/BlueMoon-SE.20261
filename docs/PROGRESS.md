@@ -1,5 +1,11 @@
 # Tiến độ BlueMoon
 
+## 07/12/2026 · Dữ liệu giả lập demo
+
+- Thêm `scripts/seed-demo.sql` với hồ sơ hư cấu: 24 căn, 21 hộ, 56 nhân khẩu, 9 biến động, 3 thủ quỹ, 2 loại phí, 3 kỳ kèm vấn đề lập kỳ, 118 khoản phải thu có snapshot hộ/đơn vị, 64 lượt thu phí, 3 quỹ và 28 lượt góp, mỗi giao dịch có `payment_operations`. Không thêm migration.
+- MySQL 8.0.46 cô lập cổng 33331: backend tại `c57a81e` chạy Flyway V1–V11 trên schema sạch và tạo ADMIN bootstrap, rồi nạp seed bằng `source`. Kỳ 10/2026 phải thu 14.406.500, đã thu 12.296.100; kỳ 11 phải thu 14.358.750, đã thu 7.192.000; kỳ 12 phải thu 15.077.250, đã thu 2.106.000. Chạy lại bị từ chối với lỗi 45000 và không đổi số bản ghi. Bản sửa câu cảnh báo cuối cùng được nạp lại trên schema V1–V11 sạch.
+- Kiểm tra API trên dữ liệu seed: ADMIN đọc căn, nhân khẩu, phí, kỳ, khoản thu, quỹ, giao dịch, chi tiết giao dịch, dashboard và ba báo cáo đều HTTP 200. ADMIN đặt lại mật khẩu thủ quỹ mẫu; thủ quỹ thu một khoản chưa thu (201) và góp vào quỹ đang mở (201). Chưa kiểm tra giao diện trên trình duyệt với dữ liệu này.
+
 ## 07/12/2026 · P0.4 và tích hợp bàn giao
 
 - P0.4 đối chiếu US01–US04 và TS01. Smoke API và Edge đạt trên MySQL kiểm thử riêng. Bao phủ xác thực, CSRF, phân quyền CASHIER/ADMIN, hồ sơ, kiểm tra dữ liệu, audit, reset và đổi mật khẩu, phiên cũ, khóa/mở khóa, xóa mềm và đối soát giao dịch qua lần đổi mật khẩu. Edge kiểm tra cả thiết bị di động và thao tác bàn phím. AC nghiệp vụ vẫn chờ nhóm duyệt theo workbook.
