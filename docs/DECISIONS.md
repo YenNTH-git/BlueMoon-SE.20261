@@ -1,5 +1,10 @@
 # Quyết định và câu hỏi mở
 
+## UI.1 · Đề xuất chờ duyệt
+
+- Dùng Enterprise Management làm cấu trúc, bề mặt gọn theo Minimal SaaS và trình bày số theo Fintech. Đề xuất triển khai với React/Vite/JSX/CSS và Lucide hiện có. Phạm vi, token và các lựa chọn thị giác chờ chủ dự án duyệt. [Design System](DESIGN_SYSTEM.md) · [Audit](UI_UX_AUDIT.md)
+- Xác nhận tại nghiệm thu UI.2/UI.5 cách đưa cột căn, dư nợ và nút thu vào tầm thao tác mobile, cùng cách chuyển focus đến bước xem lại. Giữ nguyên dữ liệu bảng, thao tác xác nhận và API hiện hành. [Kế hoạch](UI_IMPLEMENTATION_PLAN.md)
+
 ## Hồ sơ và vòng đời tài khoản P0.4
 
 - Giữ quyết định D03 và ma trận BRS. Luồng đăng ký/cấp tài khoản trong demo là ADMIN mở **Tài khoản thủ quỹ**, cấp tài khoản CASHIER và chuyển thông tin đăng nhập ban đầu qua kênh nội bộ được nhóm chọn. Thủ quỹ đăng nhập và đổi mật khẩu. Nhóm cần xác nhận cách diễn giải luồng đăng ký với giảng viên. P0.4 chưa triển khai tự đăng ký hoặc xác thực email.

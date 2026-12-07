@@ -1,5 +1,10 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · UI.1 audit và Design System
+
+- Baseline `feat/ui-redesign` tại `c57a81e`. Build Vite từ mã hiện hành và chạy Edge 158 / Playwright 1.65.2 trên loopback với dữ liệu giả lập. Đã kiểm tra đủ route của hai vai trò và màn khách ở bốn viewport; lưu 98 ảnh và hai PDF mẫu ở local. Không có lỗi JavaScript trong lượt audit. Không chạy ca ghi dữ liệu, API thật hoặc nghiệm thu nghiệp vụ.
+- [Audit](UI_UX_AUDIT.md), [Design System](DESIGN_SYSTEM.md), [Hướng dẫn thương hiệu](brand-guidelines.md), [Kế hoạch UI.2–UI.8](UI_IMPLEMENTATION_PLAN.md) và [Tiêu chí UI](UI_ACCEPTANCE_CRITERIA.md) đã sẵn sàng để review. Prototype ba hướng độc lập trong `.local/ui-preview/`. UI.2 chờ chủ dự án duyệt Design System.
+
 ## 07/12/2026 · P0.4 và tích hợp bàn giao
 
 - P0.4 đối chiếu US01–US04 và TS01. Smoke API và Edge đạt trên MySQL kiểm thử riêng. Bao phủ xác thực, CSRF, phân quyền CASHIER/ADMIN, hồ sơ, kiểm tra dữ liệu, audit, reset và đổi mật khẩu, phiên cũ, khóa/mở khóa, xóa mềm và đối soát giao dịch qua lần đổi mật khẩu. Edge kiểm tra cả thiết bị di động và thao tác bàn phím. AC nghiệp vụ vẫn chờ nhóm duyệt theo workbook.
