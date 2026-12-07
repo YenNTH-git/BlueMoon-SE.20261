@@ -1,5 +1,13 @@
 # Yêu cầu BlueMoon v1
 
+## Phạm vi nghiệm thu P0.3
+
+- **US15–US17, US20** Kiểm tra thu từng phần và thu đủ, tra cứu trạng thái, nhất quán số tiền ở khoản/kỳ/dashboard/báo cáo, phiếu và công nợ theo hộ. Giao dịch đã đảo chỉ còn giá trị lịch sử.
+- **US18** Áp dụng quyết định Q06 của BRS. Giữ bút toán đảo lịch sử, chưa mở nghiệp vụ hủy hoặc hoàn tiền mới.
+- **US19** Gửi lại cùng UUID và nội dung trả đúng bản ghi. Hai yêu cầu đồng thời cùng UUID chỉ tạo một giao dịch. Hai UUID khác nhau vẫn có thể cùng số tiền nếu hợp lệ.
+- **TS04** Bằng chứng audit và rollback khi không thể lưu audit. Kết thúc mã chưa ghi tiền được truy vết riêng. UI nghiệp vụ không cấp thao tác sửa/xóa nhật ký.
+- **TS05** Lưu UUID theo tài khoản trước khi gửi. Mất phản hồi, chuyển trang, reload, đóng tab và hết phiên đều có thể đối soát lại. Chỉ hiện thành công khi máy chủ xác nhận. Bản xem lại giữ nội dung trong bộ nhớ của biểu mẫu và chỉ gửi lại khi thủ quỹ bấm xác nhận.
+
 ## Phạm vi nghiệm thu P0.2
 
 - **US10** Quản lý phí bắt buộc trong danh mục và giữ quỹ tự nguyện theo thiết kế BRS. Tra cứu, ngừng áp dụng và kiểm tra khoản lịch sử vẫn giữ nguyên.

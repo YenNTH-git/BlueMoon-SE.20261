@@ -8,6 +8,7 @@ import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.hust.bluemoon.billing.dto.PaymentInput;
+import vn.edu.hust.bluemoon.billing.service.PaymentOperationService;
 import vn.edu.hust.bluemoon.billing.service.MandatoryCollectionService;
 import vn.edu.hust.bluemoon.billing.service.MandatoryCollectionService.*;
 import vn.edu.hust.bluemoon.common.dto.PageResult;
@@ -42,7 +43,9 @@ public class MandatoryCollectionController {
 
     @PostMapping("/{id}/payments")
     public ResponseEntity<Payment> collect(@PathVariable long id, @RequestHeader("Idempotency-Key") UUID key,
+            @RequestHeader(value = "X-Payment-Account", required = false) String expectedAccount,
             @Valid @RequestBody PaymentInput input, @AuthenticationPrincipal AccountPrincipal actor) {
+        PaymentOperationService.requireSessionAccount(expectedAccount, actor.id());
         var result = collection.collect(id, input, key, actor.id());
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK).body(result.payment());
     }

@@ -77,7 +77,8 @@ export default function MandatoryCollections({ isAdmin }) {
       <h2>{selected.apartmentCode} · {selected.feeName} · {selected.month}</h2>
       <p>Phải thu {formatMoney(selected.amount)} · Đã thu {formatMoney(selected.paid)} · Còn lại {formatMoney(selected.balance)}</p>
       <PaymentForm key={selected.id} endpoint={'/charges/' + selected.id + '/payments'} headName={selected.headName}
-        apartmentCode={selected.apartmentCode} subject={selected.householdLabel + ' · ' + selected.feeName + ' · ' + selected.month} balance={selected.balance}
+        apartmentCode={selected.apartmentCode} householdLabel={selected.householdLabel}
+        subject={selected.feeName + ' · ' + selected.month} balance={selected.balance}
         onCancel={() => setSelected(null)} onSaved={saved} />
     </section>}
   </>;

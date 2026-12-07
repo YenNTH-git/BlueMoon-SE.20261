@@ -1,21 +1,24 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { sessionAction } from '../api/client';
+import { usePaymentRecovery } from './PaymentRecovery';
 
 const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 export const formatMoney = (value) => value == null ? '—' : money.format(BigInt(value));
 export const paymentMethods = { CASH: 'Tiền mặt', TRANSFER: 'Chuyển khoản' };
 
-export default function PaymentForm({ endpoint, subject, headName, balance, apartmentCode, context, onCancel, onSaved }) {
+export default function PaymentForm({ endpoint, subject, headName, balance, apartmentCode, householdLabel, context, onCancel, onSaved }) {
   const [review, setReview] = useState(null);
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const inFlight = useRef(false);
+  const recovery = usePaymentRecovery();
+  const retry = review != null && recovery.pending === review.key;
 
   function prepare(event) {
     event.preventDefault();
     const details = Object.fromEntries(new FormData(event.currentTarget));
+    if (!/^[0-9]{1,18}$/.test(details.amount)) {
+      setError('Nhập số tiền nguyên dương tối đa 18 chữ số.');
+      return;
+    }
     const amount = BigInt(details.amount);
     const payerName = details.payerName.trim();
     if (!payerName) {
@@ -31,22 +34,23 @@ export default function PaymentForm({ endpoint, subject, headName, balance, apar
   }
 
   async function record() {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setBusy(true);
     setError('');
     try {
-      const saved = await sessionAction(endpoint, review.input, 'POST', { 'Idempotency-Key': review.key });
-      onSaved(saved);
+      const saved = await recovery.send(endpoint, review.key, review.input, retry);
+      if (saved) onSaved(saved);
     } catch (problem) {
-      const definitive = !sent && problem.status >= 400 && problem.status < 500;
-      setSent(!definitive);
-      if (definitive) setReview(null);
-      setError(definitive ? problem.message : 'Chưa xác nhận kết quả. Hãy gửi lại với cùng mã thao tác. ' + problem.message);
-    } finally {
-      inFlight.current = false;
-      setBusy(false);
+      setError(problem.message || 'Không thể lưu mã thao tác trên trình duyệt.');
     }
+  }
+
+  if (review && recovery.resolvedKey === review.key) {
+    return <div className="management-actions">
+      <button className="outline" onClick={onCancel}>Đóng biểu mẫu thu</button>
+    </div>;
+  }
+
+  if (recovery.pending && !retry) {
+    return <p role="status">Hãy xử lý mã đang chờ ở mục Phục hồi giao dịch trước khi tạo giao dịch mới.</p>;
   }
 
   return <>
@@ -66,16 +70,18 @@ export default function PaymentForm({ endpoint, subject, headName, balance, apar
     </form>
     {review && <div className="management-form">
       <h3>Xác nhận đã thực nhận</h3>
-      <p>{apartmentCode} · {subject}</p>
+      <p>Căn {apartmentCode} · {householdLabel ?? 'Chưa có tên hộ'} · {subject}</p>
+      {balance != null && <p>Còn phải thu {formatMoney(balance)}</p>}
+      <p role="status">{recovery.processing ? 'Đang xử lý…' : retry ? 'Chưa xác định kết quả' : 'Chưa gửi'}</p>
       <p>{review.input.payerName} · {formatMoney(review.input.amount)} · {paymentMethods[review.input.method]}</p>
       {review.input.note && <p>{review.input.note}</p>}
       <div className="management-actions">
-        <button className="primary" disabled={busy} onClick={record}>
-          {busy ? 'Đang ghi nhận…' : sent ? 'Gửi lại' : 'Xác nhận ghi thu'}
+        <button className="primary" disabled={recovery.processing} onClick={record}>
+          {recovery.processing ? 'Đang ghi nhận…' : retry ? 'Gửi lại cùng mã' : 'Xác nhận ghi thu'}
         </button>
-        <button className="outline" disabled={busy || sent} onClick={() => { setReview(null); setError(''); }}>Quay lại</button>
+        <button className="outline" disabled={recovery.processing || retry} onClick={() => { setReview(null); setError(''); }}>Quay lại</button>
       </div>
-      {sent && <p>Mã thao tác {review.key}</p>}
+      {retry && <p>Mã thao tác {review.key}</p>}
     </div>}
     {error && <p className="notice" role="alert">{error}</p>}
   </>;

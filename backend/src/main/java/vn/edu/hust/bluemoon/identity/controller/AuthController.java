@@ -64,7 +64,7 @@ public class AuthController {
     @GetMapping("/me")
     public SessionResponse session(Authentication auth) {
         AccountPrincipal principal = (AccountPrincipal) auth.getPrincipal();
-        return new SessionResponse(auth.getName(), principal.displayName(), principal.contact(),
+        return new SessionResponse(Long.toString(principal.id()), auth.getName(), principal.displayName(), principal.contact(),
             auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList());
     }
 
@@ -74,6 +74,6 @@ public class AuthController {
             "Tên đăng nhập hoặc mật khẩu không đúng."));
     }
 
-    public record SessionResponse(String login, String displayName, String contact, List<String> authorities) {}
+    public record SessionResponse(String accountId, String login, String displayName, String contact, List<String> authorities) {}
     public record CsrfResponse(String headerName, String token) {}
 }

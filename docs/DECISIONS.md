@@ -1,5 +1,12 @@
 # Quyết định và câu hỏi mở
 
+## Quy tắc phục hồi P0.3
+
+- Thao tác chưa xác định kết quả phải được đối soát theo đúng mã và tài khoản đã gửi. Kết quả không tìm thấy chưa chứng minh đã thất bại vì yêu cầu gửi trước có thể vẫn đang chạy.
+- Trình duyệt chỉ giữ UUID theo ID tài khoản. Nội dung xác nhận chỉ tồn tại trong bộ nhớ của form. Sau reload, thay tài khoản hoặc đóng tab, tra lại mã. Nếu chưa có giao dịch, thủ quỹ có thể xác nhận kết thúc mã chờ trên máy chủ rồi nhập lại. Máy chủ tuần tự hóa thao tác này với ghi thu để không có yêu cầu đến trễ ghi thêm sau khi mã đã kết thúc.
+- Kết thúc mã chờ chỉ áp dụng khi chưa ghi tiền. Giao dịch đã ghi và phiếu gốc tiếp tục đọc được theo quyền hiện hành. Giữ quyết định Q06, chưa mở quy trình đảo hoặc hoàn tiền mới.
+- Nếu dữ liệu trình duyệt bị xóa, giao diện mất danh sách UUID đang chờ trên trình duyệt đó. Người giữ UUID có thể dùng chính tài khoản sở hữu để tra qua API. Nếu mất cả UUID, đối chiếu lịch sử giao dịch và công nợ trước khi ghi lại. Danh sách chờ rỗng không chứng minh rằng máy chủ chưa ghi tiền.
+
 ## Quy tắc P0.2 chờ nhóm xác nhận
 
 - Giữ cách chọn hộ BRS tại ngày phát sinh theo giờ Việt Nam cho tháng hiện tại và tương lai. Tạm trú/vắng không đổi hộ chịu phí. Bỏ căn trống, căn cần rà soát và hộ chưa bắt đầu hoặc đã kết thúc. Khi căn đã được lập khoản cho hộ khác trong cùng kỳ, giữ các khoản cũ và bỏ phần phát sinh mới của căn đó để tránh giao nợ lẫn hộ.

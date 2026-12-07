@@ -13,6 +13,7 @@ import MandatoryCollections from './features/MandatoryCollections';
 import Overview from './features/Overview';
 import Transactions from './features/Transactions';
 import Reports from './features/Reports';
+import { PaymentRecoveryProvider } from './features/PaymentRecovery';
 import { api, sessionAction } from './api/client';
 import './styles.css';
 
@@ -49,7 +50,13 @@ function App() {
     }
   }
 
-  return <>
+  function paymentSessionExpired(accountId) {
+    setSession((current) => current?.accountId === accountId ? null : current);
+    setNotice({ message: 'Phiên ghi thu đã hết hạn. Đăng nhập lại để kiểm tra mã thao tác đang chờ.' });
+  }
+
+  const cashierId = session?.authorities.includes('ROLE_CASHIER') ? session.accountId : null;
+  return <PaymentRecoveryProvider key={cashierId ?? 'no-cashier'} accountId={cashierId} onSessionExpired={paymentSessionExpired}>
     {notice && <div className={notice.error ? 'toast notice' : 'toast'} role={notice.error ? 'alert' : 'status'}>
       {notice.message}<button onClick={() => setNotice(null)} aria-label="Đóng thông báo">×</button>
     </div>}
@@ -69,7 +76,7 @@ function App() {
         <Route path="*" element={<section className="panel placeholder"><h1>Không tìm thấy trang</h1><Link to="/">Về tổng quan</Link></section>} />
       </Route>
     </Routes>
-  </>;
+  </PaymentRecoveryProvider>;
 }
 
 createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>);

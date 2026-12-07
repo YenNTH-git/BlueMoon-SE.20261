@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.Instant;
 import java.util.*;
-import org.springframework.dao.DuplicateKeyException;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -38,11 +38,14 @@ public class MandatoryCollectionService {
     public enum PaymentStatus { PAID, PARTIAL, UNPAID }
 
     private final JdbcTemplate jdbc;
+    private final PaymentOperationService operations;
     private final TransactionTemplate transactions;
 
-    public MandatoryCollectionService(JdbcTemplate jdbc, PlatformTransactionManager manager) {
+    public MandatoryCollectionService(JdbcTemplate jdbc, PlatformTransactionManager manager, PaymentOperationService operations) {
         this.jdbc = jdbc;
+        this.operations = operations;
         this.transactions = new TransactionTemplate(manager);
+        this.transactions.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
     }
 
     @Transactional(readOnly = true)
@@ -131,41 +134,35 @@ public class MandatoryCollectionService {
     public Receipt collect(long chargeId, PaymentInput input, UUID key, long actor) {
         String operation = key.toString();
         String fingerprint = input.fingerprint("mandatory:" + chargeId);
-        try {
-            return transactions.execute(transaction -> {
-                var target = jdbc.queryForList("""
-                    SELECT c.apartment_id,a.code,c.fee_name_snapshot
-                    FROM charges c JOIN apartments a ON a.id=c.apartment_id JOIN fee_types f ON f.id=c.fee_type_id
-                    WHERE c.id=? AND f.nature='MANDATORY' FOR UPDATE OF c
-                    """, chargeId).stream().findFirst().orElseThrow(this::missingCharge);
-                String collector = activeCashier(actor);
-                var replay = receipt(operation, fingerprint, actor);
-                if (replay != null) return replay;
-                var balance = jdbc.queryForObject("""
-                    SELECT balance FROM mandatory_charge_debt WHERE charge_id=?
-                    """, BigDecimal.class, chargeId);
-                if (balance.compareTo(input.amount()) < 0) {
-                    throw conflict("AMOUNT_EXCEEDS_BALANCE", "Số tiền thu vượt số tiền còn phải thu.");
-                }
-                jdbc.update("""
-                    INSERT INTO payments(receipt_code,charge_id,amount,received_at,recorded_by,operation_id,request_fingerprint,
-                        apartment_id,payer_name,method,note,content_snapshot,apartment_code_snapshot,collector_snapshot)
-                    VALUES (?,?,?,CURRENT_TIMESTAMP(6),?,?,?,?,?,?,?,?,?,?)
-                    """, "BM-" + operation, chargeId, input.amount(), actor, operation, fingerprint,
-                    target.get("apartment_id"), input.payerName(), input.method().name(), input.note(),
-                    target.get("fee_name_snapshot"), target.get("code"), collector);
-                var stored = Objects.requireNonNull(receipt(operation, fingerprint, actor));
-                jdbc.update("""
-                    INSERT INTO audit_events(actor_id,recorded_at,action,resource_type,resource_id)
-                    VALUES (?,CURRENT_TIMESTAMP(6),'RECORD_PAYMENT','PAYMENT',?)
-                    """, actor, Long.parseLong(stored.payment().id()));
-                return new Receipt(stored.payment(), true);
-            });
-        } catch (DuplicateKeyException collision) {
+        return transactions.execute(transaction -> {
+            String collector = operations.lockForPayment(operation, actor);
             var replay = receipt(operation, fingerprint, actor);
             if (replay != null) return replay;
-            throw collision;
-        }
+            var target = jdbc.queryForList("""
+                SELECT c.apartment_id,a.code,c.fee_name_snapshot
+                FROM charges c JOIN apartments a ON a.id=c.apartment_id JOIN fee_types f ON f.id=c.fee_type_id
+                WHERE c.id=? AND f.nature='MANDATORY' FOR UPDATE OF c
+                """, chargeId).stream().findFirst().orElseThrow(this::missingCharge);
+            var balance = jdbc.queryForObject("""
+                SELECT balance FROM mandatory_charge_debt WHERE charge_id=?
+                """, BigDecimal.class, chargeId);
+            if (balance.compareTo(input.amount()) < 0) {
+                throw conflict("AMOUNT_EXCEEDS_BALANCE", "Số tiền thu vượt số tiền còn phải thu.");
+            }
+            jdbc.update("""
+                INSERT INTO payments(receipt_code,charge_id,amount,received_at,recorded_by,operation_id,request_fingerprint,
+                    apartment_id,payer_name,method,note,content_snapshot,apartment_code_snapshot,collector_snapshot)
+                VALUES (?,?,?,CURRENT_TIMESTAMP(6),?,?,?,?,?,?,?,?,?,?)
+                """, "BM-" + operation, chargeId, input.amount(), actor, operation, fingerprint,
+                target.get("apartment_id"), input.payerName(), input.method().name(), input.note(),
+                target.get("fee_name_snapshot"), target.get("code"), collector);
+            var stored = Objects.requireNonNull(receipt(operation, fingerprint, actor));
+            jdbc.update("""
+                INSERT INTO audit_events(actor_id,recorded_at,action,resource_type,resource_id)
+                VALUES (?,CURRENT_TIMESTAMP(6),'RECORD_PAYMENT','PAYMENT',?)
+                """, actor, Long.parseLong(stored.payment().id()));
+            return new Receipt(stored.payment(), true);
+        });
     }
 
     private Receipt receipt(String operation, String fingerprint, long actor) {
@@ -179,13 +176,6 @@ public class MandatoryCollectionService {
                 return new Receipt(new Payment(rs.getString("id"), rs.getString("receipt_code"),
                     rs.getString("charge_id"), rs.getString("amount"), operation), false);
             }, operation).stream().findFirst().orElse(null);
-    }
-
-    private String activeCashier(long actor) {
-        return jdbc.queryForList("""
-            SELECT display_name FROM accounts WHERE id=? AND role='CASHIER' AND status='ACTIVE' FOR SHARE
-            """, String.class, actor).stream().findFirst().orElseThrow(() ->
-                new ApiException(HttpStatus.FORBIDDEN, "CASHIER_REQUIRED", "Chỉ thủ quỹ đang hoạt động được ghi thu."));
     }
 
     private ApiException missingCharge() {

@@ -1,6 +1,17 @@
 # Tiến độ BlueMoon
 
 
+## 07/12/2026 · P0.3 an toàn và phục hồi giao dịch
+
+- Baseline `main` tại `aaea95c`. Đối chiếu workbook gốc 16 AC liên quan US15–US20, TS04 và TS05. Áp dụng BRS Q06 cho US18. Giữ MoSCoW và trạng thái duyệt gốc.
+- V11, `PaymentOperationService` và các service ghi thu khóa theo UUID rồi theo khoản hoặc quỹ. Khóa ngoại ghép giữ quan hệ mã–chủ mã. Ghi giao dịch và audit trong một transaction. Kiểm tra số tiền VNĐ nguyên dương, giới hạn 18 chữ số và số dư hiệu lực. Thao tác kết thúc mã chờ giữ audit riêng và chặn yêu cầu ghi đến trễ.
+- API tra cứu trả kết quả cho thủ quỹ sở hữu mã. Trình duyệt lưu UUID theo ID tài khoản và giữ nội dung form trong bộ nhớ. Qua reload, đổi màn hình hoặc mở lại tab, thủ quỹ có thể tra kết quả từ bảng phục hồi. Sau khi hết phiên, đăng nhập lại chỉ mở bảng phục hồi. Web Locks được dùng để bảo vệ mã chờ khi nhiều tab tranh cùng vùng lưu. Nếu vùng lưu trình duyệt bị xóa, danh sách chờ cục bộ không còn. Khoản đã ghi tiếp tục tra trong lịch sử. Nếu còn UUID thì có thể tra qua API bằng chủ mã.
+- Java 17 Maven Wrapper và Vite production build đạt. MySQL 26.10 cô lập cổng 33319 chạy V1–V11 trên schema sạch. Trên bản sao V10 nâng lên V11, 2 giao dịch tổng 250.000 đồng đều có chủ mã đúng. Giao dịch lịch sử đã đảo vẫn tra cứu được và số dư giữ 615.000 đồng. Cảnh báo tương thích phiên bản Flyway được ghi khi khởi động.
+- BRS API và Edge, P0.1 API/Edge và P0.2 API/Edge đều đạt. Smoke P0.3 kiểm tra gửi lặp, cùng mã đồng thời, xung đột dữ liệu/tài khoản, hai thủ quỹ tranh số dư, hai mã cùng số tiền, thu hết, đóng mã tranh với ghi thu, bị ép lỗi sau INSERT để kiểm tra rollback và phiếu giữ nguyên sau xóa mềm thủ quỹ. Kiểm tra period/dashboard/báo cáo khớp sau khi thu.
+- Edge/Playwright đối soát sau khi cắt phản hồi đã commit, reload, mất mạng, đóng tab, hết phiên giữa giao dịch và 504 sau khi thu góp. Trong test, mỗi thao tác đã commit chỉ có một giao dịch và bản ghi chờ chỉ chứa UUID.
+- Nghiệm thu tại http://127.0.0.1:15213 trên `p03_demo`. Dữ liệu tháng 2026-12 có DEMO-1201 chưa thu (dư 600.000 đồng), DEMO-1202 thu một phần (dư 400.000 đồng) và DEMO-1203 đã thu đủ. Đã đăng nhập thử cả ADMIN và CASHIER. Không dùng bluemoon_db.
+
+
 ## 07/12/2026 · P0.2 biểu phí, kỳ thu, thông báo và công nợ
 
 - Baseline `main` tại `578f6a0`. Đối chiếu đề bài gốc, workbook US10/11/13/14/17/20 và kết quả P0.1. Giữ MoSCoW gốc. Phạm vi phát sinh gồm phí AREA và FLAT, gia hạn giá theo tháng và snapshot lịch sử. Bổ sung tìm danh mục theo tên/mã.

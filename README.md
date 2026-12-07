@@ -88,7 +88,7 @@ Build bằng `.\mvnw.cmd clean package` trong `backend/` và `npm.cmd run build`
 
 ## Nâng cấp dữ liệu BRS
 
-Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên V1–V5 và chạy tiếp V6–V10. Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
+Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên V1–V5 và chạy tiếp V6–V11. Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
 
 ## Kiểm thử BRS
 
@@ -107,6 +107,8 @@ Smoke P0.2 cần một schema sạch riêng vì tạo dữ liệu mẫu cố đ�
 Kiểm thử T26 cần tùy chọn `--mysql`, `--db-port`, `--db-user`, `--db-name` của script thu và biến `MYSQL_PWD` để dựng quỹ hết hạn trong schema thử. Các script Sprint 1–3 cũ là bài kiểm tra của bản trước BRS và giữ để đối chiếu lịch sử.
 
 Kiểm thử giao diện dùng Chromium qua Playwright có sẵn trên máy kiểm thử. Đặt `PLAYWRIGHT_MODULE` trỏ đến module Playwright nếu cài bên ngoài repo, và `BROWSER_EXECUTABLE` nếu dùng trình duyệt hệ thống. Chạy `node tests/brs_ui_smoke.mjs http://127.0.0.1:5173` sau các smoke API. Dùng thêm `node tests/p01_residency_ui_smoke.mjs http://127.0.0.1:5173` để kiểm thử quản lý hộ và biến động cư trú. Khi backend đang chạy bằng JAR trong `target/`, build bản kiểm thử ở bản sao workspace để tránh khóa JAR trên Windows.
+
+Smoke P0.3 dùng schema thử riêng. Chạy `python tests/p03_payment_smoke.py --base http://127.0.0.1:5173` và `node tests/p03_payment_ui_smoke.mjs http://127.0.0.1:5173`. Để thử rollback sau lệnh chèn thanh toán, truyền thêm `--mysql`, `--db-name`, `--db-port`, `--db-user` và đặt `MYSQL_PWD`. Chỉ dùng schema thử có tiền tố `p03_`.
 
 ## Thu phí và sao lưu
 

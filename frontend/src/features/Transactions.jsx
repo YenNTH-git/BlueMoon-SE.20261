@@ -39,7 +39,7 @@ function Receipt({ id, close }) {
   return <section className="management-form" aria-label="Phiếu thu">
     {error ? <p className="notice" role="alert">{error}</p> : !data ? <p role="status">Đang tải phiếu thu…</p> :
       <article className="billing-notice receipt">
-        <h2>{data.chargeId ? 'Phiếu thu phí' : 'Phiếu thu đóng góp'}</h2>
+        <h2>{data.reversed ? 'Bản lưu phiếu đã đảo' : data.chargeId ? 'Phiếu thu phí' : 'Phiếu thu đóng góp'}</h2>
         <dl>{[
           ['Mã giao dịch', data.receiptCode], ['Ngày giờ', received.format(new Date(data.receivedAt))],
           ['Căn hộ', data.apartmentCode], ['Người nộp', data.payerName], ['Nội dung', data.content],
@@ -47,7 +47,7 @@ function Receipt({ id, close }) {
           ['Thủ quỹ', data.collector], ['Ghi chú', data.note],
         ].filter(([label, value]) => value || label !== 'Kỳ thu').map(([label, value]) =>
           <div key={label}><dt>{label}</dt><dd>{value ?? 'Chưa có thông tin'}</dd></div>)}</dl>
-        {data.reversed && <p className="notice">Giao dịch đã đảo trong dữ liệu cũ.</p>}
+        {data.reversed && <p className="notice">Giao dịch đã đảo trong dữ liệu cũ. Bản lưu không xác nhận khoản thu còn hiệu lực.</p>}
         <div className="receipt-signatures"><span>Người nộp tiền</span><span>Thủ quỹ</span></div>
         <button className="primary no-print" onClick={() => window.print()}>In phiếu</button>
       </article>}

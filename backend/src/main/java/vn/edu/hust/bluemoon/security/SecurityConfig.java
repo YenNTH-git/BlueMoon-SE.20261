@@ -56,7 +56,8 @@ public class SecurityConfig {
             .csrf(config -> config.csrfTokenRepository(csrf))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/health", "/api/v1/auth/csrf", "/api/v1/auth/login").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/v1/payments").hasRole("CASHIER")
+                .requestMatchers(HttpMethod.POST, "/api/v1/payments", "/api/v1/payments/operations/{key}/close").hasRole("CASHIER")
+                .requestMatchers(HttpMethod.GET, "/api/v1/payments/operations/{key}").hasRole("CASHIER")
                 .requestMatchers(HttpMethod.GET, "/api/v1/contribution-household").hasRole("CASHIER")
                 .requestMatchers(HttpMethod.GET, "/api/v1/charges", "/api/v1/charges/{id}",
                     "/api/v1/charges/{id}/payments", "/api/v1/charges/fee-options").hasAnyRole("ADMIN", "CASHIER")

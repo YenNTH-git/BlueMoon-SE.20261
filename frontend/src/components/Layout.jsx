@@ -1,3 +1,4 @@
+import { PendingPaymentPanel } from '../features/PaymentRecovery';
 import { useEffect, useState } from 'react';
 import { Building2, LogIn, LogOut, Menu, Moon, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -47,7 +48,7 @@ export default function Layout({ session, onLogout }) {
         {session ? <button className="outline" onClick={onLogout}><LogOut size={17} /> Đăng xuất</button>
           : <Link className="outline" to="/dang-nhap"><LogIn size={17} /> Đăng nhập</Link>}
       </header>
-      <main id="main-content"><Outlet /></main>
+      <main id="main-content"><PendingPaymentPanel /><Outlet /></main>
     </div>
   </div>;
 }

@@ -3,7 +3,7 @@ package vn.edu.hust.bluemoon.billing.service;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.dao.DuplicateKeyException;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -15,17 +15,20 @@ import vn.edu.hust.bluemoon.common.exception.ApiException;
 @Service
 public class ContributionService {
     private final JdbcTemplate jdbc;
+    private final PaymentOperationService operations;
     private final TransactionTemplate transaction;
 
-    public ContributionService(JdbcTemplate jdbc, PlatformTransactionManager manager) {
+    public ContributionService(JdbcTemplate jdbc, PlatformTransactionManager manager, PaymentOperationService operations) {
         this.jdbc = jdbc;
+        this.operations = operations;
         this.transaction = new TransactionTemplate(manager);
+        this.transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
     }
 
     public Map<String,Object> household(String apartmentCode) {
         return jdbc.queryForList("""
             SELECT CAST(a.id AS CHAR) AS id,CAST(a.id AS CHAR) AS apartmentId,a.code AS apartmentCode,
-              head.full_name AS headName
+              head.full_name AS headName, h.label AS householdLabel
             FROM apartments a LEFT JOIN households h ON h.apartment_id=a.id AND h.ended_on IS NULL
             LEFT JOIN residents head ON head.id=h.head_resident_id AND head.deleted_at IS NULL
             WHERE a.code=?
@@ -35,31 +38,26 @@ public class ContributionService {
     public Result receive(long campaignId, long apartmentId, PaymentInput input, UUID operationId, long actor) {
         String operation = operationId.toString();
         String fingerprint = input.fingerprint("contribution:" + campaignId + ":" + apartmentId);
-        try {
-            Result result = transaction.execute(status -> record(campaignId, apartmentId, input, actor, operation, fingerprint));
-            if (result == null) throw closedCampaign();
-            return result;
-        } catch (DuplicateKeyException collision) {
-            var replay = existing(operation, fingerprint, actor);
-            if (replay != null) return replay;
-            throw collision;
-        }
+        Result result = transaction.execute(status -> {
+            var recorded = record(campaignId, apartmentId, input, actor, operation, fingerprint);
+            if (recorded == null) operations.discardUnrecorded(operation);
+            return recorded;
+        });
+        if (result == null) throw closedCampaign();
+        return result;
     }
 
     private Result record(long campaignId, long apartmentId, PaymentInput input, long actor, String operation,
             String fingerprint) {
+        String collector = operations.lockForPayment(operation, actor);
+        var replay = existing(operation, fingerprint, actor);
+        if (replay != null) return replay;
         var campaign = jdbc.query("""
             SELECT title,status,start_on,end_on,target,purpose FROM campaigns WHERE id=? FOR UPDATE
             """, (rs, index) -> new Target(rs.getString("title"), rs.getString("status"),
                 rs.getObject("start_on", LocalDate.class), rs.getObject("end_on", LocalDate.class),
                 rs.getBigDecimal("target") != null && rs.getString("purpose") != null), campaignId)
             .stream().findFirst().orElseThrow(CampaignService::missingCampaign);
-        String collector = jdbc.queryForList("""
-            SELECT display_name FROM accounts WHERE id=? AND role='CASHIER' AND status='ACTIVE' FOR SHARE
-            """, String.class, actor).stream().findFirst().orElseThrow(() ->
-                new ApiException(HttpStatus.FORBIDDEN, "CASHIER_REQUIRED", "Chỉ thủ quỹ đang hoạt động được ghi thu."));
-        var replay = existing(operation, fingerprint, actor);
-        if (replay != null) return replay;
         if (!"OPEN".equals(campaign.status())) throw closedCampaign();
         if (closeIfExpired(campaignId, campaign)) return null;
         if (!campaign.configured() || campaign.endOn() == null) {

@@ -31,6 +31,7 @@ export default function ContributionForm({ campaign, onClose, onSaved }) {
     <h2>Ghi nhận đóng góp · {campaign.title}</h2>
     {receipt ? <PaymentResult payment={receipt} label="In phiếu đóng góp" />
       : apartment ? <PaymentForm endpoint="/payments" subject={campaign.title} apartmentCode={apartment.apartmentCode}
+        householdLabel={apartment.householdLabel}
         context={{ campaignId: campaign.id, apartmentId: apartment.apartmentId }} headName={apartment.headName}
         onCancel={() => setApartment(null)} onSaved={saved} />
       : <form className="management-filters" onSubmit={findApartment}>

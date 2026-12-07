@@ -1,5 +1,6 @@
 package vn.edu.hust.bluemoon.billing.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -12,7 +13,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 public record PaymentInput(
-        @NotNull @Positive @Digits(integer = 18, fraction = 0) BigDecimal amount,
+        @JsonDeserialize(using = PaymentAmountDeserializer.class) @NotNull @Positive @Digits(integer = 18, fraction = 0) BigDecimal amount,
         @NotBlank @Size(max = 150) String payerName,
         @NotNull Method method,
         @Size(max = 500) String note) {

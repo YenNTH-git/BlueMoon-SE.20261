@@ -1,5 +1,12 @@
 # Hợp đồng REST BlueMoon BRS 2.0
 
+## P0.3 · Phục hồi ghi thu theo UUID
+
+- Hai API ghi thu tiếp tục nhận `Idempotency-Key` dạng UUID. Trả 201 khi ghi mới và 200 khi gửi lại cùng nội dung và cùng người ghi. Dùng lại mã với dữ liệu, mục đích thu hoặc tài khoản khác trả 409. Khi gửi từ UI, `X-Payment-Account` giúp phát hiện phiên đã đổi tài khoản trước lúc yêu cầu ghi đến máy chủ.
+- `GET /payments/operations/{key}` dành cho CASHIER sở hữu mã. Trạng thái `COMMITTED` trả ID, mã phiếu, số tiền và dấu đã đảo nếu có. `CLOSED` nghĩa là mã đã kết thúc khi chưa ghi tiền. Mã chưa có kết quả hoặc thuộc người khác đều trả 404, nên 404 không chứng minh yêu cầu đã thất bại. Phản hồi không chứa người nộp hoặc ghi chú.
+- `POST /payments/operations/{key}/close` yêu cầu CSRF và CASHIER sở hữu mã. Nếu đã ghi, trả kết quả gốc cho cùng chủ mã. Nếu chưa ghi, đóng mã và chặn yêu cầu ghi đến muộn. Tài khoản khác nhận 404. Có thể gọi lại để xác nhận cùng kết quả.
+- Số tiền nhận là VNĐ nguyên dương, từ 1 đến 18 chữ số, nhận chuỗi chữ số hoặc JSON số nguyên. Hỗ trợ số tiền bằng nhau với UUID khác nhau. Biên nhận lịch sử đã đảo ghi rõ trạng thái lưu trữ.
+
 ## P0.2 · Kỳ thu, thông báo và công nợ
 
 - `GET /fee-types?search=...` tìm theo tên hoặc mã phí. `GET /billing-periods?month=YYYY-MM` lọc theo tháng. `GET /billing-periods/{id}/charges?apartmentCode=...` trả khoản đã lập, có phân trang.

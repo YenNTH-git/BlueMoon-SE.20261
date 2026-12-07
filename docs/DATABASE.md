@@ -1,5 +1,11 @@
 # Thiết kế cơ sở dữ liệu v1
 
+## V11 · Khóa mã và phục hồi giao dịch
+
+- `payment_operations` có khóa chính UUID, chủ sở hữu và thời điểm đóng mã nếu chưa ghi tiền. V11 đăng ký mã của giao dịch cũ và thêm FK ghép để liên kết tiền thu với chính chủ mã. Số tiền, nội dung gốc và giao dịch đã đảo giữ nguyên.
+- Sau khi kiểm tra CASHIER, cả hai đường ghi thu khóa mã trước, rồi khóa khoản hoặc quỹ. Ghi tiền và audit trong cùng transaction. Khoản bắt buộc đọc số dư hiệu lực sau khi giữ khóa khoản với mức cô lập READ COMMITTED. Bảng `payments` tiếp tục bảo vệ UUID và mã phiếu bằng unique constraint.
+- Kết thúc mã chờ dùng cùng khóa mã. Nếu đã có giao dịch thì chỉ đọc kết quả. Nếu chưa có, lưu dấu đóng và audit riêng. Không sửa hoặc xóa giao dịch gốc. Bảng mã giữ dấu đóng để yêu cầu đến trễ không thể ghi thêm.
+
 ## V10 · Phát sinh và nguồn số dư bắt buộc
 
 - V10 thêm snapshot tên hộ và đơn vị phí cho khoản phát sinh mới. Khoản cũ giữ nguyên các trường snapshot sẵn có. Trường lịch sử còn thiếu giữ NULL. Tên hộ hiển thị dự phòng lấy theo đúng FK hộ gốc.
