@@ -5,14 +5,14 @@ export function money(value) {
   return value == null ? '—' : currency.format(BigInt(String(value).replace(/\.0+$/, '')));
 }
 
-export function MetricList({ entries }) {
-  return <dl className="collection-summary">
+export function MetricList({ entries, variant }) {
+  return <dl className={variant ? 'collection-summary summary-' + variant : 'collection-summary'}>
     {entries.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
   </dl>;
 }
 
-export function FeeSummary({ data }) {
-  return <MetricList entries={[
+export function FeeSummary({ data, variant }) {
+  return <MetricList variant={variant} entries={[
     ['Phải thu', money(data.amount)], ['Đã thu', money(data.paid)], ['Còn lại', money(data.balance)],
     ['Tỷ lệ thu', percent.format(data.rate) + '%'],
   ]} />;

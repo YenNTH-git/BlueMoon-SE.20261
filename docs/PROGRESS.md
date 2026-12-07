@@ -1,5 +1,10 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · UI.3 tổng quan theo vai trò
+
+- Đưa số thu theo kỳ và cư trú lên đầu Tổng quan ADMIN, giữ số thu trong ngày và lối vào tác vụ cho CASHIER. Biểu đồ có giá trị tỷ lệ đọc được, hệ thống có trạng thái và nút kiểm tra lại.
+- Build Vite và smoke Edge 390 × 844 với fixture đạt. Lưu 32 ảnh tại `.local/ui-preview/ui-3/` để so sánh.
+
 ## 08/12/2026 · UI.2 nền tảng giao diện
 
 - Thêm token CSS, khung điều hướng, drawer bàn phím, skip link, trạng thái tải/rỗng/lỗi và vùng bảng cuộn có tên. Giữ phần lọc, phân trang, payload và trợ năng nhãn trường.
