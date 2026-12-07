@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { api, sessionAction } from '../api/client';
+import { EmptyState, ErrorState, LoadingState, TableRegion } from './Surface';
 
 export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input }) {
   const [query, setQuery] = useState(initialQuery);
@@ -72,7 +73,7 @@ export default function Management({ title, description, endpoint, filters = [],
 
   return <section className="panel management">
     <div className="management-head">
-      <div><h1>{title}</h1><p>{description}</p></div>
+      <div><h1>{title}</h1>{description && <p>{description}</p>}</div>
       {!readOnly && <button className="primary" onClick={() => openForm({})}>Thêm mới</button>}
     </div>
     {filters.length > 0 && <form className="management-filters" onSubmit={search}>
@@ -96,37 +97,41 @@ export default function Management({ title, description, endpoint, filters = [],
       <button className="outline" onClick={() => setSelected(null)}>Đóng</button>
     </div>}
     {!loading && !error && result && renderSummary?.(result)}
-    {loading ? <p role="status">Đang tải dữ liệu…</p> : error ?
-      <p role="alert" className="notice">{error} <button className="outline" onClick={() => setVersion(version + 1)}>Thử lại</button></p> :
-      !result?.items.length ? <p>Không tìm thấy dữ liệu.</p> : <div className="table-scroll">
-        <table><thead><tr>{columns.map(([label]) => <th key={label} scope="col">{label}</th>)}
+    {loading ? <LoadingState>Đang tải dữ liệu…</LoadingState> : error ?
+      <ErrorState onRetry={() => setVersion(version + 1)}>{error}</ErrorState> :
+      !result?.items.length ? <EmptyState>Không tìm thấy dữ liệu.</EmptyState> : <TableRegion label={title}>
+        <table><thead><tr>{columns.map(([label, , align]) => <th key={label} scope="col" className={align}>{label}</th>)}
           {(!readOnly || detail || actions) && <th scope="col">Thao tác</th>}</tr></thead>
           <tbody>{result.items.map((row) => <tr key={row.id}>
-            {columns.map(([label, read]) => <td key={label}>{read(row) ?? '—'}</td>)}
+            {columns.map(([label, read, align]) => <td key={label} className={align}>{read(row) ?? '—'}</td>)}
             {(!readOnly || detail || actions) && <td><div className="management-actions">
               {detail && <button className="outline" onClick={() => showDetail(row)}>Chi tiết</button>}
               {!readOnly && !createOnly && canEdit(row) && <button className="outline" onClick={() => openForm(row)}>Sửa</button>}
               {actions?.(row)}
             </div></td>}
           </tr>)}</tbody></table>
-      </div>}
-    {result?.total > result?.size && <div className="management-actions pagination">
+      </TableRegion>}
+    {result?.total > result?.size && <nav className="management-actions pagination" aria-label={'Phân trang ' + title}>
       <button className="outline" disabled={page === 0 || loading} onClick={() => setPage(page - 1)}>Trang trước</button>
       <span>Trang {page + 1} / {Math.ceil(result.total / result.size)}</span>
       <button className="outline" disabled={(page + 1) * result.size >= result.total || loading} onClick={() => setPage(page + 1)}>Trang sau</button>
-    </div>}
+    </nav>}
   </section>;
 }
 
 export function Field({ field, value, error }) {
   const { name, label, options, type = 'text', required, min, maxLength, minLength, step, pattern, autoComplete, maxBytes } = field;
   const inputId = useId();
+  const errorId = inputId + '-error';
   const [visible, setVisible] = useState(false);
-  const control = { name, required, defaultValue: value ?? field.defaultValue ?? '', 'aria-invalid': error ? true : undefined };
+  const control = {
+    id: inputId, name, required, defaultValue: value ?? field.defaultValue ?? '',
+    'aria-invalid': error ? true : undefined, 'aria-describedby': error ? errorId : undefined,
+  };
   if (type === 'password') return <div className="password-field">
     <label htmlFor={inputId}>{label}</label>
     <div className="password-control">
-      <input id={inputId} {...control} type={visible ? 'text' : 'password'} maxLength={maxLength}
+      <input {...control} type={visible ? 'text' : 'password'} maxLength={maxLength}
         minLength={minLength} autoComplete={autoComplete} onChange={(event) => {
           const input = event.currentTarget;
           input.setCustomValidity(maxBytes && new TextEncoder().encode(input.value).length > maxBytes
@@ -137,11 +142,11 @@ export function Field({ field, value, error }) {
         {visible ? 'Ẩn' : 'Hiện'}
       </button>
     </div>
-    {error && <small role="alert">{error}</small>}
+    {error && <small id={errorId} role="alert">{error}</small>}
   </div>;
-  return <label><span>{label}</span>
+  return <div className="field"><label htmlFor={inputId}>{label}</label>
     {options ? <select {...control}>{options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select>
       : <input {...control} type={type} min={min} maxLength={maxLength} minLength={minLength} step={step} pattern={pattern} autoComplete={autoComplete} />}
-    {error && <small role="alert">{error}</small>}
-  </label>;
+    {error && <small id={errorId} role="alert">{error}</small>}
+  </div>;
 }

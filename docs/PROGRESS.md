@@ -1,5 +1,10 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · UI.2 nền tảng giao diện
+
+- Thêm token CSS, khung điều hướng, drawer bàn phím, skip link, trạng thái tải/rỗng/lỗi và vùng bảng cuộn có tên. Giữ phần lọc, phân trang, payload và trợ năng nhãn trường.
+- Build Vite đạt. Edge 390 × 844 chạy smoke fixture hai vai trò và khách, lưu 32 ảnh ở `.local/ui-preview/ui-2/`. Enter chuyển focus vào drawer; Escape trả về nút mở. Năm route quản trị giữ hành vi chặn/chuyển hướng với CASHIER. Smoke này không ghi DB.
+
 ## 08/12/2026 · UI.1 audit và Design System
 
 - Baseline `feat/ui-redesign` tại `c57a81e`. Build Vite từ mã hiện hành và chạy Edge 158 / Playwright 1.65.2 trên loopback với dữ liệu giả lập. Đã kiểm tra đủ route của hai vai trò và màn khách ở bốn viewport; lưu 98 ảnh và hai PDF mẫu ở local. Không có lỗi JavaScript trong lượt audit. Không chạy ca ghi dữ liệu, API thật hoặc nghiệm thu nghiệp vụ.
