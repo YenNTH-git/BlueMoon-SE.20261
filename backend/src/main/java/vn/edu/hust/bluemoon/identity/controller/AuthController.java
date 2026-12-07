@@ -13,6 +13,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.csrf.*;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.hust.bluemoon.common.dto.ApiError;
+import vn.edu.hust.bluemoon.security.LoginRateLimiter;
 import vn.edu.hust.bluemoon.identity.dto.LoginRequest;
 import vn.edu.hust.bluemoon.identity.dto.AccountDtos.Profile;
 import vn.edu.hust.bluemoon.identity.service.AccountService;
@@ -23,14 +24,16 @@ import vn.edu.hust.bluemoon.identity.service.AccountDetailsService.AccountPrinci
 public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final AccountService accounts;
+    private final LoginRateLimiter loginRateLimiter;
     private final HttpSessionSecurityContextRepository contexts;
     private final CsrfAuthenticationStrategy csrfStrategy;
     private final ChangeSessionIdAuthenticationStrategy sessionStrategy = new ChangeSessionIdAuthenticationStrategy();
 
     public AuthController(AuthenticationManager authenticationManager, HttpSessionSecurityContextRepository contexts,
-            HttpSessionCsrfTokenRepository csrfTokens, AccountService accounts) {
+            HttpSessionCsrfTokenRepository csrfTokens, AccountService accounts, LoginRateLimiter loginRateLimiter) {
         this.authenticationManager = authenticationManager;
         this.accounts = accounts;
+        this.loginRateLimiter = loginRateLimiter;
         this.contexts = contexts;
         this.csrfStrategy = new CsrfAuthenticationStrategy(csrfTokens);
     }
@@ -42,8 +45,14 @@ public class AuthController {
     }
 
     @PostMapping("/auth/login")
-    public Profile login(@Valid @RequestBody LoginRequest input, HttpServletRequest request,
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest input, HttpServletRequest request,
             HttpServletResponse response) {
+        long retryAfter = loginRateLimiter.retryAfterSeconds(request.getRemoteAddr());
+        if (retryAfter > 0) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(retryAfter))
+                .body(ApiError.of("LOGIN_RATE_LIMITED", "Quá nhiều lần đăng nhập. Vui lòng thử lại sau."));
+        }
         if (input.password().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new BadCredentialsException("Invalid credentials");
         }
@@ -56,7 +65,7 @@ public class AuthController {
         context.setAuthentication(auth);
         SecurityContextHolder.setContext(context);
         contexts.saveContext(context, request, response);
-        return profile;
+        return ResponseEntity.ok(profile);
     }
 
     @PostMapping("/auth/logout")
