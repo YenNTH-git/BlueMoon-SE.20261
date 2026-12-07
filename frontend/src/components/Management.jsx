@@ -1,8 +1,8 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { api, sessionAction } from '../api/client';
 import { EmptyState, ErrorState, LoadingState, TableRegion } from './Surface';
 
-export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input }) {
+export default function Management({ title, description, heading: Heading = 'h1', endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input }) {
   const [query, setQuery] = useState(initialQuery);
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
@@ -13,6 +13,14 @@ export default function Management({ title, description, endpoint, filters = [],
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [selected, setSelected] = useState(null);
+  const formHeading = useRef(null);
+  const detailHeading = useRef(null);
+  const trigger = useRef(null);
+
+  useEffect(() => {
+    if (form) formHeading.current?.focus();
+    if (selected) detailHeading.current?.focus();
+  }, [form, selected]);
 
   const fixedParams = new URLSearchParams(fixedQuery).toString();
   useEffect(() => {
@@ -57,7 +65,8 @@ export default function Management({ title, description, endpoint, filters = [],
     }
   }
 
-  async function showDetail(row) {
+  async function showDetail(row, event) {
+    trigger.current = event.currentTarget;
     try {
       setSelected(await api(endpoint + '/' + row.id));
     } catch (problem) {
@@ -65,16 +74,23 @@ export default function Management({ title, description, endpoint, filters = [],
     }
   }
 
-  function openForm(row) {
+  function openForm(row, event) {
+    trigger.current = event.currentTarget;
     setFeedback(null);
     setSelected(null);
     setForm(row);
   }
 
+  function closeForm() {
+    setForm(null);
+    setFeedback(null);
+    trigger.current?.focus();
+  }
+
   return <section className="panel management">
     <div className="management-head">
-      <div><h1>{title}</h1>{description && <p>{description}</p>}</div>
-      {!readOnly && <button className="primary" onClick={() => openForm({})}>Thêm mới</button>}
+      <div><Heading>{title}</Heading>{description && <p>{description}</p>}</div>
+      {!readOnly && <button className="primary" onClick={(event) => openForm({}, event)}>Thêm mới</button>}
     </div>
     {filters.length > 0 && <form className="management-filters" onSubmit={search}>
       {filters.map((field) => <Field key={field.name} field={field} value={initialQuery[field.name]} />)}
@@ -82,19 +98,19 @@ export default function Management({ title, description, endpoint, filters = [],
     </form>}
     {feedback && <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'notice' : 'success'}>{feedback.message}</p>}
     {form && <form className="management-form" key={form.id ?? 'new'} onSubmit={save}>
-      <h2>{form.id ? 'Cập nhật thông tin' : 'Thêm mới'}</h2>
+      <h2 ref={formHeading} tabIndex={-1}>{form.id ? 'Cập nhật thông tin' : 'Thêm mới'}</h2>
       <div className="management-fields">{fields(form).map((field) =>
         <Field key={field.name} field={field} value={field.read ? field.read(form) : form[field.name]}
           error={feedback?.fields?.[field.errorKey ?? field.name]} />)}</div>
       <div className="management-actions">
         <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu'}</button>
-        <button type="button" className="outline" disabled={busy} onClick={() => { setForm(null); setFeedback(null); }}>Hủy</button>
+        <button type="button" className="outline" disabled={busy} onClick={closeForm}>Hủy</button>
       </div>
     </form>}
     {selected && <div className="management-form">
-      <h2>Chi tiết</h2>
+      <h2 ref={detailHeading} tabIndex={-1}>Chi tiết</h2>
       <dl>{detail.map(([label, read]) => <div key={label}><dt>{label}</dt><dd>{read(selected) ?? '—'}</dd></div>)}</dl>
-      <button className="outline" onClick={() => setSelected(null)}>Đóng</button>
+      <button className="outline" onClick={() => { setSelected(null); trigger.current?.focus(); }}>Đóng</button>
     </div>}
     {!loading && !error && result && renderSummary?.(result)}
     {loading ? <LoadingState>Đang tải dữ liệu…</LoadingState> : error ?
@@ -105,8 +121,8 @@ export default function Management({ title, description, endpoint, filters = [],
           <tbody>{result.items.map((row) => <tr key={row.id}>
             {columns.map(([label, read, align]) => <td key={label} className={align}>{read(row) ?? '—'}</td>)}
             {(!readOnly || detail || actions) && <td><div className="management-actions">
-              {detail && <button className="outline" onClick={() => showDetail(row)}>Chi tiết</button>}
-              {!readOnly && !createOnly && canEdit(row) && <button className="outline" onClick={() => openForm(row)}>Sửa</button>}
+              {detail && <button className="outline" onClick={(event) => showDetail(row, event)}>Chi tiết</button>}
+              {!readOnly && !createOnly && canEdit(row) && <button className="outline" onClick={(event) => openForm(row, event)}>Sửa</button>}
               {actions?.(row)}
             </div></td>}
           </tr>)}</tbody></table>

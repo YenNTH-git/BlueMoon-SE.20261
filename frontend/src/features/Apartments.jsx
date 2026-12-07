@@ -1,18 +1,20 @@
 import { Link } from 'react-router-dom';
 import Management from '../components/Management';
+import { StatusBadge, TableRegion } from '../components/Surface';
 import { residentColumns } from './Households';
 
 const statuses = [['OCCUPIED', 'Đang ở'], ['VACANT', 'Còn trống']];
 const statusLabel = (status) => statuses.find(([key]) => key === status)?.[1] ?? 'Cần rà soát';
 const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 const columns = [
-  ['Mã căn', (row) => row.code],
+  ['Mã căn', (row) => row.code, 'identifier'],
   ['Tòa', (row) => row.tower],
-  ['Tầng', (row) => row.floor],
-  ['Diện tích (m²)', (row) => row.areaM2],
+  ['Tầng', (row) => row.floor, 'numeric'],
+  ['Diện tích (m²)', (row) => row.areaM2, 'numeric'],
   ['Chủ hộ', (row) => row.headName],
-  ['Số người', (row) => row.residentCount],
-  ['Trạng thái', (row) => statusLabel(row.status)],
+  ['Số người', (row) => row.residentCount, 'numeric'],
+  ['Trạng thái', (row) => <StatusBadge tone={{ OCCUPIED: 'success', VACANT: 'neutral', REVIEW: 'warning' }[row.status] ?? 'warning'}>
+    {statusLabel(row.status)}</StatusBadge>],
 ];
 const filters = [
   { name: 'search', label: 'Mã căn, chủ hộ hoặc tòa' },
@@ -31,14 +33,14 @@ function fields(row) {
 function members(row) {
   if (!row.residents.length) return 'Căn hộ chưa có nhân khẩu.';
   const detailColumns = residentColumns.filter(([label]) => label !== 'Mã căn');
-  return <div className="table-scroll">
+  return <TableRegion label="Nhân khẩu trong căn">
     <table>
       <thead><tr>{detailColumns.map(([label]) => <th key={label} scope="col">{label}</th>)}</tr></thead>
       <tbody>{row.residents.map((resident) => <tr key={resident.id}>
         {detailColumns.map(([label, read]) => <td key={label}>{read(resident) ?? '—'}</td>)}
       </tr>)}</tbody>
     </table>
-  </div>;
+  </TableRegion>;
 }
 
 export default function Apartments({ isAdmin }) {

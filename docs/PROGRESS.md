@@ -1,5 +1,10 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · UI.4 cư trú
+
+- Chuẩn hóa bảng và trạng thái ở Căn hộ, Nhân khẩu, Hộ gia đình và lịch sử cư trú. Form và chi tiết đưa focus vào tiêu đề khi mở, trả focus khi đóng.
+- Build và smoke Edge 390 × 844 với fixture đạt, gồm mở thành viên hộ, lịch sử rỗng và mở/hủy form căn hộ. Lưu 34 ảnh tại `.local/ui-preview/ui-4/`.
+
 ## 08/12/2026 · UI.3 tổng quan theo vai trò
 
 - Đưa số thu theo kỳ và cư trú lên đầu Tổng quan ADMIN, giữ số thu trong ngày và lối vào tác vụ cho CASHIER. Biểu đồ có giá trị tỷ lệ đọc được, hệ thống có trạng thái và nút kiểm tra lại.
