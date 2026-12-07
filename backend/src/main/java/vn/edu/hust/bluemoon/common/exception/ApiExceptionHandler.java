@@ -2,7 +2,6 @@ package vn.edu.hust.bluemoon.common.exception;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.UUID;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -20,8 +19,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
             .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
-        return new ResponseEntity<>(new ApiError("VALIDATION_ERROR", "Thông tin chưa hợp lệ.",
-            errors, UUID.randomUUID()), headers, status);
+        return new ResponseEntity<>(ApiError.of("VALIDATION_ERROR", "Thông tin chưa hợp lệ.", errors), headers, status);
     }
 
     @Override
@@ -37,6 +35,6 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(DataAccessException.class)
     ResponseEntity<ApiError> databaseUnavailable() {
-        return ResponseEntity.status(503).body(ApiError.of("DATABASE_UNAVAILABLE", "Cơ sở dữ liệu chưa sẵn sàng."));
+        return ResponseEntity.status(503).body(ApiError.databaseUnavailable());
     }
 }

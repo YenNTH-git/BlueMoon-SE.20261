@@ -1,10 +1,6 @@
 package vn.edu.hust.bluemoon.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
 import org.springframework.context.annotation.*;
-import org.springframework.http.MediaType;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.*;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -16,7 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
-import vn.edu.hust.bluemoon.common.dto.ApiError;
+import vn.edu.hust.bluemoon.common.web.ApiErrorWriter;
 import vn.edu.hust.bluemoon.identity.repository.AccountRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
 
@@ -48,7 +44,7 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain api(HttpSecurity http, HttpSessionSecurityContextRepository contexts,
-            HttpSessionCsrfTokenRepository csrf, ObjectMapper json, AccountRepository accounts) throws Exception {
+            HttpSessionCsrfTokenRepository csrf, ApiErrorWriter errors, AccountRepository accounts) throws Exception {
         return http
             .securityContext(config -> config.securityContextRepository(contexts))
             .requestCache(cache -> cache.disable())
@@ -82,19 +78,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/me").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers(HttpMethod.POST, "/api/v1/me/password", "/api/v1/auth/logout").hasAnyRole("ADMIN", "CASHIER")
                 .anyRequest().denyAll())
-            .exceptionHandling(errors -> errors
+            .exceptionHandling(handlers -> handlers
                 .authenticationEntryPoint((req, res, ex) ->
-                    writeError(res, json, 401, "AUTH_REQUIRED", "Bạn cần đăng nhập."))
+                    errors.write(res, 401, "AUTH_REQUIRED", "Bạn cần đăng nhập."))
                 .accessDeniedHandler((req, res, ex) ->
-                    writeError(res, json, 403, "ACCESS_DENIED", "Yêu cầu bị từ chối.")))
+                    errors.write(res, 403, "ACCESS_DENIED", "Yêu cầu bị từ chối.")))
             .logout(logout -> logout.disable())
             .build();
-    }
-
-    private void writeError(HttpServletResponse response, ObjectMapper json, int status,
-            String code, String message) throws IOException {
-        response.setStatus(status);
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        json.writeValue(response.getOutputStream(), ApiError.of(code, message));
     }
 }
