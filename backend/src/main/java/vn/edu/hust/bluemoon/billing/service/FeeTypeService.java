@@ -37,10 +37,15 @@ public class FeeTypeService {
     }
 
     @Transactional(readOnly = true)
-    public PageResult<View> list(String code, Nature nature, Boolean active, int page, int size) {
+    public PageResult<View> list(String code, String search, Nature nature, Boolean active, int page, int size) {
         Specification<FeeType> filter = (root, query, builder) -> builder.conjunction();
         if (code != null && !code.isBlank()) {
             filter = filter.and((root, query, builder) -> builder.equal(root.get("code"), code.strip()));
+        }
+        if (search != null && !search.isBlank()) {
+            filter = filter.and((root, query, builder) -> builder.or(
+                builder.gt(builder.locate(root.get("name"), search.strip()), 0),
+                builder.gt(builder.locate(root.get("code"), search.strip()), 0)));
         }
         if (nature != null) filter = filter.and((root, query, builder) -> builder.equal(root.get("nature"), nature));
         if (active != null) filter = filter.and((root, query, builder) -> builder.equal(root.get("active"), active));

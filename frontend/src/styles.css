@@ -126,3 +126,17 @@ main{padding:clamp(16px,3.5vw,44px);max-width:1480px;margin:auto}
 .receipt-signatures { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin: 25px 0 60px; }
 
 .residency-tabs { margin-bottom: 1rem; }
+
+@media print {
+  body:has(.period-fee-notice) .shell > :not(.workspace),
+  body:has(.period-fee-notice) .workspace > :not(main),
+  body:has(.period-fee-notice) #main-content > :not(.period-fee-notice),
+  .period-fee-notice .no-print { display: none; }
+  body:has(.period-fee-notice) .shell { display: block; min-height: 0; }
+  body:has(.period-fee-notice) #main-content { margin: 0; padding: 0; max-width: none; }
+  .period-fee-notice { padding: 0; margin: 0; border: 0; box-shadow: none; font-size: 10.5pt; }
+  .period-fee-notice .table-scroll { overflow: visible; }
+  .period-fee-notice table { min-width: 0; }
+  .period-fee-notice td, .period-fee-notice th { padding: 5px; }
+  .period-fee-notice tr { break-inside: avoid; }
+}

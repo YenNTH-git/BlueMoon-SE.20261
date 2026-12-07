@@ -27,10 +27,10 @@ public class FeeTypeController {
     }
 
     @GetMapping
-    public PageResult<View> list(@RequestParam(required = false) String code, @RequestParam(required = false) Nature nature,
+    public PageResult<View> list(@RequestParam(required = false) String code, @RequestParam(required = false) String search, @RequestParam(required = false) Nature nature,
             @RequestParam(required = false) Boolean active, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return types.list(code, nature, active, page, size);
+        return types.list(code, search, nature, active, page, size);
     }
 
     @PostMapping

@@ -1,6 +1,17 @@
 # Tiến độ BlueMoon
 
 
+## 07/12/2026 · P0.2 biểu phí, kỳ thu, thông báo và công nợ
+
+- Baseline `main` tại `578f6a0`. Đối chiếu đề bài gốc, workbook US10/11/13/14/17/20 và kết quả P0.1. Giữ MoSCoW gốc. Phạm vi phát sinh gồm phí AREA và FLAT, gia hạn giá theo tháng và snapshot lịch sử. Bổ sung tìm danh mục theo tên/mã.
+- `BillingPeriodService` và V10 lưu lý do bỏ qua, giữ khoản đã lập, chặn phát sinh tháng đã qua, chặn chốt kỳ rỗng và yêu cầu xác nhận cảnh báo theo revision. Hộ ở căn đã thay người không nhận công nợ hộ trước. Xem các chính sách chờ xác nhận tại `DECISIONS.md`.
+- `BillingPeriods.jsx` dựa trên API cho danh sách khoản, lý do bỏ qua và thông báo theo hộ. Bản xem trước có đánh dấu. Bản chính thức có thời điểm lập, thông tin hộ/căn, đơn giá/diện tích từng dòng và ba số tổng gốc/đã thanh toán/còn nộp. Hỗ trợ in và CSV. View công nợ V10 được dùng ở khoản, hộ, căn, kỳ, dashboard, báo cáo và đối chiếu giao dịch.
+- Maven Wrapper đóng gói Java 17 và Vite production build đạt. Build Vite trong thư mục kiểm thử có dependency riêng. MySQL 26.10 cô lập cổng 33319 chạy V1–V10 từ schema sạch và V9 → V10 trên bản phục hồi `p02_restore_v9`. Bản phục hồi giữ hai giao dịch tổng 250.000 đồng. Giao dịch lịch sử đã đảo vẫn tra cứu được, khoản 615.000 đồng có số đã thu hiệu lực 0 đồng và còn 615.000 đồng. Flyway cảnh báo phiên bản MySQL mới hơn dải đã thử.
+- Smoke BRS API căn/tài khoản, biểu phí/kỳ, thanh toán/quỹ gồm T26, giao dịch/báo cáo và Edge đạt. Smoke cư trú P0.1 API và Edge đạt trên schema P0.2 riêng. BRS kiểm tra xác nhận cảnh báo trước khi chốt theo hợp đồng mới. Smoke P0.2 kiểm tra đơn giá sai/trùng, giữ snapshot, phát sinh không trùng, chặn kỳ rỗng/quá khứ, tách hộ cũ/mới, thu một phần/thu đủ và CSV theo hộ. Kiểm thử nâng cấp kiểm tra khoản đã đảo tại các màn hình dùng số dư.
+- Smoke Edge P0.2 chạy ở viewport 390 × 844. Đã kiểm tra tìm danh mục, xem phiên bản giá, lý do bỏ qua, bản nháp, tải CSV và thông báo của hộ trả một phần. PDF A4 có một trang, đủ mã căn và ba số tiền, không có nút in trong nội dung xuất.
+- Bản nghiệm thu tại http://127.0.0.1:15203 dùng `p02_demo`. Kỳ 2028-02, căn DEMO-1303 có thông báo 840.000 đồng phải thu ban đầu, 50.000 đồng đã thanh toán và 790.000 đồng còn nộp. Kỳ 2028-03 là mẫu xem trước.
+
+
 ## 07/12/2026 · P0.1 căn hộ, hộ gia đình và cư trú
 
 - Baseline `main` tại `83d740f`. Đối chiếu luồng cư trú trước BRS tại `b0351da`. Phạm vi là US05–US09 và tính nhất quán hồ sơ với phí. Thay đổi nằm ở backend `housing`, `SecurityConfig`, các service lập kỳ/khoản phải thu/báo cáo, migration V9 và frontend `Apartments`, `Households`, `Management`, `FinancialSummary`.

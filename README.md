@@ -88,7 +88,7 @@ Build bằng `.\mvnw.cmd clean package` trong `backend/` và `npm.cmd run build`
 
 ## Nâng cấp dữ liệu BRS
 
-Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên V1–V5 và chạy tiếp V6–V9. Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
+Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên V1–V5 và chạy tiếp V6–V10. Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
 
 ## Kiểm thử BRS
 
@@ -101,6 +101,8 @@ python tests/brs_payments_campaigns_smoke.py --base http://127.0.0.1:8080
 python tests/brs_history_reporting_smoke.py http://127.0.0.1:8080
 python tests/p01_residency_smoke.py http://127.0.0.1:8080
 ```
+
+Smoke P0.2 cần một schema sạch riêng vì tạo dữ liệu mẫu cố định. Chạy `python tests/p02_billing_smoke.py http://127.0.0.1:8080` rồi `node tests/p02_billing_ui_smoke.mjs http://127.0.0.1:5173` trên cùng schema. Kiểm tra nâng cấp theo hướng dẫn V10 trong [mô hình cơ sở dữ liệu](docs/DATABASE.md).
 
 Kiểm thử T26 cần tùy chọn `--mysql`, `--db-port`, `--db-user`, `--db-name` của script thu và biến `MYSQL_PWD` để dựng quỹ hết hạn trong schema thử. Các script Sprint 1–3 cũ là bài kiểm tra của bản trước BRS và giữ để đối chiếu lịch sử.
 

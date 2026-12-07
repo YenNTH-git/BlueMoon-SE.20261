@@ -1,5 +1,12 @@
 # Thiết kế cơ sở dữ liệu v1
 
+## V10 · Phát sinh và nguồn số dư bắt buộc
+
+- V10 thêm snapshot tên hộ và đơn vị phí cho khoản phát sinh mới. Khoản cũ giữ nguyên các trường snapshot sẵn có. Trường lịch sử còn thiếu giữ NULL. Tên hộ hiển thị dự phòng lấy theo đúng FK hộ gốc.
+- `billing_generation_issues` lưu kết quả bỏ qua của lần phát sinh gần nhất theo kỳ. Chỉ cập nhật khi kỳ còn đang thu, trong transaction sinh khoản và cập nhật revision.
+- View `mandatory_charge_debt` dùng `SQL SECURITY INVOKER`, chỉ lấy phí bắt buộc, loại tiền đã đảo và tính dư tối thiểu bằng 0 trên từng khoản. Căn, hộ, kỳ, khoản, dashboard, báo cáo và thông báo dùng nguồn này. Khóa duy nhất kỳ–căn–loại phí vẫn áp dụng, các khoản đã có giữ nguyên.
+- Kiểm thử nâng cấp trên bản sao V9 cô lập có giao dịch mẫu `LEGACY-TXN`. Trên bản sao, thêm một dòng đảo giả lập vào `payment_reversals` cho giao dịch mẫu trước khi nâng cấp. Chạy `tests/p02_billing_smoke.py <URL> --legacy` sau migration để đối chiếu số dư.
+
 ## V9 · Biến động cư trú và hộ theo thời gian
 
 - V9 dùng lại bảng `residency_events` và tạo view `resident_effective_status` với `SQL SECURITY INVOKER`. View chọn sự kiện có hiệu lực theo ngày Việt Nam. Khi đợt tạm hết, trở về sự kiện đến/đi còn hiệu lực hoặc giá trị lịch sử ổn định nếu có. Giữ nguyên mọi bản ghi sự kiện V1–V8 và không tạo sự kiện lịch sử suy diễn.

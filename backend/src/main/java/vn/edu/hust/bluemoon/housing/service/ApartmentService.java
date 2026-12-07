@@ -139,12 +139,7 @@ public class ApartmentService {
     private Detail detailOf(Apartment apartment) {
         var members = residents.currentMembers(List.of(apartment.id())).stream().map(ResidentView::from).toList();
         BigDecimal balance = jdbc.queryForObject("""
-            SELECT COALESCE(SUM(c.amount - COALESCE(paid.amount, 0)), 0)
-            FROM charges c LEFT JOIN (
-                SELECT p.charge_id, SUM(p.amount) AS amount FROM payments p
-                LEFT JOIN payment_reversals reversed ON reversed.payment_id = p.id
-                WHERE p.charge_id IS NOT NULL AND reversed.id IS NULL GROUP BY p.charge_id
-            ) paid ON paid.charge_id = c.id WHERE c.apartment_id = ?
+            SELECT COALESCE(SUM(balance), 0) FROM mandatory_charge_debt WHERE apartment_id=?
             """, BigDecimal.class, apartment.id());
         return new Detail(View.from(apartment, members), balance.toPlainString(), members);
     }

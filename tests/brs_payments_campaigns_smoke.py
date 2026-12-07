@@ -75,7 +75,9 @@ def fees(admin, cashier, alternate, base, today, suite):
     collected(alternate, path, body, 409, headers=key)
     assert cashier.call(query)["summary"]["balance"] == "415000"
     period_path = "/billing-periods/" + period["id"]
-    admin.call(period_path + "/finalize", 200, "POST", {"revision": period["revision"]})
+    admin.call(period_path + "/finalize", 200, "POST", {
+        "revision": period["revision"], "acceptWarnings": period["requiresConfirmation"],
+    })
     apartment_path = "/apartments/" + apartment["id"]
     debt = admin.call(apartment_path)["balance"]
     admin.call("/residents/" + resident["id"], 204, "DELETE")

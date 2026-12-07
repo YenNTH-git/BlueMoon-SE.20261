@@ -1,5 +1,13 @@
 # Yêu cầu BlueMoon v1
 
+## Phạm vi nghiệm thu P0.2
+
+- **US10** Quản lý phí bắt buộc trong danh mục và giữ quỹ tự nguyện theo thiết kế BRS. Tra cứu, ngừng áp dụng và kiểm tra khoản lịch sử vẫn giữ nguyên.
+- **US11** Phí dịch vụ và quản lý theo AREA, phí cố định FLAT, kiểm tra giá không hợp lệ hoặc trùng tháng, giữ số tiền lịch sử khi thêm phiên bản.
+- **US13** Tạo và phát sinh bổ sung theo hộ hợp lệ, liệt kê khoản đã lập và lý do bỏ qua, chặn chốt kỳ rỗng hoặc chưa xác nhận cảnh báo. Giữ khóa chống trùng và thu tiếp sau chốt.
+- **US14** Một thông báo mỗi hộ theo kỳ, xem trước có đánh dấu và chỉ phát hành sau chốt. Phân biệt số gốc, đã thanh toán, còn nộp tại thời điểm lập, với bản in và CSV.
+- **US17–US20** Đối chiếu số dư và tình trạng nộp theo hộ/căn/kỳ, loại khoản góp và giao dịch lịch sử đã đảo, giữ nợ hộ cũ khi đổi hộ. Kiểm tra truy cập chưa đăng nhập.
+
 ## Phạm vi nghiệm thu P0.1
 
 - **US05-AC01/02**: tạo căn duy nhất, áp dụng quy tắc diện tích BRS, liên kết hộ khi thêm thành viên đầu tiên, từ chối mã trùng. Khi căn đổi hộ, giữ công nợ của hộ gốc.

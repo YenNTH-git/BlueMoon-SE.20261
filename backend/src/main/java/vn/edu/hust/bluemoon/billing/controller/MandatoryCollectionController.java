@@ -23,9 +23,9 @@ public class MandatoryCollectionController {
     @GetMapping
     public ChargePage list(@RequestParam(required=false) String apartmentCode,
             @RequestParam(required=false) YearMonth month, @RequestParam(required=false) Long feeTypeId,
-            @RequestParam(required=false) PaymentStatus paymentStatus, @RequestParam(defaultValue="0") int page,
+            @RequestParam(required=false) PaymentStatus paymentStatus, @RequestParam(required=false) Long householdId, @RequestParam(defaultValue="0") int page,
             @RequestParam(defaultValue="20") int size) {
-        return collection.list(apartmentCode, month, feeTypeId, paymentStatus, page, size);
+        return collection.list(apartmentCode, month, feeTypeId, paymentStatus, householdId, page, size);
     }
 
     @GetMapping("/fee-options")

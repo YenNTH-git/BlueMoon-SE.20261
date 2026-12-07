@@ -1,5 +1,11 @@
 # Quyết định và câu hỏi mở
 
+## Quy tắc P0.2 chờ nhóm xác nhận
+
+- Giữ cách chọn hộ BRS tại ngày phát sinh theo giờ Việt Nam cho tháng hiện tại và tương lai. Tạm trú/vắng không đổi hộ chịu phí. Bỏ căn trống, căn cần rà soát và hộ chưa bắt đầu hoặc đã kết thúc. Khi căn đã được lập khoản cho hộ khác trong cùng kỳ, giữ các khoản cũ và bỏ phần phát sinh mới của căn đó để tránh giao nợ lẫn hộ.
+- Chặn tạo hoặc phát sinh bổ sung cho tháng đã qua. Các khoản lịch sử vẫn đọc, chốt nếu kỳ có khoản và tiếp tục thu. Nhóm cần xác nhận thời điểm xác định hộ khi lập hồi tố, xử lý chuyển hộ trong tháng và cách tính chia theo ngày trước khi mở tính năng đó.
+- Kỳ rỗng không được chốt. Cảnh báo cần xử lý phải được ADMIN xác nhận theo đúng revision trước khi chốt. Căn trống là lý do bỏ qua thông thường. Thông báo nháp chỉ xem trước, kỳ chốt được in và xuất CSV. Số còn nộp tính từ giao dịch hiệu lực tại lần lập bản xem/in/xuất. Chưa có kênh gửi tự động.
+
 ## Quy tắc P0.1 chờ nhóm duyệt khi nghiệm thu
 
 - Giữ cách lập phí BRS theo hộ hiện hành tại thời điểm phát sinh và giá theo tháng kỳ. Tạm trú/tạm vắng thay đổi trạng thái theo ngày, còn trách nhiệm phí và liên kết hộ chỉ đổi khi ghi biến động chuyển đi. Khoản đã phát sinh giữ nguyên hộ, kể cả khi căn có hộ mới.

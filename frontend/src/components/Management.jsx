@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, sessionAction } from '../api/client';
 
-export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, renderSummary, initialQuery = {}, refreshKey, payload = (input) => input }) {
+export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input }) {
   const [query, setQuery] = useState(initialQuery);
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
@@ -13,9 +13,10 @@ export default function Management({ title, description, endpoint, filters = [],
   const [feedback, setFeedback] = useState(null);
   const [selected, setSelected] = useState(null);
 
+  const fixedParams = new URLSearchParams(fixedQuery).toString();
   useEffect(() => {
     const controller = new AbortController();
-    const params = new URLSearchParams({ page, ...query });
+    const params = new URLSearchParams({ page, ...query, ...Object.fromEntries(new URLSearchParams(fixedParams)) });
     setLoading(true);
     setError('');
     api(endpoint + '?' + params, { signal: controller.signal })
@@ -23,7 +24,7 @@ export default function Management({ title, description, endpoint, filters = [],
       .catch((problem) => { if (problem.name !== 'AbortError') setError(problem.message); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [endpoint, page, query, version, refreshKey]);
+  }, [endpoint, page, query, version, refreshKey, fixedParams]);
 
   function search(event) {
     event.preventDefault();

@@ -1,5 +1,13 @@
 # Hợp đồng REST BlueMoon BRS 2.0
 
+## P0.2 · Kỳ thu, thông báo và công nợ
+
+- `GET /fee-types?search=...` tìm theo tên hoặc mã phí. `GET /billing-periods?month=YYYY-MM` lọc theo tháng. `GET /billing-periods/{id}/charges?apartmentCode=...` trả khoản đã lập, có phân trang.
+- `GET /billing-periods/{id}/issues` trả danh sách bỏ qua của lần phát sinh gần nhất. Mỗi dòng có mã nguyên nhân, căn hoặc loại phí nếu xác định được và cờ `requiresConfirmation`.
+- `POST /billing-periods/{id}/finalize` nhận `revision` và `acceptWarnings`. Kỳ rỗng hoặc kỳ có cảnh báo chưa xác nhận trả 409. Tháng quá khứ trả 409 khi yêu cầu tạo hoặc phát sinh bổ sung. Các khoản đã lập và API ghi thu tiếp tục hoạt động theo vai trò BRS.
+- `GET /billing-periods/{id}/notices` trả một dòng mỗi hộ. `GET /billing-periods/{id}/notices/{householdId}?preview=true` xem bản nháp có cờ `preview`. Khi kỳ đã chốt, kết quả là bản phát hành. `GET /billing-periods/{id}/notices/export` trả CSV một hộ mỗi dòng. Danh sách và CSV hỗ trợ `apartmentCode`. Chi tiết chính thức và CSV trả 409 với kỳ nháp.
+- Chi tiết thông báo có `generatedAt`, `total`, `paid`, `balance`, thông tin hộ, căn và dòng phí có diện tích, số lượng, đơn vị và đơn giá snapshot. `GET /charges?householdId=...` lọc theo hộ chịu phí. API hộ trả `balance` theo hộ, chi tiết căn trả tổng dư theo căn gồm khoản của hộ cũ.
+
 ## P0.1 · Hồ sơ hộ và biến động cư trú
 
 Các API dưới đây yêu cầu ADMIN. Hợp đồng đọc căn của ADMIN/CASHIER và hợp đồng ghi thanh toán tiếp tục áp dụng.

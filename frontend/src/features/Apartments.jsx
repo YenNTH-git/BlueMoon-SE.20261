@@ -44,6 +44,6 @@ function members(row) {
 export default function Apartments({ isAdmin }) {
   return <Management title="Căn hộ" description="Hồ sơ căn, nhân khẩu hiện hành và công nợ."
     endpoint="/apartments" columns={columns} filters={filters} fields={fields} readOnly={!isAdmin}
-    detail={[...columns, ['Công nợ', (row) => money.format(BigInt(row.balance))], ['Nhân khẩu', members], ...(isAdmin ? [['Lịch sử hộ', (row) =>
+    detail={[...columns, ['Tổng công nợ theo căn', (row) => money.format(BigInt(row.balance))], ['Nhân khẩu', members], ...(isAdmin ? [['Lịch sử hộ', (row) =>
       <Link to={'/nhan-khau?' + new URLSearchParams({ tab: 'households', apartmentCode: row.code })}>Xem hộ gia đình</Link>]] : [])]} />;
 }

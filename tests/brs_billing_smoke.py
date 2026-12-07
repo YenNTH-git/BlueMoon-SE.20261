@@ -95,7 +95,10 @@ def run(base):
     assert period_charges(march)[(occupied, area_fee["name"])]["amount"] == "697000"
     print("T13: generation added missing rows once and left all existing IDs and snapshots intact")
 
-    closed = admin.call(dec_path + "/finalize", 200, "POST", {"revision": again["revision"]})
+    admin.call(dec_path + "/finalize", 409, "POST", {"revision": again["revision"]})
+    closed = admin.call(dec_path + "/finalize", 200, "POST", {
+        "revision": again["revision"], "acceptWarnings": True,
+    })
     reloaded = Client(base)
     reloaded.login(os.environ["SMOKE_ADMIN_LOGIN"], os.environ["SMOKE_ADMIN_PASSWORD"])
     assert reloaded.call(dec_path)["status"] == "FINALIZED"

@@ -56,12 +56,8 @@ public class TransactionHistoryService {
         if (payment.chargeId() != null) {
             group = new Criteria(" WHERE charge_id=?", List.of(Long.valueOf(payment.chargeId())));
             balance = jdbc.queryForObject("""
-                SELECT c.amount, COALESCE(SUM(CASE WHEN r.id IS NULL THEN p.amount END),0) AS paid
-                FROM charges c LEFT JOIN payments p ON p.charge_id=c.id
-                LEFT JOIN payment_reversals r ON r.payment_id=p.id
-                WHERE c.id=? GROUP BY c.id,c.amount
-                """, (rs, index) -> new ChargeBalance(rs.getString("amount"), rs.getString("paid"),
-                    rs.getBigDecimal("amount").subtract(rs.getBigDecimal("paid")).toPlainString()),
+                SELECT amount,paid,balance FROM mandatory_charge_debt WHERE charge_id=?
+                """, (rs, index) -> new ChargeBalance(rs.getString("amount"), rs.getString("paid"), rs.getString("balance")),
                 Long.valueOf(payment.chargeId()));
         } else if (payment.apartmentId() != null) {
             group = new Criteria(" WHERE campaign_id=? AND apartment_id=?",

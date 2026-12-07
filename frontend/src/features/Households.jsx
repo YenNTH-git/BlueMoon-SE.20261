@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import Management from '../components/Management';
 import useApiData from '../api/useApiData';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { formatMoney } from './PaymentForm';
 import { api, sessionAction } from '../api/client';
 
 const roles = [['HEAD', 'Chủ hộ'], ['MEMBER', 'Thành viên'], ['TENANT', 'Người thuê']];
@@ -205,7 +206,7 @@ function ResidencyTimeline({ row, onClose, onChanged }) {
 }
 
 const householdColumns = [
-  ['Tên hộ', (row) => row.label], ['Căn hộ', (row) => row.apartmentCode], ['Chủ hộ', (row) => row.headName],
+  ['Tên hộ', (row) => row.label], ['Công nợ hộ', (row) => formatMoney(row.balance)], ['Căn hộ', (row) => row.apartmentCode], ['Chủ hộ', (row) => row.headName],
   ['Bắt đầu', (row) => displayDate(row.startedOn)], ['Kết thúc', (row) => displayDate(row.endedOn)],
   ['Trạng thái', (row) => row.endedOn ? 'Đã kết thúc' : 'Hiện hành'],
 ];
@@ -246,7 +247,8 @@ function HouseholdMembers({ row, close, onSaved }) {
   return <>
     <section className="panel management">
       <div className="management-head"><div><h2>{row.label} · {row.apartmentCode}</h2>
-        <p>Chủ hộ hiện hành: {row.headName ?? 'Chưa chỉ định'}</p></div>
+        <p>Chủ hộ hiện hành: {row.headName ?? 'Chưa chỉ định'}</p>
+        <p>Công nợ hộ {formatMoney(row.balance)} · <Link to={'/khoan-phai-thu?householdId=' + row.id}>Xem khoản phải thu của hộ</Link></p></div>
         <button className="outline" disabled={busy} onClick={close}>Đóng thành viên</button>
       </div>
       {!row.endedOn && <form className="management-filters" key={row.label} onSubmit={(event) => {

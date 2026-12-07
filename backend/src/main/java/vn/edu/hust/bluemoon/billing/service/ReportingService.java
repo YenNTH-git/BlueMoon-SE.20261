@@ -17,15 +17,14 @@ import vn.edu.hust.bluemoon.common.dto.PageResult;
 @Service
 public class ReportingService {
     private static final String EFFECTIVE = "NOT EXISTS (SELECT 1 FROM payment_reversals r WHERE r.payment_id=p.id)";
-    private static final String FEE_PAID = """
-        SELECT COALESCE(SUM(p.amount),0) FROM payments p WHERE p.charge_id=c.id AND
-        """ + EFFECTIVE;
     private static final String CHARGES = """
-        SELECT c.id,b.billing_month,a.code AS apartmentCode,c.fee_name_snapshot AS feeName,c.amount,
-          (%s) AS paid,c.fee_type_id AS feeTypeId
-        FROM charges c JOIN billing_periods b ON b.id=c.period_id JOIN apartments a ON a.id=c.apartment_id
-        """.formatted(FEE_PAID);
-    private static final String SUMMARY = "SELECT COALESCE(SUM(amount),0) AS amount, COALESCE(SUM(paid),0) AS paid";
+        SELECT c.id,b.billing_month,a.code AS apartmentCode,c.fee_name_snapshot AS feeName,
+          d.amount,d.paid,d.balance,c.fee_type_id AS feeTypeId
+        FROM mandatory_charge_debt d JOIN charges c ON c.id=d.charge_id
+        JOIN billing_periods b ON b.id=c.period_id JOIN apartments a ON a.id=c.apartment_id
+        """;
+    private static final String SUMMARY = "SELECT COALESCE(SUM(amount),0) AS amount, COALESCE(SUM(paid),0) AS paid,"
+        + " COALESCE(SUM(balance),0) AS balance";
 
     private final JdbcTemplate jdbc;
     private final CampaignService campaigns;
@@ -46,12 +45,12 @@ public class ReportingService {
             YearMonth month = requestedMonth == null ? YearMonth.from(today) : requestedMonth;
             var rows = jdbc.query("""
                 SELECT DATE_FORMAT(b.billing_month,'%Y-%m') AS month, COALESCE(SUM(c.amount),0) AS amount,
-                  COALESCE(SUM(c.paid),0) AS paid
+                  COALESCE(SUM(c.paid),0) AS paid, COALESCE(SUM(c.balance),0) AS balance
                 FROM (SELECT billing_month FROM billing_periods ORDER BY billing_month DESC LIMIT 12) b
                 LEFT JOIN (%s) c ON c.billing_month=b.billing_month
                 GROUP BY b.billing_month ORDER BY b.billing_month
                 """.replace("%s", CHARGES), (rs, index) -> new Monthly(rs.getString("month"),
-                    totals(rs.getBigDecimal("amount"), rs.getBigDecimal("paid"))));
+                    totals(rs.getBigDecimal("amount"), rs.getBigDecimal("paid"), rs.getBigDecimal("balance"))));
             return new AdminDashboard(month.toString(), residency(), summary(new FeeFilter(month, null, null)),
                 rows, openFunds, history.list(new TransactionHistoryService.Filter(null, null, null, null, null), 0, 5).items());
         }
@@ -64,8 +63,8 @@ public class ReportingService {
             Timestamp.from(today.plusDays(1).atStartOfDay(TransactionHistoryService.VIETNAM).toInstant()));
         var debt = jdbc.queryForMap("""
             SELECT COUNT(*) AS debtorCount, COALESCE(SUM(debt),0) AS debt FROM (
-              SELECT apartmentCode, SUM(amount-paid) AS debt FROM (%s) c
-              GROUP BY apartmentCode HAVING SUM(amount-paid)>0
+              SELECT apartmentCode, SUM(balance) AS debt FROM (%s) c
+              GROUP BY apartmentCode HAVING SUM(balance)>0
             ) debtor
             """.formatted(CHARGES));
         return new CashierDashboard(today, money.get("fee").toString(), money.get("contribution").toString(),
@@ -164,13 +163,13 @@ public class ReportingService {
     }
 
     private String feeColumns() {
-        return "SELECT id,DATE_FORMAT(billing_month,'%Y-%m') AS month,apartmentCode,feeName,amount,paid,amount-paid AS balance";
+        return "SELECT id,DATE_FORMAT(billing_month,'%Y-%m') AS month,apartmentCode,feeName,amount,paid,balance";
     }
 
     private Totals summary(FeeFilter filter) {
         Criteria criteria = feeCriteria(filter);
         return jdbc.queryForObject(SUMMARY + " FROM (" + CHARGES + ") c" + criteria.sql(),
-            (rs, index) -> totals(rs.getBigDecimal("amount"), rs.getBigDecimal("paid")), criteria.args().toArray());
+            (rs, index) -> totals(rs.getBigDecimal("amount"), rs.getBigDecimal("paid"), rs.getBigDecimal("balance")), criteria.args().toArray());
     }
 
     private Criteria feeCriteria(FeeFilter filter) {
@@ -191,10 +190,10 @@ public class ReportingService {
         return new Criteria(where.toString(), args);
     }
 
-    private Totals totals(BigDecimal amount, BigDecimal paid) {
+    private Totals totals(BigDecimal amount, BigDecimal paid, BigDecimal balance) {
         BigDecimal percent = amount.signum() == 0 ? BigDecimal.ZERO
             : paid.multiply(BigDecimal.valueOf(100)).divide(amount, 2, RoundingMode.HALF_UP);
-        return new Totals(amount.toPlainString(), paid.toPlainString(), amount.subtract(paid).toPlainString(), percent.toPlainString());
+        return new Totals(amount.toPlainString(), paid.toPlainString(), balance.toPlainString(), percent.toPlainString());
     }
 
     private long count(Map<String, Object> record, String field) {

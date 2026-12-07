@@ -7,7 +7,7 @@ import PaymentForm, { formatMoney, PaymentResult } from './PaymentForm';
 
 const states = [['', 'Tất cả'], ['UNPAID', 'Chưa thu'], ['PARTIAL', 'Thu một phần'], ['PAID', 'Đã thanh toán']];
 const columns = [
-  ['Căn', (row) => row.apartmentCode], ['Chủ hộ', (row) => row.headName], ['Tháng', (row) => row.month],
+  ['Căn', (row) => row.apartmentCode], ['Hộ chịu phí', (row) => row.householdLabel], ['Chủ hộ', (row) => row.headName], ['Tháng', (row) => row.month],
   ['Loại phí', (row) => row.feeName], ['Phải thu', (row) => formatMoney(row.amount)],
   ['Đã thu', (row) => formatMoney(row.paid)], ['Còn lại', (row) => formatMoney(row.balance)],
   ['Trạng thái', (row) => states.find(([key]) => key === row.paymentStatus)?.[1]],
@@ -55,7 +55,8 @@ export default function MandatoryCollections({ isAdmin }) {
     {error && <p className="notice" role="alert">{error}</p>}
     {payment && <PaymentResult payment={payment} />}
     <Management key={params.toString()} refreshKey={version} initialQuery={initialQuery} title="Khoản phải thu"
-      description="Tra cứu công nợ theo căn, tháng và loại phí." endpoint="/charges" readOnly columns={columns}
+      description={params.get("householdId") ? "Đang lọc công nợ theo hộ được chọn." : "Tra cứu công nợ theo căn, tháng và loại phí."}
+      fixedQuery={params.get("householdId") ? { householdId: params.get("householdId") } : {}} endpoint="/charges" readOnly columns={columns}
       filters={[{ name: 'apartmentCode', label: 'Mã căn' }, { name: 'month', label: 'Tháng', type: 'month' },
         { name: 'feeTypeId', label: 'Loại phí', options: [['', 'Tất cả'], ...feeOptions] },
         { name: 'paymentStatus', label: 'Trạng thái', options: states }]}
@@ -76,7 +77,7 @@ export default function MandatoryCollections({ isAdmin }) {
       <h2>{selected.apartmentCode} · {selected.feeName} · {selected.month}</h2>
       <p>Phải thu {formatMoney(selected.amount)} · Đã thu {formatMoney(selected.paid)} · Còn lại {formatMoney(selected.balance)}</p>
       <PaymentForm key={selected.id} endpoint={'/charges/' + selected.id + '/payments'} headName={selected.headName}
-        apartmentCode={selected.apartmentCode} subject={selected.feeName + ' · ' + selected.month} balance={selected.balance}
+        apartmentCode={selected.apartmentCode} subject={selected.householdLabel + ' · ' + selected.feeName + ' · ' + selected.month} balance={selected.balance}
         onCancel={() => setSelected(null)} onSaved={saved} />
     </section>}
   </>;

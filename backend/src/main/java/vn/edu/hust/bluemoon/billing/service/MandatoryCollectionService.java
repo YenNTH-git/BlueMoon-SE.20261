@@ -17,25 +17,20 @@ import vn.edu.hust.bluemoon.common.exception.ApiException;
 
 @Service
 public class MandatoryCollectionService {
-    private static final String EFFECTIVE_PAID = """
-        SELECT COALESCE(SUM(p.amount),0) FROM payments p
-        WHERE p.charge_id=c.id AND NOT EXISTS
-          (SELECT 1 FROM payment_reversals r WHERE r.payment_id=p.id)
-        """;
     private static final String CHARGES = """
         SELECT c.id,a.code AS apartmentCode,bp.billing_month,c.fee_type_id, COALESCE(c.head_name_snapshot, head.full_name) AS headName,
-          c.fee_name_snapshot AS feeName,c.amount, (%s) AS paid,
+          c.fee_name_snapshot AS feeName,d.amount,d.paid,d.balance,
+          CAST(c.household_id AS CHAR) AS householdId, COALESCE(c.household_label_snapshot,h.label) AS householdLabel,
           c.rate_snapshot AS unitPrice,COALESCE(c.quantity_snapshot,c.area_snapshot) AS quantity
-        FROM charges c JOIN apartments a ON a.id=c.apartment_id
+        FROM mandatory_charge_debt d JOIN charges c ON c.id=d.charge_id JOIN apartments a ON a.id=c.apartment_id
         JOIN billing_periods bp ON bp.id=c.period_id JOIN fee_types f ON f.id=c.fee_type_id
         JOIN households h ON h.id=c.household_id
         LEFT JOIN residents head ON head.id=h.head_resident_id AND h.ended_on IS NULL AND head.deleted_at IS NULL
           AND EXISTS (SELECT 1 FROM resident_effective_status s WHERE s.resident_id=head.id AND s.effective_status <> 'DEPARTURE')
         WHERE f.nature='MANDATORY'
-        """.formatted(EFFECTIVE_PAID);
+        """;
     private static final String RESULT = """
-        SELECT id,apartmentCode,DATE_FORMAT(billing_month,'%%Y-%%m') AS month,feeName,amount,paid,headName,unitPrice,quantity,
-          GREATEST(amount-paid,0) AS balance,
+        SELECT id,apartmentCode,DATE_FORMAT(billing_month,'%%Y-%%m') AS month,feeName,amount,paid,headName,unitPrice,quantity,householdId,householdLabel,balance,
           CASE WHEN paid>=amount THEN 'PAID' WHEN paid>0 THEN 'PARTIAL' ELSE 'UNPAID' END AS paymentStatus
         FROM (%s) AS totals
         """;
@@ -52,7 +47,7 @@ public class MandatoryCollectionService {
 
     @Transactional(readOnly = true)
     public ChargePage list(String apartmentCode, YearMonth month, Long feeTypeId,
-            PaymentStatus paymentStatus, int page, int size) {
+            PaymentStatus paymentStatus, Long householdId, int page, int size) {
         var paging = PageResult.request(page, size);
         var sql = new StringBuilder(CHARGES);
         List<Object> filters = new ArrayList<>();
@@ -70,6 +65,10 @@ public class MandatoryCollectionService {
         if (feeTypeId != null) {
             sql.append(" AND c.fee_type_id=?");
             filters.add(feeTypeId);
+        }
+        if (householdId != null) {
+            sql.append(" AND c.household_id=?");
+            filters.add(householdId);
         }
         String view = RESULT.formatted(sql);
         if (paymentStatus != null) {
@@ -107,7 +106,8 @@ public class MandatoryCollectionService {
             rs.getString("feeName"), rs.getString("amount"), rs.getString("paid"), rs.getString("balance"),
             PaymentStatus.valueOf(rs.getString("paymentStatus")), rs.getString("headName"),
             rs.getBigDecimal("unitPrice").stripTrailingZeros().toPlainString(),
-            rs.getBigDecimal("quantity").stripTrailingZeros().toPlainString());
+            rs.getBigDecimal("quantity").stripTrailingZeros().toPlainString(),
+            rs.getString("householdId"), rs.getString("householdLabel"));
     }
 
     @Transactional(readOnly = true)
@@ -142,8 +142,8 @@ public class MandatoryCollectionService {
                 var replay = receipt(operation, fingerprint, actor);
                 if (replay != null) return replay;
                 var balance = jdbc.queryForObject("""
-                    SELECT c.amount - (%s) FROM charges c WHERE c.id=?
-                    """.formatted(EFFECTIVE_PAID), BigDecimal.class, chargeId);
+                    SELECT balance FROM mandatory_charge_debt WHERE charge_id=?
+                    """, BigDecimal.class, chargeId);
                 if (balance.compareTo(input.amount()) < 0) {
                     throw conflict("AMOUNT_EXCEEDS_BALANCE", "Số tiền thu vượt số tiền còn phải thu.");
                 }
@@ -200,7 +200,8 @@ public class MandatoryCollectionService {
     public record Summary(String amount, String paid, String balance) {}
     public record FeeOption(String id, String name) {}
     public record Charge(String id, String apartmentCode, String month, String feeName, String amount, String paid,
-            String balance, PaymentStatus paymentStatus, String headName, String unitPrice, String quantity) {}
+            String balance, PaymentStatus paymentStatus, String headName, String unitPrice, String quantity,
+            String householdId, String householdLabel) {}
     public record History(String id, String receiptCode, String amount, Instant receivedAt, String operator,
             boolean reversed, String payerName, String method) {}
     public record Payment(String id, String receiptCode, String chargeId, String amount, String operationId) {}

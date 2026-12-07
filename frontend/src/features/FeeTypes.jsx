@@ -3,7 +3,7 @@ import FeeRates, { formatFeePrice } from './FeeRates';
 import Management from '../components/Management';
 
 const natures = [['MANDATORY', 'Bắt buộc'], ['VOLUNTARY', 'Tự nguyện']];
-const code = { name: 'code', label: 'Mã loại phí', maxLength: 32 };
+const search = { name: 'search', label: 'Tên hoặc mã loại phí', maxLength: 150 };
 const nature = { name: 'nature', label: 'Tính chất', options: natures, defaultValue: 'MANDATORY' };
 const statusOptions = [['true', 'Đang áp dụng'], ['false', 'Ngừng áp dụng']];
 const active = { name: 'active', label: 'Trạng thái', options: statusOptions, parse: (value) => value === 'true' };
@@ -14,12 +14,13 @@ const columns = [
   ['Mã loại phí', (row) => row.code],
   ['Tên loại phí', (row) => row.name],
   ['Đơn vị', (row) => row.unit],
+  ['Công thức', formulaLabel],
   ['Giá hiện hành', (row) => formatFeePrice(row.unitPrice)],
   ['Tháng hiệu lực', (row) => row.effectiveMonth],
   ['Trạng thái', (row) => row.active ? 'Đang áp dụng' : 'Ngừng áp dụng'],
 ];
 const detail = [...columns, ['Mô tả', (row) => row.description],
-  ['Tính chất', (row) => natures.find(([value]) => value === row.nature)?.[1]], ['Công thức', formulaLabel]];
+  ['Tính chất', (row) => natures.find(([value]) => value === row.nature)?.[1]]];
 
 function fields(row) {
   const name = { name: 'name', label: 'Tên loại phí', required: true, maxLength: 150 };
@@ -42,7 +43,7 @@ export default function FeeTypes() {
     endpoint="/fee-types" columns={columns} detail={detail} fields={fields}
     actions={(row) => row.nature === 'MANDATORY' && <button className="outline" onClick={() => setFee(row)}>Đơn giá</button>}
     filters={[
-      { ...code, required: false },
+      search,
       { ...nature, defaultValue: '', options: [['', 'Tất cả'], ...natures] },
       { ...active, options: [['', 'Tất cả'], ...statusOptions] },
     ]} />;

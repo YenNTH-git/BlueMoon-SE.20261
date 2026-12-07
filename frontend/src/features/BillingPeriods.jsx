@@ -2,51 +2,62 @@ import { useState } from 'react';
 import Management from '../components/Management';
 import { api, sessionAction } from '../api/client';
 import { formatFeePrice } from './FeeRates';
+import { formatMoney as amount } from './PaymentForm';
 
-const currency = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
-const amount = (value) => currency.format(BigInt(value));
-const fields = () => [
-  { name: 'month', label: 'Tháng của kỳ', type: 'month', required: true },
-];
+const fields = () => [{ name: 'month', label: 'Tháng của kỳ', type: 'month', required: true }];
+const dateTime = new Intl.DateTimeFormat('vi-VN', {
+  dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Ho_Chi_Minh',
+});
+const apartmentFilters = [{ name: 'apartmentCode', label: 'Mã căn' }];
 const periodColumns = [
-  ['Tháng', (row) => row.month],
-  ['Trạng thái', (row) => row.status === 'DRAFT' ? 'Đang thu' : 'Đã chốt'],
-  ['Tổng phải thu', (row) => amount(row.total)],
-  ['Đã thu', (row) => amount(row.paid)],
-  ['Còn phải thu', (row) => amount(row.balance)],
-  ['Tỷ lệ thu', (row) => String(row.collectionRate).replace('.', ',') + '%'],
-  ['Phát sinh', (row) => row.warnings && <details>
-    <summary>Xem khoản bị bỏ qua</summary>
-    <ul>{row.warnings.split('\n').map((warning, index) => <li key={index}>{warning}</li>)}</ul>
-  </details>],
+  ['Tháng', (row) => row.month], ['Trạng thái', (row) => row.status === 'DRAFT' ? 'Đang thu' : 'Đã chốt'],
+  ['Tổng phải thu', (row) => amount(row.total)], ['Đã thu', (row) => amount(row.paid)],
+  ['Còn phải thu', (row) => amount(row.balance)], ['Tỷ lệ thu', (row) => String(row.collectionRate).replace('.', ',') + '%'],
 ];
 const chargeColumns = [
   ['Căn hộ', (row) => row.apartmentCode], ['Hộ gia đình', (row) => row.householdLabel],
-  ['Loại phí', (row) => row.feeName], ['Số lượng', (row) => row.quantity],
+  ['Loại phí', (row) => row.feeName], ['Diện tích (m²)', (row) => row.areaM2], ['Số lượng tính phí', (row) => row.quantity],
   ['Đơn giá', (row) => formatFeePrice(row.unitPrice)], ['Số tiền', (row) => amount(row.amount)],
   ['Đã thu', (row) => amount(row.paid)], ['Còn phải thu', (row) => amount(row.balance)],
 ];
+const issueColumns = [
+  ['Căn hộ', (row) => row.apartmentCode], ['Loại phí', (row) => row.feeName],
+  ['Lý do bỏ qua', (row) => row.message],
+  ['Xử lý', (row) => row.requiresConfirmation ? 'Cần rà soát trước khi chốt' : 'Loại trừ theo quy tắc'],
+];
+const noticeColumns = [
+  ['Căn hộ', (row) => row.apartmentCode], ['Hộ gia đình', (row) => row.householdLabel],
+  ['Chủ hộ', (row) => row.headName], ['Phải thu ban đầu', (row) => amount(row.total)],
+  ['Đã thanh toán', (row) => amount(row.paid)], ['Còn phải nộp', (row) => amount(row.balance)],
+];
+const tabs = [['charges', 'Khoản đã lập'], ['issues', 'Bỏ qua'], ['notices', 'Thông báo theo hộ']];
 
 export default function BillingPeriods() {
   const [period, setPeriod] = useState(null);
+  const [tab, setTab] = useState('charges');
   const [version, setVersion] = useState(0);
   const [notice, setNotice] = useState(null);
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const base = period ? '/billing-periods/' + period.id : '';
 
   async function change(action) {
     const finalize = action === 'finalize';
-    if (!window.confirm(finalize ? 'Chốt kỳ? Sau khi chốt, kỳ chỉ tiếp tục nhận các khoản nợ đã phát sinh.' : 'Phát sinh thêm các khoản còn thiếu của kỳ?')) return;
+    if (!window.confirm(finalize ? 'Chốt kỳ thu tháng ' + period.month + '?' : 'Phát sinh thêm các khoản còn thiếu của kỳ?')) return;
     setBusy(true);
+    setMessage(null);
     try {
-      const updated = await sessionAction('/billing-periods/' + period.id + '/' + action, { revision: period.revision });
+      const updated = await sessionAction(base + '/' + action, {
+        revision: period.revision, ...(finalize ? { acceptWarnings: acknowledged } : {}),
+      });
       setPeriod(updated);
+      setNotice(null);
+      setAcknowledged(false);
       setVersion((value) => value + 1);
-      setMessage({ text: finalize ? 'Đã chốt kỳ thu.' : 'Đã kiểm tra và phát sinh các khoản còn thiếu.' });
+      setMessage({ text: finalize ? 'Đã chốt kỳ. Thủ quỹ vẫn có thể thu các khoản còn nợ.' : 'Đã phát sinh bổ sung và cập nhật danh sách bỏ qua.' });
     } catch (error) {
       setMessage({ error: true, text: error.message });
-      setPeriod(null);
-      setVersion((value) => value + 1);
     } finally {
       setBusy(false);
     }
@@ -54,9 +65,10 @@ export default function BillingPeriods() {
 
   async function showNotice(householdId) {
     setBusy(true);
+    setMessage(null);
     setNotice(null);
     try {
-      setNotice(await api('/billing-periods/' + period.id + '/notices/' + householdId));
+      setNotice(await api(base + '/notices/' + householdId + '?preview=true'));
     } catch (error) {
       setMessage({ error: true, text: error.message });
     } finally {
@@ -68,6 +80,8 @@ export default function BillingPeriods() {
     setBusy(true);
     setNotice(null);
     setMessage(null);
+    setAcknowledged(false);
+    setTab('charges');
     try {
       setPeriod(await api('/billing-periods/' + id));
     } catch (error) {
@@ -78,30 +92,81 @@ export default function BillingPeriods() {
   }
 
   return <>
-    <Management key={'periods-' + version} title="Kỳ thu" description="Lập và chốt khoản phí bắt buộc theo tháng."
-      endpoint="/billing-periods" fields={fields} columns={periodColumns} createOnly
+    <Management title="Kỳ thu" description="Lập phí bắt buộc theo tháng. Khoản cũ giữ nguyên khi phát sinh bổ sung."
+      endpoint="/billing-periods" fields={fields} columns={periodColumns} createOnly refreshKey={version}
+      filters={[{ name: 'month', label: 'Lọc theo tháng', type: 'month' }]}
       actions={(row) => <button className="outline" disabled={busy} onClick={() => showPeriod(row.id)}>Xem khoản thu</button>} />
     {message && <p className="notice" role={message.error ? 'alert' : 'status'}>{message.text}</p>}
     {period && <>
-      {period.status === 'DRAFT' && <div className="management-actions">
-        <button className="outline" disabled={busy} onClick={() => change('regenerate')}>Phát sinh khoản còn thiếu</button>
-        <button className="primary" disabled={busy} onClick={() => change('finalize')}>Chốt kỳ</button>
-      </div>}
-      <Management key={period.id + '-' + period.revision} title={'Khoản thu tháng ' + period.month}
-        description={'Tổng phải thu ' + amount(period.total)}
-        endpoint={'/billing-periods/' + period.id + '/charges'} readOnly columns={chargeColumns}
-        actions={period.status === 'FINALIZED' ? (row) => <button className="outline" disabled={busy}
-          onClick={() => showNotice(row.householdId)}>Thông báo thu</button> : undefined} />
+      <section className="panel management">
+        <h2>Khoản thu tháng {period.month}</h2>
+        <p>{period.chargeCount} khoản · Phải thu {amount(period.total)} · Đã thu {amount(period.paid)} · Còn phải thu {amount(period.balance)}</p>
+        {period.warnings && <details open={period.requiresConfirmation || undefined}>
+          <summary>Cảnh báo phát sinh</summary>
+          <ul>{period.warnings.split('\n').map((warning) => <li key={warning}>{warning}</li>)}</ul>
+        </details>}
+        {period.status === 'DRAFT' && <>
+          {period.requiresConfirmation && <label>
+            <input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} />
+            Tôi đã rà soát cảnh báo phát sinh của kỳ này
+          </label>}
+          <div className="management-actions">
+            <button className="outline" disabled={busy} onClick={() => change('regenerate')}>Phát sinh khoản còn thiếu</button>
+            <button className="primary" disabled={busy || !period.chargeCount || (period.requiresConfirmation && !acknowledged)}
+              onClick={() => change('finalize')}>Chốt kỳ</button>
+          </div>
+          {!period.chargeCount && <p>Kỳ cần có ít nhất một khoản phải thu trước khi chốt.</p>}
+        </>}
+      </section>
+      <nav className="management-actions residency-tabs" aria-label="Chi tiết kỳ thu">
+        {tabs.map(([key, label]) => <button key={key} className={tab === key ? 'primary' : 'outline'}
+          aria-pressed={tab === key} onClick={() => { setTab(key); setNotice(null); }}>
+          {label}{key === 'issues' && period.issueCount > 0 ? ' (' + period.issueCount + ')' : ''}
+        </button>)}
+      </nav>
+      {tab === 'charges' && <Management key={base + '/charges'} refreshKey={version} title="Khoản đã lập"
+        endpoint={base + '/charges'} readOnly columns={chargeColumns} filters={apartmentFilters} />}
+      {tab === 'issues' && <Management key={base + '/issues'} refreshKey={version} title="Danh sách bỏ qua"
+        endpoint={base + '/issues'} readOnly columns={issueColumns} />}
+      {tab === 'notices' && <>
+        {period.status === 'FINALIZED' && <div className="management-actions">
+          <a className="outline" href={'/api/v1' + base + '/notices/export'}>Xuất toàn bộ danh sách thông báo CSV</a>
+        </div>}
+        <Management key={base + '/notices'} refreshKey={version} title="Thông báo thu theo hộ"
+          description={period.status === 'FINALIZED' ? 'Mỗi hộ có một thông báo tổng hợp theo kỳ.' : 'Bản xem trước. Chốt kỳ trước khi phát hành.'}
+          endpoint={base + '/notices'} readOnly columns={noticeColumns} filters={apartmentFilters}
+          actions={(row) => <button className="outline" disabled={busy} onClick={() => showNotice(row.id)}>Xem thông báo</button>} />
+      </>}
     </>}
-    {notice && <section className="panel management billing-notice">
-      <h2>Thông báo thu tháng {notice.period}</h2>
-      <p>{notice.items[0].householdLabel} · Căn {notice.items[0].apartmentCode}</p>
-      <ul>{notice.items.map((row) => <li key={row.id}>{row.feeName} · {amount(row.amount)}</li>)}</ul>
-      <p><strong>Tổng cần đóng {amount(notice.total)}</strong></p>
-      <div className="management-actions no-print">
-        <button className="primary" onClick={() => window.print()}>In thông báo</button>
-        <button className="outline" onClick={() => setNotice(null)}>Đóng</button>
-      </div>
-    </section>}
+    {notice && <BillingNotice notice={notice} onClose={() => setNotice(null)} />}
   </>;
+}
+
+function BillingNotice({ notice, onClose }) {
+  return <article className="panel management period-fee-notice" aria-label="Bản thông báo thu theo hộ">
+    <h2>Thông báo thu tháng {notice.period}</h2>
+    {notice.preview && <p className="notice">Bản xem trước · kỳ chưa chốt · chưa phát hành</p>}
+    <p>Căn {notice.apartmentCode} · {notice.householdLabel}</p>
+    <p>Chủ hộ tại lúc lập khoản {notice.headName ?? 'Chưa có dữ liệu lịch sử'}</p>
+    <p>Thời điểm lập {dateTime.format(new Date(notice.generatedAt))} (giờ Việt Nam)</p>
+    <div className="table-scroll"><table>
+      <thead><tr>{['Loại phí', 'Diện tích (m²)', 'Số lượng', 'Đơn giá', 'Phải thu', 'Đã thanh toán', 'Còn phải nộp']
+        .map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+      <tbody>{notice.items.map((item) => <tr key={item.id}>
+        <td>{item.feeName}</td><td>{item.areaM2}</td><td>{item.quantity} {item.unit}</td>
+        <td>{formatFeePrice(item.unitPrice)}</td><td>{amount(item.amount)}</td>
+        <td>{amount(item.paid)}</td><td>{amount(item.balance)}</td>
+      </tr>)}</tbody>
+    </table></div>
+    <dl className="collection-summary" aria-label="Tổng của thông báo">
+      <div><dt>Tổng phải thu ban đầu</dt><dd>{amount(notice.total)}</dd></div>
+      <div><dt>Tổng đã thanh toán</dt><dd>{amount(notice.paid)}</dd></div>
+      <div><dt>Còn phải nộp</dt><dd><strong>{amount(notice.balance)}</strong></dd></div>
+    </dl>
+    <p>Số liệu tại thời điểm lập. Phiếu thu được cấp riêng sau khi thủ quỹ ghi nhận thanh toán.</p>
+    <div className="management-actions no-print">
+      {!notice.preview && <button className="primary" onClick={() => window.print()}>In thông báo</button>}
+      <button className="outline" onClick={onClose}>Đóng thông báo</button>
+    </div>
+  </article>;
 }

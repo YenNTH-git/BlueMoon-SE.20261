@@ -318,7 +318,9 @@ public class HouseholdService {
     private HouseholdView householdView(Household h) {
         return new HouseholdView(h.id().toString(), h.apartment().code(), h.label(), h.startedOn(), h.endedOn(),
             h.headResidentId() == null ? null : h.headResidentId().toString(),
-            h.headResidentId() == null ? null : residents.findById(h.headResidentId()).map(Resident::fullName).orElse(null));
+            h.headResidentId() == null ? null : residents.findById(h.headResidentId()).map(Resident::fullName).orElse(null),
+            jdbc.queryForObject("SELECT CAST(COALESCE(SUM(balance),0) AS CHAR) FROM mandatory_charge_debt WHERE household_id=?",
+                String.class, h.id()));
     }
 
     private void audit(long actor, String action, String resource, long id) {
@@ -360,7 +362,7 @@ public class HouseholdService {
     }
 
     public record HouseholdView(String id, String apartmentCode, String label, LocalDate startedOn,
-        LocalDate endedOn, String headResidentId, String headName) {}
+        LocalDate endedOn, String headResidentId, String headName, String balance) {}
     public record ResidencyEvent(String id, EventType type, LocalDate startOn, LocalDate endOn,
         Instant recordedAt, String recordedBy) {}
     public record Timeline(List<ResidencyEvent> items, int page, int size, long total, String currentStatus) {}
