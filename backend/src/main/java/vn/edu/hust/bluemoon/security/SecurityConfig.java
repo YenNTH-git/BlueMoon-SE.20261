@@ -10,11 +10,13 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import vn.edu.hust.bluemoon.common.web.ApiErrorWriter;
 import vn.edu.hust.bluemoon.identity.repository.AccountRepository;
-import org.springframework.security.web.csrf.CsrfFilter;
 
 @Configuration
 @EnableMethodSecurity
@@ -48,6 +50,8 @@ public class SecurityConfig {
         return http
             .securityContext(config -> config.securityContextRepository(contexts))
             .requestCache(cache -> cache.disable())
+            .headers(headers -> headers.referrerPolicy(policy -> policy.policy(ReferrerPolicy.NO_REFERRER)))
+            .addFilterAfter(new JsonRequestSizeFilter(errors), AuthorizationFilter.class)
             .addFilterBefore(new AccountSessionFilter(accounts), CsrfFilter.class)
             .csrf(config -> config.csrfTokenRepository(csrf))
             .authorizeHttpRequests(auth -> auth
