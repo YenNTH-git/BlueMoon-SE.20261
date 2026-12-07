@@ -15,35 +15,31 @@ mysql --version
 
 Cài JDK 17, Node.js/npm, MySQL Server và MySQL CLI nếu các lệnh trên chưa sẵn sàng. Backend đã có Maven Wrapper. Từ thư mục `backend`, dùng `.\mvnw.cmd -version` để kiểm tra. Khởi động MySQL local trước khi làm các bước bên dưới.
 
+Trong Windows PowerShell 5.1, đọc tài liệu tiếng Việt bằng `Get-Content README.md -Encoding UTF8`.
+
 ## Môi trường
 
 JDK 17, Maven Wrapper 3.9.9, Node.js 24, npm 11 và MySQL local. Backend mặc định nghe `127.0.0.1:8080`. Frontend Vite proxy `/api` đến backend và giữ cookie cùng origin.
 
 ## Chuẩn bị MySQL local
 
-**Trạng thái local ngày 01/12/2026.** Nhóm xác nhận MySQL2610 ở cổng `3306` đã cấu hình cho `bluemoon_db`, Flyway và backend cổng `8080` đã khởi động thành công. Kiểm tra trực tiếp Health API trả `UP` cho ứng dụng và cơ sở dữ liệu. Nếu môi trường đã sẵn sàng, dùng các bước bên dưới để tham chiếu cấu hình.
-
-Kiểm tra service và cổng trong PowerShell.
+Kiểm tra tên service, cổng và đăng nhập quản trị. Ví dụ dưới đây dùng TCP cổng 3306.
 
 ```powershell
-Get-Service MySQL2610
+Get-Service '*MySQL*'
 netstat -ano | Select-String ':3306\s'
 mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u root -p
 ```
 
-Nhập mật khẩu quản trị tại dấu nhắc trong terminal của bạn. Trong MySQL, chạy các câu lệnh dưới đây trên schema dành riêng cho BlueMoon. Nếu đã có `bluemoon_db` chứa dữ liệu, kiểm tra nội dung trước khi dùng. Flyway sẽ từ chối schema có sẵn bảng nhưng thiếu lịch sử migration.
+Mở PowerShell từ thư mục gốc và tạo SQL thiết lập. Dán SQL vào phiên MySQL quản trị đã mở. Chạy tùy chọn `-GrantsOnly` nếu schema và hai tài khoản đã tồn tại, chẳng hạn khi cần bổ sung quyền cho V9.
 
-```sql
-SELECT VERSION(), @@port;
-CREATE DATABASE IF NOT EXISTS bluemoon_db CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER 'bluemoon_app'@'localhost' IDENTIFIED BY RANDOM PASSWORD;
-CREATE USER 'bluemoon_migrate'@'localhost' IDENTIFIED BY RANDOM PASSWORD;
-GRANT SELECT, INSERT, UPDATE, DELETE ON bluemoon_db.* TO 'bluemoon_app'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, CREATE VIEW
-  ON bluemoon_db.* TO 'bluemoon_migrate'@'localhost';
+```powershell
+.\scripts\Setup-BlueMoonMySql.ps1
+# Cho schema và tài khoản đã có
+.\scripts\Setup-BlueMoonMySql.ps1 -GrantsOnly
 ```
 
-Mỗi lệnh `CREATE USER` trả mật khẩu mới trong terminal. Lưu vào trình quản lý mật khẩu và nhập khi chạy backend. Tài khoản ứng dụng chỉ có quyền đọc/ghi trên schema BlueMoon. Tài khoản migration có thêm quyền DDL để chạy các migration hiện tại.
+Mỗi tài khoản mới nhận mật khẩu ngẫu nhiên trong terminal. Lưu vào trình quản lý mật khẩu. Tài khoản ứng dụng chỉ có quyền đọc/ghi trên schema BlueMoon, gồm đọc các view. Tài khoản Flyway có quyền thay đổi schema, gồm `CREATE VIEW` và `SHOW VIEW`. Xem [cách xử lý lỗi 1045, 1142 và Flyway](docs/DATABASE.md).
 
 ## Chạy backend
 
@@ -86,6 +82,8 @@ Website tại [127.0.0.1:5173](http://127.0.0.1:5173/). API trạng thái qua [p
 
 Build bằng `.\mvnw.cmd clean package` trong `backend/` và `npm.cmd run build` trong `frontend/`. Xác minh Flyway trong MySQL bằng `SELECT version, success FROM bluemoon_db.flyway_schema_history ORDER BY installed_rank;`.
 
+Spring Boot chạy Flyway khi khởi động trước khi kiểm tra schema Hibernate. Với lỗi thiếu `DB_PASSWORD`, đặt đủ năm biến `DB_*` trong chính terminal chạy backend. Nếu đổi schema hoặc cổng, cập nhật cùng giá trị trong `DB_URL`. Xác nhận đăng nhập bằng Admin đã bootstrap và kiểm tra Dashboard mở thành công.
+
 ## Nâng cấp dữ liệu BRS
 
 Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên V1–V5 và chạy tiếp V6–V11. Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
@@ -109,6 +107,8 @@ Kiểm thử T26 cần tùy chọn `--mysql`, `--db-port`, `--db-user`, `--db-na
 Kiểm thử giao diện dùng Chromium qua Playwright có sẵn trên máy kiểm thử. Đặt `PLAYWRIGHT_MODULE` trỏ đến module Playwright nếu cài bên ngoài repo, và `BROWSER_EXECUTABLE` nếu dùng trình duyệt hệ thống. Chạy `node tests/brs_ui_smoke.mjs http://127.0.0.1:5173` sau các smoke API. Dùng thêm `node tests/p01_residency_ui_smoke.mjs http://127.0.0.1:5173` để kiểm thử quản lý hộ và biến động cư trú. Khi backend đang chạy bằng JAR trong `target/`, build bản kiểm thử ở bản sao workspace để tránh khóa JAR trên Windows.
 
 Smoke P0.3 dùng schema thử riêng. Chạy `python tests/p03_payment_smoke.py --base http://127.0.0.1:5173` và `node tests/p03_payment_ui_smoke.mjs http://127.0.0.1:5173`. Để thử rollback sau lệnh chèn thanh toán, truyền thêm `--mysql`, `--db-name`, `--db-port`, `--db-user` và đặt `MYSQL_PWD`. Chỉ dùng schema thử có tiền tố `p03_`.
+
+Smoke P0.4 dùng một schema thử mới có tiền tố `p04_`. Chạy `python tests/p04_accounts_smoke.py --base http://127.0.0.1:5173` rồi `node tests/p04_accounts_ui_smoke.mjs http://127.0.0.1:5173`. Có thể truyền nhóm tùy chọn MySQL như P0.3 để đối chiếu audit.
 
 ## Thu phí và sao lưu
 
@@ -142,6 +142,8 @@ git push -u origin HEAD
 ```
 
 Trên GitHub, mở Pull Request từ nhánh vừa push về `main`. Đính kèm phạm vi, User Story và bằng chứng kiểm thử. Khi tích hợp, giữ các commit gốc và xác minh SHA. Không force push hoặc đưa bí mật và dữ liệu kiểm thử lên GitHub.
+
+Khi `main` thay đổi trong lúc làm việc, chạy `git fetch origin` và `git merge origin/main` trên nhánh của mình trước khi review. Kiểm tra lại hợp đồng API, route, migration và các AC bị ảnh hưởng. Xem [phân công bàn giao](docs/TEAM_ASSIGNMENT.md) để chọn nhánh và phạm vi phù hợp.
 
 ## Tài liệu
 
