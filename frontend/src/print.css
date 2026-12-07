@@ -1,0 +1,48 @@
+@media print {
+  @page { size: A4; margin: 12mm; }
+
+  body:has(.print-document),
+  body:has(.print-document) .shell,
+  body:has(.print-document) .workspace,
+  body:has(.print-document) #main-content,
+  body:has(.print-document) .management:has(.print-document),
+  body:has(.print-document) .receipt-panel {
+    display: block;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    color: #000;
+    background: #fff;
+    border: 0;
+    box-shadow: none;
+  }
+
+  body:has(.print-document) #root > :not(.shell),
+  body:has(.print-document) .shell > :not(.workspace),
+  body:has(.print-document) .workspace > :not(main),
+  body:has(.print-document) #main-content > :not(.print-document, :has(.print-document)),
+  body:has(.print-document) .management:has(.print-document) > :not(.print-document, :has(.print-document)),
+  .receipt-panel:has(.print-document) > :not(.print-document),
+  .print-document .no-print,
+  .print-document .table-hint { display: none; }
+
+  .print-document {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+    border: 0;
+    font-size: 10.5pt;
+  }
+  .print-document h2 { margin-block: 3mm; font-size: 15pt; break-after: avoid; }
+  .print-document .document-brand { color: #000; }
+  .print-document .table-scroll { overflow: visible; }
+  .print-document table { min-width: 0; font-size: 9pt; }
+  .print-document thead { display: table-header-group; }
+  .print-document td, .print-document th { height: auto; padding: 4px; color: #000; background: #fff; }
+  .print-document tr, .print-document .receipt-signatures, .print-document .collection-summary > div { break-inside: avoid; }
+  .print-document .collection-summary > div { color: #000; background: #fff; padding-inline: 0; }
+  .print-document .notice { color: #000; border: 1px solid #000; background: #fff; }
+  .print-document .numeric { white-space: normal; }
+}

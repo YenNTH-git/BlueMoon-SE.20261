@@ -287,6 +287,35 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 .view-selector { margin-bottom: var(--space-4); }
 .view-selector [aria-pressed="true"] { background: var(--status-info-bg); border-color: var(--action-primary); color: var(--status-info-fg); }
 .campaign-detail > .management { margin: var(--space-4) 0 0; }
+.shell-login { display: block; }
+.shell-login > .sidebar, .shell-login .workspace-header { display: none; }
+.shell-login main {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+}
+.login {
+  width: min(100%, 28rem);
+  padding: clamp(var(--space-5), 4vw, var(--space-8));
+  margin: 0;
+  border-top: 3px solid var(--action-primary);
+  box-shadow: var(--elevation-panel);
+}
+.login-brand { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-6); }
+.login-brand .brand-mark { color: var(--text-inverse); }
+.login-brand p, .document-brand { color: var(--text-secondary); font-size: .875rem; }
+.account-facts { display: grid; gap: 0; margin: var(--space-4) 0; border-top: 1px solid var(--border-subtle); }
+.management dl.account-facts > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.account-facts dt { color: var(--text-secondary); }
+.password-settings { max-width: 44rem; }
+.password-settings .management-fields { grid-template-columns: 1fr; }
+.button-danger { color: var(--status-danger-fg); border-color: var(--status-danger-fg); }
+.button-danger:hover:not(:disabled) { background: var(--status-danger-bg); border-color: var(--status-danger-fg); }
 
 @media (max-width: 1199px) {
   :root { --gutter: var(--space-6); }
@@ -318,25 +347,4 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 @media (max-width: 350px) { .summary-dashboard { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-}
-
-@media print {
-  body:has(.billing-notice) * { visibility: hidden; }
-  body:has(.billing-notice) .billing-notice, body:has(.billing-notice) .billing-notice * { visibility: visible; }
-  body:has(.billing-notice) .billing-notice { position: absolute; inset: 0; border: 0; }
-  .billing-notice .no-print { display: none; }
-}
-
-@media print {
-  body:has(.period-fee-notice) .shell > :not(.workspace),
-  body:has(.period-fee-notice) .workspace > :not(main),
-  body:has(.period-fee-notice) #main-content > :not(.period-fee-notice),
-  .period-fee-notice .no-print { display: none; }
-  body:has(.period-fee-notice) .shell { display: block; min-height: 0; }
-  body:has(.period-fee-notice) #main-content { margin: 0; padding: 0; max-width: none; }
-  .period-fee-notice { padding: 0; margin: 0; border: 0; box-shadow: none; font-size: 10.5pt; }
-  .period-fee-notice .table-scroll { overflow: visible; }
-  .period-fee-notice table { min-width: 0; }
-  .period-fee-notice td, .period-fee-notice th { padding: 5px; }
-  .period-fee-notice tr { break-inside: avoid; }
 }

@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Management, { Field } from '../components/Management';
 import { sessionAction } from '../api/client';
 import { confirmNewPassword, newPassword, confirmPassword } from './AccountPassword';
+import { StatusBadge } from '../components/Surface';
 
 const statuses = [['ACTIVE', 'Hoạt động'], ['LOCKED', 'Đã khóa'], ['DELETED', 'Đã xóa']];
 const accountStatusLabel = (status) => statuses.find(([key]) => key === status)?.[1] ?? status;
 const columns = [
   ['Tên đăng nhập', (row) => row.login],
   ['Tên hiển thị', (row) => row.displayName],
-  ['Trạng thái', (row) => accountStatusLabel(row.status)],
+  ['Trạng thái', (row) => <StatusBadge tone={{ ACTIVE: 'success', LOCKED: 'warning' }[row.status]}>
+    {accountStatusLabel(row.status)}</StatusBadge>],
 ];
 const filters = [
   { name: 'search', label: 'Tên đăng nhập hoặc tên hiển thị' },
@@ -28,6 +30,11 @@ export default function Accounts() {
   const [busy, setBusy] = useState(false);
   const [reset, setReset] = useState(null);
   const [version, setVersion] = useState(0);
+  const resetHeading = useRef(null);
+  const resetTrigger = useRef(null);
+  useEffect(() => {
+    if (reset) resetHeading.current?.focus();
+  }, [reset]);
 
   async function update(row, remove) {
     const nextStatus = row.status === 'ACTIVE' ? 'LOCKED' : 'ACTIVE';
@@ -80,11 +87,15 @@ export default function Accounts() {
       canEdit={(row) => row.status !== 'DELETED'}
       actions={(row) => row.status === 'DELETED' ? null : <>
         <button className="outline" disabled={busy} onClick={() => update(row, false)}>{row.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa'}</button>
-        <button className="outline" disabled={busy} onClick={() => { setReset(row); setNotice(null); }}>Đặt lại mật khẩu</button>
-        <button className="outline" disabled={busy} onClick={() => update(row, true)}>Xóa</button>
+        <button className="outline" disabled={busy} onClick={(event) => {
+          resetTrigger.current = event.currentTarget;
+          setReset(row);
+          setNotice(null);
+        }}>Đặt lại mật khẩu</button>
+        <button className="outline button-danger" disabled={busy} onClick={() => update(row, true)}>Xóa</button>
       </>} />
     {reset && <section className="panel management">
-      <h2>Đặt lại mật khẩu · {reset.login}</h2>
+      <h2 ref={resetHeading} tabIndex={-1}>Đặt lại mật khẩu · {reset.login}</h2>
       <form className="management-form" key={reset.id} onSubmit={resetPassword}>
         <div className="management-fields">
           <Field field={newPassword} />
@@ -92,7 +103,10 @@ export default function Accounts() {
         </div>
         <div className="management-actions">
           <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu mật khẩu'}</button>
-          <button type="button" className="outline" disabled={busy} onClick={() => setReset(null)}>Hủy</button>
+          <button type="button" className="outline" disabled={busy} onClick={() => {
+            setReset(null);
+            resetTrigger.current?.focus();
+          }}>Hủy</button>
         </div>
       </form>
     </section>}

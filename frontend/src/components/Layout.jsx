@@ -58,7 +58,7 @@ export default function Layout({ session, onLogout }) {
     setOpen(true);
   }
 
-  return <div className="shell">
+  return <div className={pathname === '/dang-nhap' && !session ? 'shell shell-login' : 'shell'}>
     <a className="skip-link" href="#main-content">Đến nội dung chính</a>
     <aside className="sidebar"><SidebarContent session={session} /></aside>
     <dialog ref={drawer} id="sidebar" className="navigation-drawer" aria-label="Điều hướng BlueMoon"

@@ -149,7 +149,8 @@ export default function BillingPeriods() {
 }
 
 function BillingNotice({ notice, onClose }) {
-  return <article className="panel management period-fee-notice" aria-label="Bản thông báo thu theo hộ">
+  return <article className="panel management period-fee-notice print-document" aria-label="Bản thông báo thu theo hộ">
+    <p className="document-brand">BlueMoon · Quản lý chung cư</p>
     <h2>Thông báo thu tháng {notice.period}</h2>
     {notice.preview && <p className="notice">Bản xem trước · kỳ chưa chốt · chưa phát hành</p>}
     <p>Căn {notice.apartmentCode} · {notice.householdLabel}</p>
@@ -157,11 +158,11 @@ function BillingNotice({ notice, onClose }) {
     <p>Thời điểm lập {dateTime.format(new Date(notice.generatedAt))} (giờ Việt Nam)</p>
     <TableRegion label="Chi tiết thông báo thu"><table>
       <thead><tr>{['Loại phí', 'Diện tích (m²)', 'Số lượng', 'Đơn giá', 'Phải thu', 'Đã thanh toán', 'Còn phải nộp']
-        .map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        .map((label, index) => <th key={label} scope="col" className={index > 0 ? 'numeric' : undefined}>{label}</th>)}</tr></thead>
       <tbody>{notice.items.map((item) => <tr key={item.id}>
-        <td>{item.feeName}</td><td>{item.areaM2}</td><td>{item.quantity} {item.unit}</td>
-        <td>{formatFeePrice(item.unitPrice)}</td><td>{amount(item.amount)}</td>
-        <td>{amount(item.paid)}</td><td>{amount(item.balance)}</td>
+        <td>{item.feeName}</td><td className="numeric">{item.areaM2}</td><td className="numeric">{item.quantity} {item.unit}</td>
+        <td className="numeric">{formatFeePrice(item.unitPrice)}</td><td className="numeric">{amount(item.amount)}</td>
+        <td className="numeric">{amount(item.paid)}</td><td className="numeric">{amount(item.balance)}</td>
       </tr>)}</tbody>
     </table></TableRegion>
     <dl className="collection-summary" aria-label="Tổng của thông báo">

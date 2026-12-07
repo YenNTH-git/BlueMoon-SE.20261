@@ -18,6 +18,7 @@ import Reports from './features/Reports';
 import { PaymentRecoveryProvider } from './features/PaymentRecovery';
 import { api, sessionAction } from './api/client';
 import './styles.css';
+import './print.css';
 
 function App() {
   const [session, setSession] = useState(undefined);

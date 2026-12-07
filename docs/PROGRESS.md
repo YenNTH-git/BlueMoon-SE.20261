@@ -1,5 +1,10 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · UI.7 tài khoản và chứng từ
+
+- Đồng bộ đăng nhập, hồ sơ, đổi mật khẩu và vòng đời tài khoản. Tách quy tắc in A4 cho phiếu thu và thông báo, ẩn phần giao diện không thuộc chứng từ.
+- Build Vite và Edge fixture đạt, lưu 37 ảnh và hai PDF một trang tại `.local/ui-preview/ui-7/`. Smoke P0.4 đạt trên JAR P0.4 có sẵn và MySQL cô lập `p04_demo`, Flyway tắt. Kiểm keyboard, hồ sơ, đổi mật khẩu, khôi phục giao dịch và khóa tài khoản mẫu. Demo BRS cũ thiếu thao tác đọc chi tiết tài khoản của P0.4, nên không dùng làm môi trường nghiệm thu giai đoạn này.
+
 ## 08/12/2026 · UI.6 giao dịch, đóng góp và báo cáo
 
 - Thống nhất bảng số tiền/giao dịch/quỹ, trạng thái giao dịch lịch sử, nhóm chọn báo cáo và bộ lọc/CSV. Đưa biểu mẫu ghi góp vào đầu vùng thao tác, giữ bước tra căn và xem lại.

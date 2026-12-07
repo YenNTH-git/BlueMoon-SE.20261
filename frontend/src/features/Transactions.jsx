@@ -40,9 +40,10 @@ export function Pagination({ result, change }) {
 
 function Receipt({ id, close }) {
   const { data, error } = useApiData('/transactions/' + id + '/receipt');
-  return <section className="management-form" aria-label="Phiếu thu">
+  return <section className="management-form receipt-panel" aria-label="Phiếu thu">
     {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải phiếu thu…</LoadingState> :
-      <article className="billing-notice receipt">
+      <article className="billing-notice receipt print-document">
+        <p className="document-brand">BlueMoon · Quản lý chung cư</p>
         <h2>{data.reversed ? 'Bản lưu phiếu đã đảo' : data.chargeId ? 'Phiếu thu phí' : 'Phiếu thu đóng góp'}</h2>
         <dl>{[
           ['Mã giao dịch', data.receiptCode], ['Ngày giờ', received.format(new Date(data.receivedAt))],
