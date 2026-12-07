@@ -1,5 +1,13 @@
 # Tiến độ BlueMoon
 
+## 07/12/2026 · P0.4 và tích hợp bàn giao
+
+- P0.4 đối chiếu US01–US04 và TS01. Smoke API và Edge đạt trên MySQL kiểm thử riêng. Bao phủ xác thực, CSRF, phân quyền CASHIER/ADMIN, hồ sơ, kiểm tra dữ liệu, audit, reset và đổi mật khẩu, phiên cũ, khóa/mở khóa, xóa mềm và đối soát giao dịch qua lần đổi mật khẩu. Edge kiểm tra cả thiết bị di động và thao tác bàn phím. AC nghiệp vụ vẫn chờ nhóm duyệt theo workbook.
+- Maven Wrapper với Java 17 và Vite production build đạt. Tái lập trên bản clone GitHub mới tại `c5f16e5` với `npm ci`, `npm run build` và `.\mvnw.cmd clean package`. Maven báo không có unit test Java. Kiểm thử sử dụng API thật và Edge/Playwright qua Vite proxy.
+- Đã chạy 13 bộ smoke API/UI của BRS và P0.1–P0.4. Hồi quy kiểm tra căn/hộ/nhân khẩu, biến động, biểu phí, kỳ thu, thông báo, công nợ, quỹ, thanh toán, lịch sử, Dashboard, báo cáo, CSV và phiếu. P0.3 chạy lại ca rollback với quyền tạo trigger fixture trên MySQL kiểm thử riêng. P0.1 dùng script đang theo dõi trong Git. Thay đổi local của script P0.1 vẫn chờ xác minh.
+- Flyway chạy V1–V11 trên schema sạch với tài khoản ứng dụng và migration tách riêng. Tài khoản ứng dụng đọc được cả hai view và bị từ chối CREATE TABLE. Flyway cảnh báo MySQL 26.10 mới hơn dải đã kiểm chứng của phiên bản thư viện. Kiểm thử không ghi vào schema cá nhân. Hai script backup/restore đã phục hồi schema P0.4 riêng, đối chiếu số dòng tài khoản, căn, thanh toán, mã giao dịch, audit và lịch sử Flyway.
+- Kiểm thử nâng cấp từ V5 đến V11 với fixture giao dịch đảo thành công. Lịch sử giữ giao dịch đảo, số dư 615.000 đồng khớp trên khoản phải thu, hồ sơ hộ, thông báo, chi tiết giao dịch và báo cáo. Bản phục hồi riêng cũng khớp số dòng đối chiếu. Q06 giữ phạm vi giao dịch đảo lịch sử.
+- Rà soát worktree cũ cho thấy thu quỹ và thu bắt buộc, công nợ, bảo vệ thao tác đang xử lý, lịch sử, backup/restore và bằng chứng Sprint đã có trong main hoặc có bản triển khai mới hơn. Bản vá bàn giao Sprint 2 và ghi chú trước BRS được lưu cùng snapshot ngoài dự án. Lịch sử năm nhánh cũ đã nằm trong main. Xóa worktree hoặc nhánh cần xác nhận của chủ repository.
 
 ## 07/12/2026 · P0.3 an toàn và phục hồi giao dịch
 

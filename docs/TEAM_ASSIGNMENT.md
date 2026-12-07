@@ -1,4 +1,17 @@
-# Phân công Sprint 2
+# Phân công bàn giao BlueMoon
+
+| Thành viên | Phạm vi | Kết quả bàn giao để review |
+| --- | --- | --- |
+| Yến | Team Lead, kiến trúc, backend, tích hợp và quản lý repository | Phiên bản ổn định trên `main`, review thay đổi liên quan kiến trúc và hợp đồng |
+| Uyên | Thiết kế DB, ERD, dữ liệu demo và script sinh dữ liệu, kiểm tra nhất quán, tối ưu DB, backup/restore và tài liệu | ERD khớp migration, script chạy riêng trên schema demo, kiểm tra khóa ngoại và tổng thu/công nợ, bằng chứng phục hồi. Nhánh `feat/database-demo`. |
+| Trúc | Frontend, UI/UX và Dashboard | Giao diện theo hai vai trò, kiểm tra màn hình và điều hướng theo hợp đồng API |
+| Thịnh | Testing, QA, bảo mật, CI/CD và deployment | Hồi quy có bằng chứng, kết quả kiểm tra phân quyền và quy trình build/deploy tái lập |
+
+Mỗi người tạo nhánh từ `main` mới nhất theo [README](../README.md), đồng bộ thường xuyên và gửi PR về `main`. Thống nhất trước khi sửa migration, route hoặc hợp đồng dùng chung. Người phụ trách review ghi kết quả kiểm thử theo AC và xác nhận đóng góp thực tế.
+
+Uyên chạy Flyway trên schema demo riêng với cấu hình trong README. Đối chiếu [mô hình dữ liệu](DATABASE.md) và thư mục `backend/src/main/resources/db/migration` trước khi thiết kế fixture. Giữ định danh giả lập, kiểm tra quan hệ căn–hộ–nhân khẩu và đối soát tổng khoản phải thu, số đã thu và công nợ. Dữ liệu demo và script sinh dữ liệu thuộc phạm vi nhánh của Uyên.
+
+## Lịch sử phân công Sprint 2
 
 | Thành viên | Nhánh và phạm vi | Các phần việc để review |
 | --- | --- | --- |

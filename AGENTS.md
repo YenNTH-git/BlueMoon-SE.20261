@@ -8,6 +8,9 @@
 
 ## Quản lý Git
 
+- Mỗi thành viên làm trên nhánh riêng tạo từ `origin/main` đã cập nhật. Đồng bộ bằng `git fetch origin` và `git merge origin/main` trước khi review. Khi sửa cùng route, hợp đồng API hay migration, thống nhất qua PR và chạy lại các AC liên quan. Xem [phân công hiện hành](docs/TEAM_ASSIGNMENT.md).
+- Chạy smoke có ghi dữ liệu trên MySQL kiểm thử cô lập. Dùng hai tài khoản theo [hướng dẫn MySQL](docs/DATABASE.md) và giữ nguyên migration đã phát hành.
+
 - Chia công việc thành các đơn vị nhỏ có ý nghĩa. Sau khi hoàn thành một chức năng, API, màn hình, migration, nhóm test, bản sửa lỗi hoặc tài liệu, kiểm tra chất lượng, commit và push GitHub. Một chức năng lớn có thể chia thành commit backend, frontend, kiểm thử và tài liệu.
 - Không gom cả Sprint vào một commit. Không tạo commit rỗng hoặc thay đổi vô nghĩa để tăng số lượng commit.
 - Dùng Conventional Commits với các loại `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`. Viết commit message bằng tiếng Anh, rõ ràng và đúng nội dung.

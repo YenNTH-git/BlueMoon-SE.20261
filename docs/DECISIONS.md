@@ -1,5 +1,16 @@
 # Quyết định và câu hỏi mở
 
+## Hồ sơ và vòng đời tài khoản P0.4
+
+- Giữ quyết định D03 và ma trận BRS. Luồng đăng ký/cấp tài khoản trong demo là ADMIN mở **Tài khoản thủ quỹ**, cấp tài khoản CASHIER và chuyển thông tin đăng nhập ban đầu qua kênh nội bộ được nhóm chọn. Thủ quỹ đăng nhập và đổi mật khẩu. Nhóm cần xác nhận cách diễn giải luồng đăng ký với giảng viên. P0.4 chưa triển khai tự đăng ký hoặc xác thực email.
+- Mỗi người sửa họ tên hiển thị và một trường liên hệ tùy chọn dùng email hoặc số điện thoại. ADMIN quản lý tên hiển thị và vòng đời tài khoản CASHIER. Chỉ chủ tài khoản sửa liên hệ. Tên đăng nhập, vai trò và ID tiếp tục là định danh ổn định.
+- Cập nhật hồ sơ giữ các phiên hiện hành. Đổi/reset mật khẩu, khóa và xóa mềm làm phiên cũ mất hiệu lực. Giữ ID tài khoản và mã thao tác giao dịch để chính thủ quỹ còn hoạt động tiếp tục đối soát sau khi đăng nhập lại.
+
+## Vận hành MySQL khi bàn giao
+
+- Dùng tài khoản ứng dụng và Flyway riêng trên từng schema local hoặc kiểm thử. Dùng `scripts/Setup-BlueMoonMySql.ps1` để sinh SQL thiết lập và cấp quyền, gồm quyền view cho V9–V10. Quy trình xử lý migration lỗi bắt đầu bằng backup và phục hồi thử.
+- Nhóm cần duyệt lịch backup, vị trí lưu và mục tiêu khôi phục trước khi lên lịch vận hành. Giữ quyết định Q06 cho giao dịch đảo lịch sử và tiếp tục đối soát số dư theo P0.3.
+
 ## Quy tắc phục hồi P0.3
 
 - Thao tác chưa xác định kết quả phải được đối soát theo đúng mã và tài khoản đã gửi. Kết quả không tìm thấy chưa chứng minh đã thất bại vì yêu cầu gửi trước có thể vẫn đang chạy.
