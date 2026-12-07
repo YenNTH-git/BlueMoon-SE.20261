@@ -1,6 +1,10 @@
 package vn.edu.hust.bluemoon.housing.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import org.springframework.transaction.annotation.Isolation;
+import vn.edu.hust.bluemoon.housing.repository.HouseholdRepository;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -31,11 +35,14 @@ public class ApartmentService {
     private final ApartmentRepository apartments;
     private final ResidentRepository residents;
     private final JdbcTemplate jdbc;
+    private final HouseholdRepository households;
 
-    public ApartmentService(ApartmentRepository apartments, ResidentRepository residents, JdbcTemplate jdbc) {
+    public ApartmentService(ApartmentRepository apartments, ResidentRepository residents, JdbcTemplate jdbc,
+            HouseholdRepository households) {
         this.apartments = apartments;
         this.residents = residents;
         this.jdbc = jdbc;
+        this.households = households;
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','CASHIER')")
@@ -52,6 +59,7 @@ public class ApartmentService {
                     builder.equal(household.get("apartment"), root),
                     builder.isNull(household.get("endedOn")),
                     builder.isNull(resident.get("deletedAt")),
+                    builder.notEqual(resident.get("effectiveStatus"), "DEPARTURE"),
                     builder.equal(resident.get("householdRole"), HouseholdRole.HEAD),
                     builder.like(resident.get("fullName"), term, '!'));
                 return builder.or(builder.like(root.get("code"), term, '!'),
@@ -82,7 +90,7 @@ public class ApartmentService {
 
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional
-    public Detail create(Create input) {
+    public Detail create(Create input, long actor) {
         String code = input.code().strip().toUpperCase(Locale.ROOT);
         var parts = APARTMENT_CODE.matcher(code);
         if (!parts.matches()) {
@@ -95,6 +103,7 @@ public class ApartmentService {
         int floor = Integer.parseInt(number.substring(0, number.length() - 2));
         try {
             var apartment = apartments.saveAndFlush(new Apartment(code, parts.group(1), floor, input.areaM2()));
+            audit(actor, "CREATE_APARTMENT", "APARTMENT", apartment.id());
             return new Detail(View.from(apartment, List.of()), "0", List.of());
         } catch (DataIntegrityViolationException exception) {
             throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_APARTMENT_CODE", "Mã căn hộ đã tồn tại.");
@@ -102,8 +111,8 @@ public class ApartmentService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @Transactional
-    public Detail update(long id, Update input) {
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Detail update(long id, Update input, long actor) {
         Apartment apartment = apartments.lockById(id).orElseThrow(ApartmentService::missing);
         long members = residents.countCurrentMembers(id);
         if (input.status() == Status.VACANT && members > 0) {
@@ -112,7 +121,18 @@ public class ApartmentService {
         if (input.status() == Status.OCCUPIED && members == 0) {
             throw new ApiException(HttpStatus.CONFLICT, "APARTMENT_HAS_NO_RESIDENTS", "Căn đang ở phải có nhân khẩu.");
         }
+        if (input.status() == Status.VACANT) {
+            households.findByApartmentIdAndEndedOnIsNull(id).ifPresent(household -> {
+                LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+                if (today.isBefore(household.startedOn())) {
+                    throw new ApiException(HttpStatus.CONFLICT, "HOUSEHOLD_REVIEW_REQUIRED", "Ngày bắt đầu của hộ nằm trong tương lai. Cần rà soát hồ sơ.");
+                }
+                household.end(today);
+                audit(actor, "END_HOUSEHOLD", "HOUSEHOLD", household.id());
+            });
+        }
         apartment.setStatus(input.status());
+        audit(actor, "UPDATE_APARTMENT_STATUS", "APARTMENT", id);
         return detailOf(apartment);
     }
 
@@ -127,6 +147,13 @@ public class ApartmentService {
             ) paid ON paid.charge_id = c.id WHERE c.apartment_id = ?
             """, BigDecimal.class, apartment.id());
         return new Detail(View.from(apartment, members), balance.toPlainString(), members);
+    }
+
+    private void audit(long actor, String action, String resource, long id) {
+        jdbc.update("""
+            INSERT INTO audit_events(actor_id,recorded_at,action,resource_type,resource_id)
+            VALUES (?,CURRENT_TIMESTAMP(6),?,?,?)
+            """, actor, action, resource, id);
     }
 
     static String like(String value) {

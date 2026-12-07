@@ -116,13 +116,17 @@ public class ReportingService {
               COUNT(CASE WHEN residency_type='TEMPORARY' THEN 1 END) AS temporary,
               COUNT(CASE WHEN verification_status='VERIFIED' THEN 1 END) AS verified,
               COUNT(CASE WHEN verification_status='PENDING' THEN 1 END) AS pending,
-              COUNT(CASE WHEN verification_status IS NULL THEN 1 END) AS unclassified
+              COUNT(CASE WHEN verification_status IS NULL THEN 1 END) AS unclassified,
+              COUNT(CASE WHEN s.effective_status='TEMP_STAY' THEN 1 END) AS temporaryStay,
+              COUNT(CASE WHEN s.effective_status='TEMP_ABSENCE' THEN 1 END) AS temporaryAbsence
             FROM residents r JOIN households h ON h.id=r.household_id
-            WHERE r.deleted_at IS NULL AND h.ended_on IS NULL
+              JOIN resident_effective_status s ON s.resident_id=r.id
+            WHERE r.deleted_at IS NULL AND h.ended_on IS NULL AND s.effective_status <> 'DEPARTURE'
             """);
         return new Residency(count(homes, "apartments"), count(homes, "occupied"), count(homes, "vacant"),
             count(homes, "review"), count(people, "residents"), count(people, "permanent"),
-            count(people, "temporary"), count(people, "verified"), count(people, "pending"), count(people, "unclassified"));
+            count(people, "temporary"), count(people, "verified"), count(people, "pending"), count(people, "unclassified"),
+            count(people, "temporaryStay"), count(people, "temporaryAbsence"));
     }
 
     @Transactional
@@ -151,9 +155,9 @@ public class ReportingService {
                 Residency data = residency();
                 csv.row("Phạm vi", "Căn và nhân khẩu hiện hành");
                 csv.row("Tổng căn", "Đang ở", "Trống", "Cần rà soát", "Nhân khẩu", "Thường trú", "Tạm trú",
-                    "Đã xác minh", "Chờ xác minh", "Thiếu dữ liệu xác minh");
+                    "Đã xác minh", "Chờ xác minh", "Thiếu dữ liệu xác minh", "Đợt tạm trú hiệu lực", "Đợt tạm vắng hiệu lực");
                 csv.row(data.apartments(), data.occupied(), data.vacant(), data.review(), data.residents(), data.permanent(),
-                    data.temporary(), data.verified(), data.pending(), data.unclassified());
+                    data.temporary(), data.verified(), data.pending(), data.unclassified(), data.temporaryStay(), data.temporaryAbsence());
             }
         }
         return csv;
@@ -206,7 +210,7 @@ public class ReportingService {
     public record FeeReport(Totals totals, PageResult<FeeRow> detail) {}
     public record Fund(String id, String title, String target, String received, long transactions, String status, LocalDate endOn) {}
     public record Residency(long apartments, long occupied, long vacant, long review, long residents, long permanent,
-        long temporary, long verified, long pending, long unclassified) {}
+        long temporary, long verified, long pending, long unclassified, long temporaryStay, long temporaryAbsence) {}
     public record AdminDashboard(String month, Residency residency, Totals fees, List<Monthly> monthly, long openFunds,
         List<TransactionHistoryService.PaymentRow> recent) {}
     public record CashierDashboard(LocalDate today, String feeToday, String contributionToday, long transactionCount,

@@ -1,6 +1,8 @@
 package vn.edu.hust.bluemoon.housing.controller;
 
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import vn.edu.hust.bluemoon.identity.service.AccountDetailsService.AccountPrincipal;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -41,12 +43,12 @@ public class ApartmentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Detail create(@Valid @RequestBody Create input) {
-        return apartments.create(input);
+    public Detail create(@Valid @RequestBody Create input, @AuthenticationPrincipal AccountPrincipal actor) {
+        return apartments.create(input, actor.id());
     }
 
     @PatchMapping("/{id}")
-    public Detail update(@PathVariable long id, @Valid @RequestBody Update input) {
-        return apartments.update(id, input);
+    public Detail update(@PathVariable long id, @Valid @RequestBody Update input, @AuthenticationPrincipal AccountPrincipal actor) {
+        return apartments.update(id, input, actor.id());
     }
 }

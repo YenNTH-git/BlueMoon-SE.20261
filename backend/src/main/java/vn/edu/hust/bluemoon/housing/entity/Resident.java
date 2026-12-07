@@ -3,6 +3,7 @@ package vn.edu.hust.bluemoon.housing.entity;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.Formula;
 
 @Entity
 @Table(name = "residents")
@@ -30,6 +31,8 @@ public class Resident {
     private Verification verificationStatus;
     private Instant deletedAt;
     private String currentStatus;
+    @Formula("(select s.effective_status from resident_effective_status s where s.resident_id = id)")
+    private String effectiveStatus;
 
     protected Resident() {}
 
@@ -46,6 +49,14 @@ public class Resident {
 
     public void verify() { verificationStatus = Verification.VERIFIED; }
     public void delete(Instant timestamp) { deletedAt = timestamp; }
+    public void updateProfile(String name, String phone, ResidencyType type) {
+        fullName = name;
+        this.phone = phone;
+        if (type != null) residencyType = type;
+    }
+    public void setRole(HouseholdRole role) { householdRole = role; }
+    public void setCurrentStatus(String status) { currentStatus = status; }
+    public String effectiveStatus() { return effectiveStatus == null ? currentStatus : effectiveStatus; }
     public Long id() { return id; }
     public Household household() { return household; }
     public String fullName() { return fullName; }

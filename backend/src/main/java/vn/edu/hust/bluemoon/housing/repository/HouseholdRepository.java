@@ -16,5 +16,11 @@ public interface HouseholdRepository extends JpaRepository<Household, Long>, Jpa
     @Query("select h from Household h where h.id = :id")
     Optional<Household> lockById(long id);
 
+    @Query("select h.apartment.id from Household h where h.id = :id")
+    Optional<Long> findApartmentId(long id);
+
+    @Query("select max(h.endedOn) from Household h where h.apartment.id = :apartmentId")
+    Optional<java.time.LocalDate> latestEnd(long apartmentId);
+
     Optional<Household> findByApartmentIdAndEndedOnIsNull(long apartmentId);
 }

@@ -15,21 +15,21 @@ public interface ResidentRepository extends JpaRepository<Resident, Long>, JpaSp
 
     @Query("""
         select r from Resident r join fetch r.household h join fetch h.apartment a
-        where a.id in :apartmentIds and h.endedOn is null and r.deletedAt is null order by r.id
+        where a.id in :apartmentIds and h.endedOn is null and r.deletedAt is null and r.effectiveStatus <> 'DEPARTURE' order by r.id
         """)
     List<Resident> currentMembers(List<Long> apartmentIds);
 
     @Query("""
         select count(r) from Resident r join r.household h
-        where h.apartment.id = :apartmentId and h.endedOn is null and r.deletedAt is null
+        where h.apartment.id = :apartmentId and h.endedOn is null and r.deletedAt is null and r.effectiveStatus <> 'DEPARTURE'
         """)
     long countCurrentMembers(long apartmentId);
 
     @Query("""
         select r from Resident r join fetch r.household h join fetch h.apartment
-        where r.id = :id and r.deletedAt is null and h.endedOn is null
+        where r.id = :id and r.deletedAt is null
         """)
-    Optional<Resident> findCurrent(long id);
+    Optional<Resident> findVisible(long id);
 
     @Query("""
         select h.apartment.id from Resident r join r.household h
@@ -43,4 +43,10 @@ public interface ResidentRepository extends JpaRepository<Resident, Long>, JpaSp
         where r.id = :id and r.deletedAt is null and h.endedOn is null
         """)
     Optional<Resident> lockCurrent(long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        select r from Resident r where r.id = :id and r.household.id = :householdId and r.deletedAt is null
+        """)
+    Optional<Resident> lockMember(long id, long householdId);
 }

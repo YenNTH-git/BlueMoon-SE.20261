@@ -1,5 +1,21 @@
 # Hợp đồng REST BlueMoon BRS 2.0
 
+## P0.1 · Hồ sơ hộ và biến động cư trú
+
+Các API dưới đây yêu cầu ADMIN. Hợp đồng đọc căn của ADMIN/CASHIER và hợp đồng ghi thanh toán tiếp tục áp dụng.
+
+| Phương thức và đường dẫn dưới `/api/v1` | Dữ liệu và hành vi |
+| --- | --- |
+| `GET /residents` | Nhận thêm `scope=CURRENT\|HISTORY\|ALL` (mặc định CURRENT), `currentStatus`, `householdId` và giữ các bộ lọc cũ. Dùng `page`, `size`. Trả thêm hộ, ngày kết thúc hộ và trạng thái hiệu lực theo giờ Việt Nam. |
+| `POST /residents` | Giữ đầu vào BRS, nhận thêm `householdLabel`, `householdStartedOn` cho hộ mới. Nếu không nhập ngày, ngày mở hộ là ngày vận hành hiện tại. Ngày mở hộ không phải sự kiện chuyển đến của cá nhân. |
+| `GET/PATCH /residents/{id}` | GET xem cả hồ sơ đã rời hộ. PATCH nhận `fullName, phone, residencyType` cho hồ sơ thuộc hộ chưa kết thúc. Dùng thao tác riêng để đổi chủ hộ hoặc ghi biến động. |
+| `GET /households`, `GET/PATCH /households/{id}` | Danh sách theo tên/mã căn, phân trang, lọc `active`. Chi tiết trả thời hạn và chủ hộ. PATCH nhận `label` khi hộ còn hiện hành. |
+| `PATCH /households/{id}/head` | Nhận `residentId` thuộc hộ hiện hành. Thay chủ hộ trong một giao dịch. |
+| `GET/POST /residents/{id}/residency-events` | GET trả `items,page,size,total,currentStatus`. POST nhận `type,startOn,endOn`, trả 201 và trạng thái hiện tại. Loại gồm ARRIVAL, DEPARTURE, TEMP_STAY, TEMP_ABSENCE. Đợt tạm bắt buộc ngày kết thúc. Khoảng không hợp lệ trả 400, chồng lấn hoặc sai thứ tự trả 409. |
+| `GET /residents/export` | CSV theo ít nhất một trong hai bộ lọc `apartmentCode` và `currentStatus`. Ghi audit bộ lọc/phạm vi trường. CSV không chứa điện thoại. |
+
+Xóa mềm là thao tác sửa sai hồ sơ. Chuyển đi tạo sự kiện lưu được và đọc lại sau khi đóng hộ. Chủ hộ và trạng thái căn được cập nhật cùng transaction. Báo cáo cư trú trả thêm `temporaryStay`, `temporaryAbsence` cho đợt đang hiệu lực. Khoản phải thu mới lưu tên chủ hộ tại thời điểm phát sinh. Khoản cũ tra đúng hộ gốc thông qua `charges.household_id`.
+
 Prefix `/api/v1`. Phiên Spring Security và CSRF bảo vệ các yêu cầu ghi. JSON dùng chuỗi cho tiền và ID. A là ADMIN, C là CASHIER.
 
 | Phạm vi | API hiện hành | Quyền và đầu vào chính |

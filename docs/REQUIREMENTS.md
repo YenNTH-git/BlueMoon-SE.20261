@@ -1,5 +1,13 @@
 # Yêu cầu BlueMoon v1
 
+## Phạm vi nghiệm thu P0.1
+
+- **US05-AC01/02**: tạo căn duy nhất, áp dụng quy tắc diện tích BRS, liên kết hộ khi thêm thành viên đầu tiên, từ chối mã trùng. Khi căn đổi hộ, giữ công nợ của hộ gốc.
+- **US06-AC01/02**: tạo, xem và sửa hồ sơ theo quyền. Kiểm tra lỗi theo trường bắt buộc và kiểm tra việc chuyển chủ hộ trong cùng hộ.
+- **US07-AC01/02**: ghi và xem bốn loại biến động. Tính theo thời hạn, chặn ngày sai và chồng lấn. Phân biệt chuyển đi với xóa mềm. Kiểm tra căn còn người, người cuối chuyển đi và hộ mới.
+- **US08-AC01/02**: kiểm tra CSV đã lọc, quyền ADMIN, tập trường và nhật ký xuất. Nghiệp vụ xác minh yêu cầu cơ quan nhận dữ liệu do BQT thực hiện theo quy trình nhóm duyệt.
+- **US09-AC01/02**: tìm theo mã căn, mã nhân khẩu hoặc tên và kiểm tra kết quả rỗng thật. Xem [tiến độ](PROGRESS.md) để biết phạm vi đã chạy.
+
 Bản hiện hành theo BRS FINAL 2.0. Xem [đối chiếu mã BRS](BRS_GAPS.md) và [quyết định](DECISIONS.md). Bảng workbook dưới đây giữ ưu tiên và trạng thái gốc để truy vết. Ví dụ US18 đề xuất hủy giao dịch ở backlog cũ, còn Q06 trong BRS loại thao tác đó.
 
 ## Nguồn và phạm vi

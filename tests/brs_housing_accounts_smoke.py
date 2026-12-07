@@ -73,7 +73,9 @@ def run(base, admin_login, admin_password):
     assert after_delete["balance"] == detail["balance"]
     admin.call(path, 409, "PATCH", {"status": "VACANT"})
     admin.call("/residents/" + member["id"], 204, "DELETE")
-    assert admin.call(path)["status"] == "OCCUPIED"
+    # P0.1 reconciles occupancy when the last incorrect profile is removed.
+    empty = admin.call(path)
+    assert empty["status"] == "VACANT" and empty["residentCount"] == 0
     assert admin.call(path, 200, "PATCH", {"status": "VACANT"})["residentCount"] == 0
     assert cashier.call(path)["status"] == "VACANT"
     assert admin.call("/residents?" + urlencode({"apartmentCode": code}))["total"] == 0

@@ -1,5 +1,15 @@
 # Thiết kế cơ sở dữ liệu v1
 
+## V9 · Biến động cư trú và hộ theo thời gian
+
+- V9 dùng lại bảng `residency_events` và tạo view `resident_effective_status` với `SQL SECURITY INVOKER`. View chọn sự kiện có hiệu lực theo ngày Việt Nam. Khi đợt tạm hết, trở về sự kiện đến/đi còn hiệu lực hoặc giá trị lịch sử ổn định nếu có. Giữ nguyên mọi bản ghi sự kiện V1–V8 và không tạo sự kiện lịch sử suy diễn.
+- Căn ghi “Đang ở” nhưng không còn thành viên hiệu lực được đưa về diện cần rà soát khi migrate. Thao tác xác nhận căn trống có audit. Sau thao tác chuyển đi hoặc xóa mềm người cuối mới, hộ đang mở được kết thúc và căn chuyển trống. Hộ tiếp theo được tạo với ID riêng.
+- Thay đổi hồ sơ/chủ hộ, ghi sự kiện và xác nhận trạng thái khóa căn trước khi thay đổi. Khóa ngoại V5 và khóa duy nhất V6 tiếp tục bảo vệ chủ hộ. Lập kỳ, danh sách căn và báo cáo dùng cùng nguồn trạng thái cư trú hiệu lực.
+- Cột `charges.head_name_snapshot` chỉ điền khi phát sinh khoản mới. Khoản và phiếu cũ giữ ID, tiền, mã chứng từ và hộ gốc. Khi nguồn chưa có tên lịch sử tại thời điểm lập khoản, không backfill tên theo hộ hiện tại.
+- Tài khoản Flyway cần thêm quyền `CREATE VIEW` trên schema BlueMoon. Tài khoản runtime cần `SELECT` view và các bảng nguồn. Khi dùng mysqldump, tài khoản sao lưu cần thêm `SHOW VIEW`. Tài khoản phục hồi thử cần quyền tạo view trong schema trống. Kiểm tra migration bằng schema riêng trước khi triển khai dữ liệu thật.
+
+Để lặp kiểm tra nâng cấp, trên schema thử dừng Flyway ở V5, tạo ADMIN mẫu `brs_admin`, nạp `tests/brs_legacy_fixture.sql` rồi `tests/p01_legacy_residency_fixture.sql`. Chạy backend bình thường đến V9 và gọi `python tests/p01_residency_smoke.py <URL-kiểm-thử> --legacy` với biến đăng nhập smoke.
+
 ## Migration BRS 2.0
 
 - V6 chuyển trạng thái tài khoản INACTIVE thành LOCKED, thêm DELETED và dấu xóa mềm. Giữ ID, lịch sử nhân khẩu và liên kết hộ. Căn cũ không xác định được tình trạng hiển thị “Cần rà soát”. Hồ sơ thiếu bằng chứng xác minh được đưa vào Chờ xác minh. Trường cá nhân chưa biết giữ trống.

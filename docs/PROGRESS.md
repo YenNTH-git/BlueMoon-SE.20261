@@ -1,5 +1,17 @@
 # Tiến độ BlueMoon
 
+
+## 07/12/2026 · P0.1 căn hộ, hộ gia đình và cư trú
+
+- Baseline `main` tại `83d740f`. Đối chiếu luồng cư trú trước BRS tại `b0351da`. Phạm vi là US05–US09 và tính nhất quán hồ sơ với phí. Thay đổi nằm ở backend `housing`, `SecurityConfig`, các service lập kỳ/khoản phải thu/báo cáo, migration V9 và frontend `Apartments`, `Households`, `Management`, `FinancialSummary`.
+- Bổ sung sửa chi tiết nhân khẩu, quản lý hộ và chủ hộ, bốn sự kiện cư trú, ngày hiệu lực, lịch sử/phân trang, CSV giới hạn trường và audit. Tách chuyển đi khỏi xóa mềm. Người cuối rời hộ làm căn chuyển trống. Hộ mới có ID riêng, khoản thu giữ hộ gốc và phiếu đã ghi. Phí mới lưu snapshot tên chủ hộ khi có nguồn.
+- Maven Wrapper biên dịch Java 17 và đóng gói thành công. Build Vite thành công từ bản sao source trong workspace với dependency riêng vì `frontend/node_modules` của worktree là junction tới thư mục bên ngoài vùng ghi. `git diff --check` và cú pháp script UI đạt.
+- MySQL 26.10 cô lập cổng 33319. Chạy V1–V9 trên schema sạch. Nâng cấp schema V5 có fixture BRS và hai sự kiện cũ lên V9. Kiểm tra trực tiếp giữ nguyên hai khoản thanh toán 250.000 đồng, hai mã phiếu, khoản phí 615.000 đồng còn dư 415.000 đồng và hai bản ghi cư trú. Giá trị cũ TEMP_ABSENCE đã hết hiệu lực trả ARRIVAL qua view. V1–V8 giữ nguyên. Flyway có cảnh báo phiên bản MySQL mới hơn phiên bản đã thử chính thức.
+- Smoke API P0.1 kiểm tra được tạo/sửa/xem, lệnh sai quyền, trường thiếu, tìm rỗng, chuyển chủ hộ, biến động và khoảng ngày sai/chồng lấn, đóng hộ khi người cuối rời đi, bỏ căn trống khi phát sinh, đổi hộ mà giữ nợ/phiếu, báo cáo và CSV. Kiểm tra SQL xác nhận audit có người ghi, thao tác và metadata xuất. Smoke BRS căn/tài khoản, biểu phí/kỳ, thanh toán/quỹ (gồm T26) và báo cáo chạy qua Vite proxy. T08 kiểm tra trạng thái VACANT tự đồng bộ sau xóa mềm hồ sơ cuối theo phạm vi P0.1.
+- Playwright/Edge qua Vite proxy đạt smoke UI BRS và smoke P0.1 ở viewport 390 × 844, gồm thêm căn, sửa hồ sơ, nhập ngày sai, lưu biến động, chọn chủ hộ, chuyển đi và tải CSV. Bản nghiệm thu tại http://127.0.0.1:15193 dùng schema riêng p01_demo với hồ sơ giả lập. Health trả UP cho API và DB.
+- Sao lưu schema nâng cấp bằng script hiện có và khôi phục vào p01_restore. Kiểm tra lại hai giao dịch 250.000 đồng, hai sự kiện và các bảng nguồn của view thuộc đúng schema được khôi phục.
+- Đối chiếu AC US05–US09 tại `REQUIREMENTS.md`. Các quy tắc đang chờ nhóm duyệt gồm tạm trú/vắng là trạng thái theo ngày, thứ tự sự kiện, lựa chọn chủ hộ và thời điểm chọn hộ khi phát sinh phí. Xem `DECISIONS.md`.
+
 ## 03/12/2026 · Kiểm thử BRS 2.0
 
 - Đã cập nhật ADMIN/CASHIER, căn và nhân khẩu, giá hiệu lực, kỳ thu và công nợ, thu từng khoản, quỹ tự đóng, giao dịch/phiếu, dashboard và báo cáo. Báo cáo và CSV đọc dữ liệu thực từ MySQL.

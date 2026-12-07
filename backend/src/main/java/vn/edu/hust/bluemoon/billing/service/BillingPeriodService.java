@@ -136,9 +136,13 @@ public class BillingPeriodService {
         if (fees.isEmpty()) warnings.add("Chưa có loại phí bắt buộc đang áp dụng.");
         var eligibleFees = fees.stream().filter(fee -> usableFee(fee, warnings)).toList();
         var homes = jdbc.queryForList("""
-            SELECT a.id,a.area_m2,h.id AS household_id FROM apartments a JOIN households h ON h.apartment_id=a.id
+            SELECT a.id,a.area_m2,h.id AS household_id,head.full_name AS head_name
+            FROM apartments a JOIN households h ON h.apartment_id=a.id
+            LEFT JOIN residents head ON head.id=h.head_resident_id AND head.deleted_at IS NULL
+              AND EXISTS (SELECT 1 FROM resident_effective_status hs WHERE hs.resident_id=head.id AND hs.effective_status <> 'DEPARTURE')
             WHERE a.occupancy_status='OCCUPIED' AND h.ended_on IS NULL AND EXISTS(
-              SELECT 1 FROM residents r WHERE r.household_id=h.id AND r.deleted_at IS NULL)
+              SELECT 1 FROM residents r JOIN resident_effective_status s ON s.resident_id=r.id
+              WHERE r.household_id=h.id AND r.deleted_at IS NULL AND s.effective_status <> 'DEPARTURE')
             ORDER BY a.id
             """);
         if (homes.isEmpty()) warnings.add("Không có căn đang ở đủ điều kiện phát sinh khoản thu.");
@@ -158,13 +162,13 @@ public class BillingPeriodService {
                 var amount = quantity.multiply(rate).setScale(0, RoundingMode.HALF_UP);
                 if (amount.precision() > 18) throw conflict("AMOUNT_TOO_LARGE", "Số tiền vượt giới hạn lưu trữ.");
                 batch.add(new Object[]{id, key.apartment(), home.get("household_id"), key.fee(),
-                    fee.get("rate_id"), area, quantity, rate, fee.get("name"), amount});
+                    fee.get("rate_id"), area, quantity, rate, fee.get("name"), amount, home.get("head_name")});
             }
         }
         if (!batch.isEmpty()) {
             jdbc.batchUpdate("""
                 INSERT INTO charges(period_id,apartment_id,household_id,fee_type_id,fee_rate_id,
-                  area_snapshot,quantity_snapshot,rate_snapshot,fee_name_snapshot,amount) VALUES (?,?,?,?,?,?,?,?,?,?)
+                  area_snapshot,quantity_snapshot,rate_snapshot,fee_name_snapshot,amount,head_name_snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?)
                 """, batch);
         }
         jdbc.update("UPDATE billing_periods SET generation_warnings=? WHERE id=?",

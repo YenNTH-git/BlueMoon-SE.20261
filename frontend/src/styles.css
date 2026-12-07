@@ -124,3 +124,5 @@ main{padding:clamp(16px,3.5vw,44px);max-width:1480px;margin:auto}
 .transaction-flag { display: block; margin-top: 5px; }
 .receipt dl { margin: 15px 0; }
 .receipt-signatures { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin: 25px 0 60px; }
+
+.residency-tabs { margin-bottom: 1rem; }

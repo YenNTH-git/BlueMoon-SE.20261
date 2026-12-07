@@ -1,5 +1,12 @@
 # Quyết định và câu hỏi mở
 
+## Quy tắc P0.1 chờ nhóm duyệt khi nghiệm thu
+
+- Giữ cách lập phí BRS theo hộ hiện hành tại thời điểm phát sinh và giá theo tháng kỳ. Tạm trú/tạm vắng thay đổi trạng thái theo ngày, còn trách nhiệm phí và liên kết hộ chỉ đổi khi ghi biến động chuyển đi. Khoản đã phát sinh giữ nguyên hộ, kể cả khi căn có hộ mới.
+- Ghi sự kiện tuần tự, từ ngày hộ bắt đầu đến hôm nay theo giờ Việt Nam. Khoảng tạm tính cả hai đầu. Không lập lịch trước hoặc sửa hồi tố sự kiện đã ghi. Hồ sơ mới chưa có sự kiện hiển thị Đã lập hồ sơ.
+- Khi người cuối rời đi hoặc hồ sơ cuối bị xóa mềm, kết thúc hộ và chuyển căn sang trống. Hộ đã kết thúc chỉ đọc. Nếu người cũ quay lại sau khi kết thúc hộ, tạo hồ sơ thuộc hộ mới. Khi chủ hộ rời đi trước các thành viên khác, quản trị chọn người thay thế. Người được thay vị trí chủ hộ chuyển về vai trò thành viên.
+- Xóa mềm dành cho hồ sơ sai và có audit riêng. Dữ liệu cũ mâu thuẫn được giữ để rà soát. ADMIN xuất danh sách cư trú với ít nhất một bộ lọc, tập trường giới hạn và nhật ký xuất.
+
 ## Quyết định áp dụng cho BRS 2.0
 
 - Áp dụng Q01–Q12. Kỳ chốt vẫn thu nợ, bỏ hạn nộp, giao dịch mới chỉ ghi thêm. Lịch sử đảo đã có được giữ.

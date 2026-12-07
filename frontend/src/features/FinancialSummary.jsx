@@ -24,5 +24,6 @@ export function ResidencySummary({ data }) {
     ['Căn cần rà soát', data.review], ['Nhân khẩu', data.residents], ['Thường trú', data.permanent],
     ['Tạm trú', data.temporary], ['Đã xác minh', data.verified], ['Chờ xác minh', data.pending],
     ['Thiếu thông tin xác minh', data.unclassified],
+    ['Đợt tạm trú hiệu lực', data.temporaryStay], ['Đợt tạm vắng hiệu lực', data.temporaryAbsence],
   ]} />;
 }

@@ -31,4 +31,6 @@ public class Household {
     public String label() { return label; }
     public LocalDate startedOn() { return startedOn; }
     public LocalDate endedOn() { return endedOn; }
+    public void end(LocalDate date) { endedOn = date; }
+    public void rename(String name) { label = name; }
 }

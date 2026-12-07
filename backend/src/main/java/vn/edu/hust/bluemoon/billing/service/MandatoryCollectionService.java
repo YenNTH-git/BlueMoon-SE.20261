@@ -23,13 +23,14 @@ public class MandatoryCollectionService {
           (SELECT 1 FROM payment_reversals r WHERE r.payment_id=p.id)
         """;
     private static final String CHARGES = """
-        SELECT c.id,a.code AS apartmentCode,bp.billing_month,c.fee_type_id, head.full_name AS headName,
+        SELECT c.id,a.code AS apartmentCode,bp.billing_month,c.fee_type_id, COALESCE(c.head_name_snapshot, head.full_name) AS headName,
           c.fee_name_snapshot AS feeName,c.amount, (%s) AS paid,
           c.rate_snapshot AS unitPrice,COALESCE(c.quantity_snapshot,c.area_snapshot) AS quantity
         FROM charges c JOIN apartments a ON a.id=c.apartment_id
         JOIN billing_periods bp ON bp.id=c.period_id JOIN fee_types f ON f.id=c.fee_type_id
-        LEFT JOIN households h ON h.apartment_id=a.id AND h.ended_on IS NULL
-        LEFT JOIN residents head ON head.id=h.head_resident_id AND head.deleted_at IS NULL
+        JOIN households h ON h.id=c.household_id
+        LEFT JOIN residents head ON head.id=h.head_resident_id AND h.ended_on IS NULL AND head.deleted_at IS NULL
+          AND EXISTS (SELECT 1 FROM resident_effective_status s WHERE s.resident_id=head.id AND s.effective_status <> 'DEPARTURE')
         WHERE f.nature='MANDATORY'
         """.formatted(EFFECTIVE_PAID);
     private static final String RESULT = """
