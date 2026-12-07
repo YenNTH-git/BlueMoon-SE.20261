@@ -1,5 +1,10 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · UI.6 giao dịch, đóng góp và báo cáo
+
+- Thống nhất bảng số tiền/giao dịch/quỹ, trạng thái giao dịch lịch sử, nhóm chọn báo cáo và bộ lọc/CSV. Đưa biểu mẫu ghi góp vào đầu vùng thao tác, giữ bước tra căn và xem lại.
+- Build và smoke Edge 390 × 844 fixture đạt, gồm tra căn/xem lại góp và điều hướng báo cáo. Lưu 35 ảnh tại `.local/ui-preview/ui-6/`. Smoke API thật qua Vite trên demo MySQL cô lập đạt đăng nhập và duyệt 12 route ADMIN, 7 route CASHIER, với thao tác nghiệp vụ chỉ đọc.
+
 ## 08/12/2026 · UI.5 biểu phí, kỳ thu và thu phí
 
 - Làm rõ đơn giá và trạng thái kỳ, tách số tổng theo kỳ, đưa căn/dư/thao tác vào đầu bảng khoản phải thu. Bước xem lại thu hiển thị số tiền, người nộp, phương thức, trạng thái và focus riêng. Panel phục hồi luôn hiển thị khi có mã chờ.

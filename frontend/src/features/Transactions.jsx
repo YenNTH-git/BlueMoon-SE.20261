@@ -1,43 +1,47 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { FileDown } from 'lucide-react';
 import useApiData from '../api/useApiData';
 import { MetricList, money } from './FinancialSummary';
+import { EmptyState, ErrorState, LoadingState, StatusBadge, TableRegion } from '../components/Surface';
 
 const received = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 const methods = { CASH: 'Tiền mặt', TRANSFER: 'Chuyển khoản' };
 
 export function PaymentTable({ items, actions }) {
-  if (!items.length) return <p>Chưa có giao dịch.</p>;
-  return <div className="table-scroll"><table>
+  if (!items.length) return <EmptyState>Chưa có giao dịch.</EmptyState>;
+  return <TableRegion label="Danh sách giao dịch"><table>
     <thead><tr>
-      {['Mã GD', 'Căn', 'Người nộp', 'Nội dung', 'Kỳ', 'Số tiền', 'Thời điểm', 'Phương thức', 'Người thu']
+      <th scope="col">Mã GD</th><th scope="col">Căn</th><th scope="col" className="numeric">Số tiền</th>
+      {actions && <th scope="col" className="action-cell">Thao tác</th>}
+      {['Người nộp', 'Nội dung', 'Kỳ', 'Thời điểm', 'Phương thức', 'Người thu']
         .map((label) => <th key={label} scope="col">{label}</th>)}
-      {actions && <th scope="col">Thao tác</th>}
     </tr></thead>
     <tbody>{items.map((row) => <tr key={row.id}>
-      <td>{row.receiptCode}{row.reversed && <small className="transaction-flag">Đã đảo trước BRS</small>}</td>
-      <td>{row.apartmentCode ?? '—'}</td><td>{row.payerName ?? '—'}</td>
-      <td>{row.content ?? '—'}</td><td>{row.month ?? '—'}</td><td>{money(row.amount)}</td>
+      <td className="identifier">{row.receiptCode}{row.reversed && <span className="transaction-flag"><StatusBadge>Đã đảo trước BRS</StatusBadge></span>}</td>
+      <td className="identifier">{row.apartmentCode ?? '—'}</td><td className="numeric">{money(row.amount)}</td>
+      {actions && <td className="action-cell">{actions(row)}</td>}
+      <td>{row.payerName ?? '—'}</td><td>{row.content ?? '—'}</td><td className="identifier">{row.month ?? '—'}</td>
       <td>{received.format(new Date(row.receivedAt))}</td><td>{methods[row.method] ?? '—'}</td>
-      <td>{row.collector ?? '—'}</td>{actions && <td>{actions(row)}</td>}
+      <td>{row.collector ?? '—'}</td>
     </tr>)}</tbody>
-  </table></div>;
+  </table></TableRegion>;
 }
 
 export function Pagination({ result, change }) {
   if (result.total <= result.size) return null;
-  return <div className="management-actions pagination">
+  return <nav className="management-actions pagination" aria-label="Phân trang kết quả">
     <button className="outline" onClick={() => change(result.page - 1)} disabled={result.page === 0}>Trang trước</button>
     <span>Trang {result.page + 1} / {Math.ceil(result.total / result.size)}</span>
     <button className="outline" onClick={() => change(result.page + 1)}
       disabled={(result.page + 1) * result.size >= result.total}>Trang sau</button>
-  </div>;
+  </nav>;
 }
 
 function Receipt({ id, close }) {
   const { data, error } = useApiData('/transactions/' + id + '/receipt');
   return <section className="management-form" aria-label="Phiếu thu">
-    {error ? <p className="notice" role="alert">{error}</p> : !data ? <p role="status">Đang tải phiếu thu…</p> :
+    {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải phiếu thu…</LoadingState> :
       <article className="billing-notice receipt">
         <h2>{data.reversed ? 'Bản lưu phiếu đã đảo' : data.chargeId ? 'Phiếu thu phí' : 'Phiếu thu đóng góp'}</h2>
         <dl>{[
@@ -60,7 +64,7 @@ function Detail({ id, isAdmin, close, showReceipt }) {
   const { data, error } = useApiData(`/transactions/${id}?page=${page}`);
   return <section className="management-form" aria-label="Chi tiết giao dịch">
     <h2>Chi tiết giao dịch</h2>
-    {error ? <p className="notice" role="alert">{error}</p> : !data ? <p role="status">Đang tải chi tiết…</p> : <>
+    {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải chi tiết…</LoadingState> : <>
       <PaymentTable items={[data.payment]} />
       {data.payment.note && <p>Ghi chú {data.payment.note}</p>}
       {data.charge && <MetricList entries={[
@@ -99,7 +103,7 @@ export default function Transactions({ isAdmin }) {
 
   return <section className="panel management">
     <div className="management-head"><div><h1>Giao dịch thu</h1><p>Lịch sử thu phí và đóng góp.</p></div>
-      <a className="outline" href={'/api/v1/transactions/export?' + new URLSearchParams(filters)}>Xuất CSV theo bộ lọc</a>
+      <a className="outline" href={'/api/v1/transactions/export?' + new URLSearchParams(filters)}><FileDown size={17} aria-hidden="true" />Xuất CSV theo bộ lọc</a>
     </div>
     {receipt && <Receipt id={receipt} key={receipt} close={() => setParams(transaction ? { transaction } : {})} />}
     {transaction && <Detail id={transaction} key={transaction} isAdmin={isAdmin} showReceipt={showReceipt} close={() => setParams({})} />}
@@ -110,7 +114,7 @@ export default function Transactions({ isAdmin }) {
       <label>Từ ngày<input type="date" name="from" /></label><label>Đến ngày<input type="date" name="to" /></label>
       <button className="outline">Tìm kiếm</button>
     </form>
-    {error ? <p className="notice" role="alert">{error}</p> : !data ? <p role="status">Đang tải giao dịch…</p> : <>
+    {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải giao dịch…</LoadingState> : <>
       <PaymentTable items={data.items} actions={(row) => <button className="outline" onClick={() => setParams({ transaction: row.id })}>Chi tiết</button>} />
       <Pagination result={data} change={setPage} />
     </>}

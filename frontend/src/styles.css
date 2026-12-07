@@ -284,6 +284,9 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 .recovery-panel .management-actions { margin-top: var(--space-3); }
 .billing-warning { padding: var(--space-3); margin-block: var(--space-3); background: var(--status-warning-bg); color: var(--status-warning-fg); border-radius: var(--radius-panel); }
 .billing-warning summary { cursor: pointer; font-weight: 600; }
+.view-selector { margin-bottom: var(--space-4); }
+.view-selector [aria-pressed="true"] { background: var(--status-info-bg); border-color: var(--action-primary); color: var(--status-info-fg); }
+.campaign-detail > .management { margin: var(--space-4) 0 0; }
 
 @media (max-width: 1199px) {
   :root { --gutter: var(--space-6); }

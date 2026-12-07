@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Management from '../components/Management';
 import ContributionForm from './ContributionForm';
 import { formatMoney, paymentMethods } from './PaymentForm';
 import { sessionAction } from '../api/client';
+import { ErrorState, StatusBadge } from '../components/Surface';
 
 const date = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 const number = new Intl.NumberFormat('vi-VN');
@@ -14,17 +15,19 @@ function formatPercent(value) {
   return number.format(BigInt(whole)) + (decimals ? ',' + decimals : '') + '%';
 }
 const columns = [
-  ['Tên quỹ', (row) => row.title], ['Mục đích', (row) => row.purpose],
+  ['Tên quỹ', (row) => row.title], ['Đã nhận', (row) => formatMoney(row.received), 'numeric'],
+  ['Trạng thái', (row) => <StatusBadge tone={row.status === 'OPEN' ? 'success' : 'neutral'}>
+    {row.status === 'OPEN' ? 'Đang mở' : 'Đã đóng'}</StatusBadge>],
+  ['Mục đích', (row) => row.purpose],
   ['Ngày tạo', (row) => row.createdAt ? date.format(new Date(row.createdAt)) : null],
-  ['Ngày kết thúc', (row) => row.endOn], ['Mục tiêu', (row) => formatMoney(row.target)],
-  ['Đã nhận', (row) => formatMoney(row.received)], ['Còn thiếu', (row) => formatMoney(row.remaining)],
-  ['Tỷ lệ', (row) => formatPercent(row.percent)],
-  ['Trạng thái', (row) => row.status === 'OPEN' ? 'Đang mở' : 'Đã đóng'],
+  ['Ngày kết thúc', (row) => row.endOn, 'identifier'], ['Mục tiêu', (row) => formatMoney(row.target), 'numeric'],
+  ['Còn thiếu', (row) => formatMoney(row.remaining), 'numeric'],
+  ['Tỷ lệ', (row) => formatPercent(row.percent), 'numeric'],
 ];
 const historyColumns = [
   ['Mã giao dịch', (row) => <Link to={'/giao-dich?transaction=' + row.id}>{row.receiptCode}</Link>],
-  ['Căn', (row) => row.apartmentCode], ['Người nộp', (row) => row.payerName],
-  ['Số tiền', (row) => formatMoney(row.amount)], ['Phương thức', (row) => paymentMethods[row.method]],
+  ['Căn', (row) => row.apartmentCode, 'identifier'], ['Người nộp', (row) => row.payerName],
+  ['Số tiền', (row) => formatMoney(row.amount), 'numeric'], ['Phương thức', (row) => paymentMethods[row.method]],
   ['Thời điểm', (row) => date.format(new Date(row.receivedAt))], ['Người ghi nhận', (row) => row.operator],
   ['Trạng thái', (row) => row.reversed ? 'Đã đảo (lịch sử)' : 'Đã thu'],
 ];
@@ -42,6 +45,7 @@ export default function Campaigns({ isAdmin }) {
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
   const [closed, setClosed] = useState(false);
+  const contributionTrigger = useRef(null);
 
   async function close(row) {
     if (!window.confirm('Xác nhận đóng quỹ ' + row.title + '? Quỹ đã đóng sẽ không mở lại.')) return;
@@ -61,29 +65,32 @@ export default function Campaigns({ isAdmin }) {
   }
 
   return <>
-    {error && <p className="notice" role="alert">{error}</p>}
+    {error && <ErrorState>{error}</ErrorState>}
     {closed && <p className="success" role="status">Đã đóng quỹ đóng góp.</p>}
+    {campaign && <ContributionForm key={campaign.id} campaign={campaign}
+      onSaved={() => setVersion((value) => value + 1)} onClose={() => {
+        setCampaign(null);
+        requestAnimationFrame(() => contributionTrigger.current?.focus());
+      }} />}
     <Management refreshKey={version} title="Đóng góp" description="Theo dõi quỹ và các khoản đóng góp tự nguyện."
-      endpoint="/campaigns" columns={columns} fields={fields} createOnly readOnly={!isAdmin}
+      endpoint="/campaigns" columns={columns} fields={fields} createOnly readOnly={!isAdmin} actionIndex={2}
       actions={(row) => <>
         <button className="outline" disabled={!!campaign} onClick={() => setDetails(row)}>Chi tiết</button>
         {row.status === 'OPEN' && isAdmin && <button className="outline" disabled={busy}
           onClick={() => close(row)}>Đóng quỹ</button>}
-        {!isAdmin && !!row.collectible && <button className="outline" disabled={!!campaign}
-          onClick={() => { setCampaign(row); setDetails(null); }}>Ghi tiền góp</button>}
+        {!isAdmin && !!row.collectible && <button className="primary" disabled={!!campaign}
+          onClick={(event) => { contributionTrigger.current = event.currentTarget; setCampaign(row); setDetails(null); }}>Ghi tiền góp</button>}
       </>} />
-    {details && <section className="panel management">
+    {details && <section className="panel management campaign-detail">
       <h2>{details.title}</h2>
-      <dl>{columns.slice(1).map(([label, read]) =>
+      <dl className="payment-facts">{columns.slice(1).map(([label, read]) =>
         <div key={label}><dt>{label}</dt><dd>{read(details) ?? '—'}</dd></div>)}</dl>
       {details.status === 'OPEN' && !details.collectible &&
         <p className="notice">Quỹ cũ thiếu dữ liệu bắt buộc để ghi nhận góp.</p>}
       {details.closedAt && <p>Thời điểm đóng {date.format(new Date(details.closedAt))}</p>}
       <button className="outline" onClick={() => setDetails(null)}>Đóng chi tiết</button>
-      <Management title="Lịch sử đóng góp" description={details.title}
+      <Management title="Lịch sử đóng góp" heading="h3" description={details.title}
         endpoint={'/campaigns/' + details.id + '/payments'} columns={historyColumns} readOnly />
     </section>}
-    {campaign && <ContributionForm key={campaign.id} campaign={campaign}
-      onSaved={() => setVersion((value) => value + 1)} onClose={() => setCampaign(null)} />}
   </>;
 }
