@@ -140,3 +140,14 @@ main{padding:clamp(16px,3.5vw,44px);max-width:1480px;margin:auto}
   .period-fee-notice td, .period-fee-notice th { padding: 5px; }
   .period-fee-notice tr { break-inside: avoid; }
 }
+
+.password-field { display: grid; gap: 5px; min-width: 0; }
+.password-control { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+.password-control input { flex: 1; min-width: 0; width: 100%; }
+.password-field label { display: block; }
+.account-header-actions { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.account-header-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-profile dd { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .account-header-name { display: none; }
+}

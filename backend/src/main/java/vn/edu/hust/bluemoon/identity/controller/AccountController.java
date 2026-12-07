@@ -35,21 +35,36 @@ public class AccountController {
         return accounts.create(input, actor);
     }
 
+    @GetMapping("/accounts/{id}")
+    public View detail(@PathVariable long id) {
+        return accounts.detail(id);
+    }
+
     @PatchMapping("/accounts/{id}")
-    public View update(@PathVariable long id, @Valid @RequestBody Update input) {
-        return accounts.update(id, input);
+    public View update(@PathVariable long id, @Valid @RequestBody Update input, @AuthenticationPrincipal AccountPrincipal actor) {
+        return accounts.update(id, input, actor);
     }
 
     @DeleteMapping("/accounts/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable long id) {
-        accounts.delete(id);
+    public void delete(@PathVariable long id, @AuthenticationPrincipal AccountPrincipal actor) {
+        accounts.delete(id, actor);
     }
 
     @PostMapping("/accounts/{id}/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void resetPassword(@PathVariable long id, @Valid @RequestBody PasswordReset input) {
-        accounts.resetPassword(id, input);
+    public void resetPassword(@PathVariable long id, @Valid @RequestBody PasswordReset input, @AuthenticationPrincipal AccountPrincipal actor) {
+        accounts.resetPassword(id, input, actor);
+    }
+
+    @GetMapping("/me")
+    public Profile profile(@AuthenticationPrincipal AccountPrincipal actor) {
+        return accounts.profile(actor);
+    }
+
+    @PatchMapping("/me")
+    public Profile updateProfile(@Valid @RequestBody ProfileUpdate input, @AuthenticationPrincipal AccountPrincipal actor) {
+        return accounts.updateProfile(actor, input);
     }
 
     @PostMapping("/me/password")

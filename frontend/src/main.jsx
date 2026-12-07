@@ -4,6 +4,8 @@ import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Login from './features/Login';
 import Accounts from './features/Accounts';
+import AccountProfile from './features/AccountProfile';
+import AccountPassword from './features/AccountPassword';
 import Campaigns from './features/Campaigns';
 import Apartments from './features/Apartments';
 import Households from './features/Households';
@@ -65,7 +67,10 @@ function App() {
         <Route index element={protectedPage(<Overview isAdmin={isAdmin} />)} />
         <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} />} />
         <Route path="/dong-gop" element={protectedPage(<Campaigns isAdmin={isAdmin} />)} />
-        <Route path="/tai-khoan" element={protectedPage(<Accounts isAdmin={isAdmin} onPasswordChanged={passwordChanged} />)} />
+        <Route path="/ho-so" element={protectedPage(<AccountProfile onProfileUpdated={(profile) =>
+          setSession((current) => current?.accountId === profile.accountId ? profile : current)} />)} />
+        <Route path="/doi-mat-khau" element={protectedPage(<AccountPassword onPasswordChanged={passwordChanged} />)} />
+        <Route path="/tai-khoan" element={protectedPage(isAdmin ? <Accounts /> : <Navigate to="/ho-so" replace />)} />
         <Route path="/can-ho" element={protectedPage(<Apartments isAdmin={isAdmin} />)} />
         <Route path="/nhan-khau" element={protectedPage(<Households />, true)} />
         <Route path="/danh-muc-phi" element={protectedPage(<FeeTypes />, true)} />

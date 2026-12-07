@@ -1,5 +1,9 @@
 # Yêu cầu BlueMoon v1
 
+## Phạm vi nghiệm thu P0.4
+
+P0.4 đối chiếu US01–US04 và TS01. ADMIN cấp tài khoản CASHIER theo D03. Hồ sơ cá nhân giới hạn ở tên hiển thị và liên hệ tùy chọn. Đổi/reset mật khẩu, khóa và xóa mềm vô hiệu hóa phiên cũ. Ưu tiên backlog và trạng thái duyệt của nhóm theo bảng truy vết bên dưới. Xem [quyết định và câu hỏi mở](DECISIONS.md).
+
 ## Phạm vi nghiệm thu P0.3
 
 - **US15–US17, US20** Kiểm tra thu từng phần và thu đủ, tra cứu trạng thái, nhất quán số tiền ở khoản/kỳ/dashboard/báo cáo, phiếu và công nợ theo hộ. Giao dịch đã đảo chỉ còn giá trị lịch sử.

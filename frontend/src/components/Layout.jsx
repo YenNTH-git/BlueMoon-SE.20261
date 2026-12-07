@@ -45,7 +45,7 @@ export default function Layout({ session, onLogout }) {
           <span className="breadcrumb">Không gian quản trị</span>
           <span className="breadcrumb">/</span><strong>{title}</strong>
         </div>
-        {session ? <button className="outline" onClick={onLogout}><LogOut size={17} /> Đăng xuất</button>
+        {session ? <div className="account-header-actions"><Link className="account-header-name" to="/ho-so">{session.displayName}</Link><button className="outline" onClick={onLogout}><LogOut size={17} /> Đăng xuất</button></div>
           : <Link className="outline" to="/dang-nhap"><LogIn size={17} /> Đăng nhập</Link>}
       </header>
       <main id="main-content"><PendingPaymentPanel /><Outlet /></main>

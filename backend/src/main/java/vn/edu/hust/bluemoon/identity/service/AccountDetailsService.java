@@ -24,21 +24,15 @@ public class AccountDetailsService implements UserDetailsService {
     public static final class AccountPrincipal extends User {
         private final long id;
         private final long revision;
-        private final String displayName;
-        private final String contact;
 
         AccountPrincipal(Account account) {
             super(account.login(), account.passwordHash(), account.isActive(), true, true, true,
                 AuthorityUtils.createAuthorityList("ROLE_" + account.role().name()));
             id = account.id();
             revision = account.authRevision();
-            displayName = account.displayName();
-            contact = account.contact();
         }
 
         public long id() { return id; }
         public long revision() { return revision; }
-        public String displayName() { return displayName; }
-        public String contact() { return contact; }
     }
 }

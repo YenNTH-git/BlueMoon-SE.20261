@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Building2, UsersRound, ReceiptText, CalendarDays,
-  HandCoins, HeartHandshake, ChartNoAxesColumnIncreasing, ShieldCheck, ListChecks,
+  HandCoins, HeartHandshake, ChartNoAxesColumnIncreasing, ShieldCheck, ListChecks, UserRound, KeyRound,
 } from 'lucide-react';
 
 export const overview = { path: '/', label: 'Tổng quan', icon: LayoutDashboard };
@@ -18,7 +18,9 @@ export const groups = [
     { path: '/bao-cao', ready: true, adminOnly: true, label: 'Báo cáo', icon: ChartNoAxesColumnIncreasing, detail: 'Thống kê phí, quyên góp và cư trú.' },
   ] },
   { title: 'HỆ THỐNG', modules: [
-    { path: '/tai-khoan', ready: true, label: 'Tài khoản', icon: ShieldCheck, sprint: 1, detail: 'Xem thông tin và đổi mật khẩu.' },
+    { path: '/ho-so', ready: true, label: 'Hồ sơ cá nhân', icon: UserRound, detail: 'Xem và cập nhật thông tin cá nhân.' },
+    { path: '/doi-mat-khau', ready: true, label: 'Đổi mật khẩu', icon: KeyRound, detail: 'Thay đổi mật khẩu đăng nhập.' },
+    { path: '/tai-khoan', ready: true, adminOnly: true, label: 'Tài khoản thủ quỹ', icon: ShieldCheck, detail: 'Cấp và quản lý tài khoản thủ quỹ.' },
   ] },
 ];
 

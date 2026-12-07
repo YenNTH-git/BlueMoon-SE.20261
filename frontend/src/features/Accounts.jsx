@@ -1,63 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Management, { Field } from '../components/Management';
-import { api, sessionAction } from '../api/client';
+import { sessionAction } from '../api/client';
+import { confirmNewPassword, newPassword, confirmPassword } from './AccountPassword';
 
 const statuses = [['ACTIVE', 'Hoạt động'], ['LOCKED', 'Đã khóa'], ['DELETED', 'Đã xóa']];
-const labelOf = (status) => statuses.find(([key]) => key === status)?.[1] ?? status;
+const accountStatusLabel = (status) => statuses.find(([key]) => key === status)?.[1] ?? status;
 const columns = [
   ['Tên đăng nhập', (row) => row.login],
   ['Tên hiển thị', (row) => row.displayName],
-  ['Trạng thái', (row) => labelOf(row.status)],
+  ['Trạng thái', (row) => accountStatusLabel(row.status)],
 ];
 const filters = [
   { name: 'search', label: 'Tên đăng nhập hoặc tên hiển thị' },
   { name: 'status', label: 'Trạng thái', options: [['', 'Tất cả'], ...statuses] },
 ];
-const password = { type: 'password', required: true };
-const newPassword = { ...password, name: 'newPassword', label: 'Mật khẩu mới', minLength: 8, maxLength: 72 };
-const confirmPassword = { ...newPassword, name: 'confirmPassword', label: 'Nhập lại mật khẩu mới' };
-const accountFields = () => [
+const displayName = { name: 'displayName', label: 'Họ tên hiển thị', required: true, maxLength: 150 };
+const accountFields = (row) => row.id ? [displayName] : [
   { name: 'login', label: 'Tên đăng nhập', required: true, pattern: '[A-Za-z0-9._\\-]{3,120}' },
-  { name: 'displayName', label: 'Tên hiển thị', required: true, maxLength: 150 },
+  displayName,
   { ...newPassword, name: 'initialPassword', label: 'Mật khẩu ban đầu' },
 ];
+const accountDetail = [...columns, ['Vai trò', () => 'Thủ quỹ'],
+  ['ID người cấp tài khoản', (row) => row.createdBy]];
 
-export default function Accounts({ isAdmin, onPasswordChanged }) {
-  const [me, setMe] = useState(null);
-  const [profileError, setProfileError] = useState('');
-  const [error, setError] = useState('');
+export default function Accounts() {
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
   const [reset, setReset] = useState(null);
   const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    api('/me', { signal: controller.signal }).then(setMe).catch((problem) => {
-      if (problem.name !== 'AbortError') setProfileError(problem.message);
-    });
-    return () => controller.abort();
-  }, []);
-
-  async function changePassword(event) {
-    event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    if (values.newPassword !== values.confirmPassword) {
-      setError('Nhập lại mật khẩu mới chưa khớp.');
-      return;
-    }
-    if (!window.confirm('Đổi mật khẩu và đăng nhập lại?')) return;
-    setError('');
-    setBusy(true);
-    try {
-      await sessionAction('/me/password', values);
-      onPasswordChanged();
-    } catch (problem) {
-      setError(problem.message);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function update(row, remove) {
     const nextStatus = row.status === 'ACTIVE' ? 'LOCKED' : 'ACTIVE';
@@ -85,8 +55,9 @@ export default function Accounts({ isAdmin, onPasswordChanged }) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
     setNotice(null);
-    if (values.newPassword !== values.confirmPassword) {
-      setNotice({ message: 'Nhập lại mật khẩu mới chưa khớp.', error: true });
+    const validationError = confirmNewPassword(values);
+    if (validationError) {
+      setNotice({ message: validationError, error: true });
       return;
     }
     if (!window.confirm('Xác nhận đặt lại mật khẩu của ' + reset.login + '?')) return;
@@ -104,13 +75,14 @@ export default function Accounts({ isAdmin, onPasswordChanged }) {
 
   return <>
     {notice && <p className={notice.error ? 'notice' : 'success'} role={notice.error ? 'alert' : 'status'}>{notice.message}</p>}
-    {isAdmin && <Management key={version} title="Tài khoản thủ quỹ" description="Cấp tài khoản và quản lý truy cập của thủ quỹ."
-      endpoint="/accounts" columns={columns} filters={filters} fields={accountFields} createOnly
+    <Management refreshKey={version} title="Tài khoản thủ quỹ" description="Cấp tài khoản nội bộ và quản lý quyền truy cập của thủ quỹ."
+      endpoint="/accounts" columns={columns} filters={filters} fields={accountFields} detail={accountDetail}
+      canEdit={(row) => row.status !== 'DELETED'}
       actions={(row) => row.status === 'DELETED' ? null : <>
         <button className="outline" disabled={busy} onClick={() => update(row, false)}>{row.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa'}</button>
         <button className="outline" disabled={busy} onClick={() => { setReset(row); setNotice(null); }}>Đặt lại mật khẩu</button>
         <button className="outline" disabled={busy} onClick={() => update(row, true)}>Xóa</button>
-      </>} />}
+      </>} />
     {reset && <section className="panel management">
       <h2>Đặt lại mật khẩu · {reset.login}</h2>
       <form className="management-form" key={reset.id} onSubmit={resetPassword}>
@@ -124,24 +96,5 @@ export default function Accounts({ isAdmin, onPasswordChanged }) {
         </div>
       </form>
     </section>}
-    <section className="panel management">
-      <h2>Tài khoản cá nhân</h2>
-      {me ? <dl>
-        <div><dt>Tên đăng nhập</dt><dd>{me.login}</dd></div>
-        <div><dt>Tên hiển thị</dt><dd>{me.displayName ?? '—'}</dd></div>
-        <div><dt>Vai trò</dt><dd>{isAdmin ? 'Quản trị' : 'Thủ quỹ'}</dd></div>
-        {me.contact && <div><dt>Liên hệ</dt><dd>{me.contact}</dd></div>}
-      </dl> : profileError ? <p className="notice" role="alert">{profileError}</p> : <p role="status">Đang tải tài khoản…</p>}
-      <form className="management-form" onSubmit={changePassword}>
-        <h3>Đổi mật khẩu</h3>
-        <div className="management-fields">
-          <Field field={{ ...password, name: 'currentPassword', label: 'Mật khẩu hiện tại', maxLength: 256 }} />
-          <Field field={newPassword} />
-          <Field field={confirmPassword} />
-        </div>
-        {error && <p className="notice" role="alert">{error}</p>}
-        <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Đổi mật khẩu'}</button>
-      </form>
-    </section>
   </>;
 }

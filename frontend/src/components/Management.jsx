@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { api, sessionAction } from '../api/client';
 
 export default function Management({ title, description, endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input }) {
@@ -119,11 +119,29 @@ export default function Management({ title, description, endpoint, filters = [],
 }
 
 export function Field({ field, value, error }) {
-  const { name, label, options, type = 'text', required, min, maxLength, minLength, step, pattern } = field;
+  const { name, label, options, type = 'text', required, min, maxLength, minLength, step, pattern, autoComplete, maxBytes } = field;
+  const inputId = useId();
+  const [visible, setVisible] = useState(false);
   const control = { name, required, defaultValue: value ?? field.defaultValue ?? '', 'aria-invalid': error ? true : undefined };
+  if (type === 'password') return <div className="password-field">
+    <label htmlFor={inputId}>{label}</label>
+    <div className="password-control">
+      <input id={inputId} {...control} type={visible ? 'text' : 'password'} maxLength={maxLength}
+        minLength={minLength} autoComplete={autoComplete} onChange={(event) => {
+          const input = event.currentTarget;
+          input.setCustomValidity(maxBytes && new TextEncoder().encode(input.value).length > maxBytes
+            ? 'Mật khẩu tối đa ' + maxBytes + ' byte UTF-8.' : '');
+        }} />
+      <button type="button" className="outline" aria-controls={inputId}
+        aria-label={(visible ? 'Ẩn ' : 'Hiện ') + label.toLowerCase()} onClick={() => setVisible((value) => !value)}>
+        {visible ? 'Ẩn' : 'Hiện'}
+      </button>
+    </div>
+    {error && <small role="alert">{error}</small>}
+  </div>;
   return <label><span>{label}</span>
     {options ? <select {...control}>{options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select>
-      : <input {...control} type={type} min={min} maxLength={maxLength} minLength={minLength} step={step} pattern={pattern} />}
+      : <input {...control} type={type} min={min} maxLength={maxLength} minLength={minLength} step={step} pattern={pattern} autoComplete={autoComplete} />}
     {error && <small role="alert">{error}</small>}
   </label>;
 }

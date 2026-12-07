@@ -1,5 +1,12 @@
 # Hợp đồng REST BlueMoon BRS 2.0
 
+## P0.4 · Hồ sơ và vòng đời tài khoản
+
+- `GET /me` và đăng nhập trả `accountId, login, displayName, contact, role, status, authorities`. `PATCH /me` nhận `displayName` và/hoặc `contact` (email hoặc số điện thoại). Bỏ trường để giữ giá trị cũ, gửi `contact: null` để xóa liên hệ. Trường ngoài hợp đồng trả 400.
+- ADMIN tra cứu CASHIER qua `GET /accounts?search=...&status=...&page=...&size=...` và `GET /accounts/{id}`. `PATCH /accounts/{id}` nhận tên hiển thị hoặc trạng thái ACTIVE/LOCKED. `DELETE /accounts/{id}` xóa mềm và giữ giao dịch lịch sử. Các thao tác quản lý ghi audit, gồm người thực hiện và ID tài khoản đích.
+- `POST /me/password` cần `currentPassword, newPassword, confirmPassword`. `POST /accounts/{id}/password` do ADMIN thực hiện, cần `newPassword, confirmPassword`. Mật khẩu mới có tối thiểu 8 ký tự và tối đa 72 byte UTF-8. Hai API trả 204 khi thành công.
+- Đổi hoặc reset mật khẩu, khóa và xóa mềm vô hiệu hóa phiên cũ ở lần yêu cầu tiếp theo. Cập nhật hồ sơ giữ nguyên phiên. Logout cần CSRF và kết thúc phiên hiện tại. Client lấy CSRF mới khi bắt đầu phiên.
+
 ## P0.3 · Phục hồi ghi thu theo UUID
 
 - Hai API ghi thu tiếp tục nhận `Idempotency-Key` dạng UUID. Trả 201 khi ghi mới và 200 khi gửi lại cùng nội dung và cùng người ghi. Dùng lại mã với dữ liệu, mục đích thu hoặc tài khoản khác trả 409. Khi gửi từ UI, `X-Payment-Account` giúp phát hiện phiên đã đổi tài khoản trước lúc yêu cầu ghi đến máy chủ.
@@ -35,8 +42,8 @@ Prefix `/api/v1`. Phiên Spring Security và CSRF bảo vệ các yêu cầu ghi
 
 | Phạm vi | API hiện hành | Quyền và đầu vào chính |
 | --- | --- | --- |
-| Phiên và cá nhân | `GET /health`, `GET /auth/csrf`, `POST /auth/login`, `POST /auth/logout`, `GET /me`, `POST /me/password` | Role từ server. Đổi mật khẩu cá nhân với `currentPassword, newPassword, confirmPassword`. |
-| Tài khoản | `GET/POST /accounts`, `PATCH/DELETE /accounts/{id}`, `POST /accounts/{id}/password` | A quản lý CASHIER. Tạo với `login, displayName, initialPassword`; đổi ACTIVE/LOCKED; reset hoặc xóa mềm. |
+| Phiên và cá nhân | `GET /health`, `GET /auth/csrf`, `POST /auth/login`, `POST /auth/logout`, `GET/PATCH /me`, `POST /me/password` | Role từ server. Đổi mật khẩu cá nhân với `currentPassword, newPassword, confirmPassword`. |
+| Tài khoản | `GET/POST /accounts`, `GET/PATCH/DELETE /accounts/{id}`, `POST /accounts/{id}/password` | A quản lý CASHIER. Tạo với `login, displayName, initialPassword`; đổi ACTIVE/LOCKED; reset hoặc xóa mềm. |
 | Căn | `GET/POST /apartments`, `GET/PATCH /apartments/{id}` | A,C đọc danh sách và chi tiết chung. A thêm `code, areaM2` hoặc đổi `status`. |
 | Nhân khẩu | `GET/POST /residents`, `GET/DELETE /residents/{id}`, `POST /residents/{id}/verify`, `GET /apartments/options` | A. Thêm với `apartmentCode, fullName, phone, role, residencyType`. |
 | Phí | `GET/POST /fee-types`, `GET/PATCH /fee-types/{id}`, `GET/POST /fee-types/{id}/rates` | A. Thêm phí với `name, description, unit, calculationType, unitPrice, effectiveMonth`. Thêm giá với `unitPrice, effectiveMonth, reason`. |

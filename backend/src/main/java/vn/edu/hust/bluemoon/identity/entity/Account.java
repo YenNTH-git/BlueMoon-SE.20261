@@ -54,6 +54,9 @@ public class Account {
         authRevision++;
     }
 
+    public void rename(String name) { displayName = name; }
+    public void setContact(String value) { contact = value; }
+
     public Long id() { return id; }
     public String login() { return login; }
     public String passwordHash() { return passwordHash; }
