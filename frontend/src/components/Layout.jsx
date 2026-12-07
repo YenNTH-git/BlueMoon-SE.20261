@@ -62,6 +62,12 @@ export default function Layout({ session, onLogout }) {
     <a className="skip-link" href="#main-content">Đến nội dung chính</a>
     <aside className="sidebar"><SidebarContent session={session} /></aside>
     <dialog ref={drawer} id="sidebar" className="navigation-drawer" aria-label="Điều hướng BlueMoon"
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) drawer.current.close();
+      }}
       onClose={() => {
         setOpen(false);
         if (document.activeElement === document.body) menu.current?.focus();

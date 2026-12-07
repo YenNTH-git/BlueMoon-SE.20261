@@ -1,9 +1,9 @@
 # Quyết định và câu hỏi mở
 
-## UI.1 · Đề xuất chờ duyệt
+## UI.1–UI.8 · Quyết định về giao diện
 
-- Dùng Enterprise Management làm cấu trúc, bề mặt gọn theo Minimal SaaS và trình bày số theo Fintech. Đề xuất triển khai với React/Vite/JSX/CSS và Lucide hiện có. Phạm vi, token và các lựa chọn thị giác chờ chủ dự án duyệt. [Design System](DESIGN_SYSTEM.md) · [Audit](UI_UX_AUDIT.md)
-- Xác nhận tại nghiệm thu UI.2/UI.5 cách đưa cột căn, dư nợ và nút thu vào tầm thao tác mobile, cùng cách chuyển focus đến bước xem lại. Giữ nguyên dữ liệu bảng, thao tác xác nhận và API hiện hành. [Kế hoạch](UI_IMPLEMENTATION_PLAN.md)
+- Chủ dự án duyệt Enterprise Management làm cấu trúc, bề mặt gọn theo Minimal SaaS và trình bày số theo Fintech. Triển khai với React/Vite/JSX/CSS và Lucide hiện có. [Design System](DESIGN_SYSTEM.md) · [Audit](UI_UX_AUDIT.md)
+- Trên Khoản phải thu, hiển thị căn, dư nợ và thao tác ở đầu bảng. Giữ các cột đầy đủ trong vùng cuộn ngang có tên và nhận focus. Đặt form thu trước danh sách sau khi chọn và chuyển focus đến bước xem lại. Chủ dự án sẽ nghiệm thu cách thao tác trên thiết bị thực. [Tiêu chí UI](UI_ACCEPTANCE_CRITERIA.md)
 
 ## Hồ sơ và vòng đời tài khoản P0.4
 

@@ -163,6 +163,7 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 .management-filters, .management-form, .pagination { margin-block: var(--space-4); }
 .management-filters { align-items: end; padding: var(--space-3); border-radius: var(--radius-panel); background: var(--surface-subtle); }
 .management-filters > .field, .management-filters > label { flex: 1 1 9rem; max-width: 20rem; min-width: 0; }
+.management-filters > :is(.field, label):has(input[type="month"]) { flex-basis: 11rem; }
 .management-form {
   padding: var(--space-4);
   border: 1px solid var(--border-subtle);
@@ -344,7 +345,11 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
   .status-grid { grid-template-columns: 1fr; }
   .section-heading { flex-wrap: wrap; }
 }
-@media (max-width: 350px) { .summary-dashboard { grid-template-columns: 1fr; } }
+@media (max-width: 350px) {
+  .summary-dashboard { grid-template-columns: 1fr; }
+  .management td, .management th,
+  .management td.action-cell :is(.outline, .primary) { padding-inline: var(--space-2); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

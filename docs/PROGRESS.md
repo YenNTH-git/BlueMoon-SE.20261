@@ -1,5 +1,11 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · UI.8 hồi quy và bàn giao local
+
+- Build Vite đạt. Edge 158.0.4370.45 có 127 ảnh fixture ở 320–1440 px và Chrome 158.0.8127.89 có 39 ảnh ở 390 px. Không có lỗi JavaScript hay cuộn ngang toàn trang. Kiểm drawer bằng bàn phím và backdrop, cuộn bảng, reduced motion và trạng thái tải/lỗi/thử lại/rỗng. 98 màn hoặc trạng thái đối chiếu được với ảnh UI.1 trong `.local/ui-preview/comparison.html`.
+- Edge smoke BRS, P0.1, P0.3 và P0.4 đạt với JAR P0.4 có sẵn và MySQL kiểm thử riêng trên cổng 33329. Flyway và bootstrap tắt. Smoke ghi dữ liệu mẫu qua API, giữ nguyên mã Backend, schema, migration và seed. Ca kiểm kỳ thu thật xác nhận nháp, chốt, tải CSV và thông báo chính thức một trang A4; chưa chạy nguyên bộ P0.2 phụ thuộc fixture tiền đề riêng.
+- Website nghiệm thu tại `http://127.0.0.1:15201/` với dữ liệu demo cô lập. Tài khoản thử của hai vai trò đã được xác minh, thông tin truy cập lưu trong tệp local bỏ qua bởi Git. Nhánh `feat/ui-redesign` giữ các checkpoint local.
+
 ## 08/12/2026 · UI.7 tài khoản và chứng từ
 
 - Đồng bộ đăng nhập, hồ sơ, đổi mật khẩu và vòng đời tài khoản. Tách quy tắc in A4 cho phiếu thu và thông báo, ẩn phần giao diện không thuộc chứng từ.

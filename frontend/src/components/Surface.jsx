@@ -22,7 +22,7 @@ export function TableRegion({ label, children }) {
 }
 
 export function LoadingState({ children }) {
-  return <div className="view-state" role="status" aria-busy="true">
+  return <div className="view-state" role="status">
     <span>{children}</span><div className="skeleton" aria-hidden="true"><i /><i /><i /></div>
   </div>;
 }

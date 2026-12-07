@@ -26,3 +26,14 @@ US18 phản ánh backlog gốc. BRS Q06 chỉ giữ dữ liệu đảo lịch s�
 - Phân biệt **đạt**, **chưa đạt**, **chưa chạy** và **chờ nhóm duyệt**. Ảnh fixture và dữ liệu audit local không chứng minh AC của API thật.
 
 [WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [W3C APG Modal Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) · [Yêu cầu](REQUIREMENTS.md) · [Quyết định](DECISIONS.md)
+
+## Bằng chứng UI.8
+
+| Tiêu chí | Kết quả quan sát |
+| --- | --- |
+| UI-AC01, UI-AC04, UI-AC12 | Vite build đạt. Edge có 127 ảnh ở 1440, 1280, 820, 390 và 320 px; Chrome có 39 ảnh mobile. Hai lượt fixture không có lỗi JavaScript hay cuộn ngang toàn trang. Kiểm bàn phím cuộn bảng, Enter/Escape và backdrop của drawer, focus, reduced motion và loading/lỗi/thử lại/rỗng. Đo cặp màu token trong [Design System](DESIGN_SYSTEM.md). |
+| UI-AC02, UI-AC03, UI-AC06, UI-AC08–10 | Smoke Edge BRS, P0.1, P0.3, P0.4 chạy qua Vite và Backend P0.4 trên schema MySQL kiểm thử cô lập. Qua kiểm quyền, hồ sơ/cư trú, CSV, tài khoản, mất phản hồi ghi thu, hết phiên, đối soát mã, in phiếu và thao tác bị chặn. |
+| UI-AC05 | Dashboard mẫu hai vai trò, biểu đồ có số và các tab báo cáo chạy trên trình duyệt. Smoke BRS bảo toàn lối vào và quyền tra cứu. |
+| UI-AC07, UI-AC11 | Edge kiểm phiên bản đơn giá và cảnh báo với fixture. Kiểm thử thật tạo kỳ ở schema test, mở thông báo nháp, chốt, tải CSV và in thông báo chính thức một trang A4. Phiếu thu từ baseline hai trang giảm xuống một trang với fixture; BRS cũng chạy in phiếu thật. |
+
+Chưa chạy nguyên bộ kịch bản P0.2 phụ thuộc schema có bộ dữ liệu tiền đề riêng; môi trường test đang dùng không có bộ đó. Chưa xác nhận WCAG toàn bộ, trình đọc màn hình, thiết bị vật lý, PDF nhiều trang hay ngưỡng TS02 của workbook. Bộ chọn tháng native có thể theo ngôn ngữ hệ thống dù nhãn giao diện là tiếng Việt. Kết quả nhóm phê duyệt cho từng AC workbook giữ theo trạng thái của dự án.

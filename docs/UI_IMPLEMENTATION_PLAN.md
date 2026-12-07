@@ -1,6 +1,6 @@
 # Kế hoạch triển khai UI.2–UI.8
 
-Điểm xuất phát UI.1 là `c57a81e`. Chờ chủ dự án duyệt [Design System](DESIGN_SYSTEM.md) trước khi sửa giao diện. Các đường dẫn dưới đây là dự kiến, phạm vi việc của từng PR được rà lại theo trạng thái nhánh và [AGENTS](../AGENTS.md).
+Điểm xuất phát UI.1 là `c57a81e`. Chủ dự án đã duyệt [Design System](DESIGN_SYSTEM.md) trước khi bắt đầu UI.2. UI.2–UI.8 triển khai theo các checkpoint local trên `feat/ui-redesign`. Xem [PROGRESS](PROGRESS.md) để đối chiếu kết quả từng đợt.
 
 ## Cách phối hợp skill
 
@@ -34,4 +34,4 @@ UI.1 dùng SKILL.md như tài liệu tham chiếu và Playwright hiện có đ�
 1. Chủ dự án duyệt thiết kế B lai A/C, bảng màu và lối vào tác vụ. Cần chốt cụ thể cách trình bày bảng mobile và hộp xác nhận thu trong UI.2/UI.5 từ tương tác thử nghiệm.
 2. Cập nhật ảnh sau thay đổi cùng fixture và viewport với baseline. Kiểm tra ở lối vào thực tế. Giữ định danh route, query, request, CSRF, phiên, quyền và các phép tính máy chủ. Khi sửa component dùng chung, đối chiếu mọi caller.
 3. Chạy build và smoke theo đợt. Dùng schema/tài khoản kiểm thử độc lập và dữ liệu giả lập cho ca ghi. Lưu kết quả, ảnh và PDF local, ghi SHA, môi trường, AC và hạn chế trong PROGRESS. Bằng chứng fixture xác nhận trình bày/điều hướng; bằng chứng API thật xác nhận phân quyền và ghi dữ liệu.
-4. Review và tích hợp qua PR theo AGENTS. Giữ scope frontend và tài liệu UI, với các câu hỏi thiết kế chưa chốt ghi nhận trong [DECISIONS](DECISIONS.md).
+4. Dừng tại checkpoint local để chủ dự án nghiệm thu. Chỉ xuất bản hoặc tích hợp khi được cấp quyền ở yêu cầu tiếp theo. Ghi câu hỏi còn mở trong [DECISIONS](DECISIONS.md).

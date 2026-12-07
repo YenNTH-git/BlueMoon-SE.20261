@@ -1,6 +1,6 @@
 # BlueMoon Design System
 
-UI.1 đề xuất một hệ thống **Enterprise Management** với bề mặt và điều hướng gọn của Minimal SaaS, cùng quy tắc trình bày số liệu và đối soát của Fintech. Tài liệu này là nguồn token và đặc tả duy nhất, chờ duyệt trước khi triển khai.
+Chủ dự án đã duyệt hệ thống **Enterprise Management** với bề mặt và điều hướng gọn của Minimal SaaS, cùng quy tắc trình bày số liệu và đối soát của Fintech. Tài liệu này là nguồn token và đặc tả cho UI.2–UI.8.
 
 ## Token gốc
 
