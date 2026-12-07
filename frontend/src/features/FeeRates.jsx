@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Management from '../components/Management';
 import useApiData from '../api/useApiData';
+import { EmptyState, ErrorState, LoadingState, StatusBadge, TableRegion } from '../components/Surface';
 
 const fields = () => [
   { name: 'effectiveMonth', label: 'Tháng hiệu lực', type: 'month', required: true },
@@ -15,31 +16,32 @@ export function formatFeePrice(value) {
   const fraction = fractional.replace(/0+$/, '');
   return numbers.format(BigInt(integer)) + (fraction ? ',' + fraction : '') + ' ₫';
 }
-const columns = [['Tháng hiệu lực', (row) => row.effectiveMonth], ['Đơn giá', (row) => formatFeePrice(row.unitPrice)],
-  ['Lý do', (row) => row.reason], ['Trạng thái', (row) => states[row.status]]];
+const columns = [['Tháng hiệu lực', (row) => row.effectiveMonth, 'identifier'], ['Đơn giá', (row) => formatFeePrice(row.unitPrice), 'numeric'],
+  ['Lý do', (row) => row.reason], ['Trạng thái', (row) => states[row.status] &&
+    <StatusBadge tone={{ CURRENT: 'success', UPCOMING: 'info' }[row.status]}>{states[row.status]}</StatusBadge>]];
 
 function RecentRates({ fee }) {
   const { data, error } = useApiData('/fee-types/' + fee.id + '/rates?size=3');
   return <section className="panel management">
     <h1>Đơn giá · {fee.name}</h1>
     <h2>Ba phiên bản gần nhất</h2>
-    {error ? <p role="alert" className="notice">{error}</p>
-      : !data ? <p role="status">Đang tải đơn giá…</p>
-      : data.items.length ? <div className="table-scroll">
+    {error ? <ErrorState>{error}</ErrorState>
+      : !data ? <LoadingState>Đang tải đơn giá…</LoadingState>
+      : data.items.length ? <TableRegion label="Ba phiên bản đơn giá gần nhất">
         <table>
-          <thead><tr>{columns.map(([label]) => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <thead><tr>{columns.map(([label, , align]) => <th key={label} scope="col" className={align}>{label}</th>)}</tr></thead>
           <tbody>{data.items.map((rate) => <tr key={rate.id}>
-            {columns.map(([label, read]) => <td key={label}>{read(rate) ?? '—'}</td>)}
+            {columns.map(([label, read, align]) => <td key={label} className={align}>{read(rate) ?? '—'}</td>)}
           </tr>)}</tbody>
         </table>
-      </div> : <p>Chưa có phiên bản giá.</p>}
+      </TableRegion> : <EmptyState>Chưa có phiên bản giá.</EmptyState>}
   </section>;
 }
 
 export default function FeeRates({ fee, onClose }) {
   const [full, setFull] = useState(false);
   return <>
-    <div className="management-actions">
+    <div className="management-actions subview-toolbar">
       <button className="outline" onClick={onClose}>Về danh mục phí</button>
       <button className="outline" onClick={() => setFull(!full)}>
         {full ? 'Xem ba phiên bản gần nhất' : fee.active ? 'Xem tất cả và cập nhật giá' : 'Xem tất cả phiên bản'}

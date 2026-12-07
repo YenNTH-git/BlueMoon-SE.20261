@@ -3,6 +3,8 @@ import Management from '../components/Management';
 import { api, sessionAction } from '../api/client';
 import { formatFeePrice } from './FeeRates';
 import { formatMoney as amount } from './PaymentForm';
+import { StatusBadge, TableRegion } from '../components/Surface';
+import { MetricList } from './FinancialSummary';
 
 const fields = () => [{ name: 'month', label: 'Tháng của kỳ', type: 'month', required: true }];
 const dateTime = new Intl.DateTimeFormat('vi-VN', {
@@ -10,9 +12,10 @@ const dateTime = new Intl.DateTimeFormat('vi-VN', {
 });
 const apartmentFilters = [{ name: 'apartmentCode', label: 'Mã căn' }];
 const periodColumns = [
-  ['Tháng', (row) => row.month], ['Trạng thái', (row) => row.status === 'DRAFT' ? 'Đang thu' : 'Đã chốt'],
-  ['Tổng phải thu', (row) => amount(row.total)], ['Đã thu', (row) => amount(row.paid)],
-  ['Còn phải thu', (row) => amount(row.balance)], ['Tỷ lệ thu', (row) => String(row.collectionRate).replace('.', ',') + '%'],
+  ['Tháng', (row) => row.month, 'identifier'], ['Trạng thái', (row) =>
+    <StatusBadge tone={row.status === 'DRAFT' ? 'info' : 'success'}>{row.status === 'DRAFT' ? 'Đang thu' : 'Đã chốt'}</StatusBadge>],
+  ['Tổng phải thu', (row) => amount(row.total), 'numeric'], ['Đã thu', (row) => amount(row.paid), 'numeric'],
+  ['Còn phải thu', (row) => amount(row.balance), 'numeric'], ['Tỷ lệ thu', (row) => String(row.collectionRate).replace('.', ',') + '%', 'numeric'],
 ];
 const chargeColumns = [
   ['Căn hộ', (row) => row.apartmentCode], ['Hộ gia đình', (row) => row.householdLabel],
@@ -100,8 +103,11 @@ export default function BillingPeriods() {
     {period && <>
       <section className="panel management">
         <h2>Khoản thu tháng {period.month}</h2>
-        <p>{period.chargeCount} khoản · Phải thu {amount(period.total)} · Đã thu {amount(period.paid)} · Còn phải thu {amount(period.balance)}</p>
-        {period.warnings && <details open={period.requiresConfirmation || undefined}>
+        <MetricList entries={[
+          ['Số khoản', period.chargeCount], ['Phải thu', amount(period.total)],
+          ['Đã thu', amount(period.paid)], ['Còn phải thu', amount(period.balance)],
+        ]} />
+        {period.warnings && <details className="billing-warning" open={period.requiresConfirmation || undefined}>
           <summary>Cảnh báo phát sinh</summary>
           <ul>{period.warnings.split('\n').map((warning) => <li key={warning}>{warning}</li>)}</ul>
         </details>}
@@ -124,15 +130,15 @@ export default function BillingPeriods() {
           {label}{key === 'issues' && period.issueCount > 0 ? ' (' + period.issueCount + ')' : ''}
         </button>)}
       </nav>
-      {tab === 'charges' && <Management key={base + '/charges'} refreshKey={version} title="Khoản đã lập"
+      {tab === 'charges' && <Management key={base + '/charges'} refreshKey={version} title="Khoản đã lập" heading="h2"
         endpoint={base + '/charges'} readOnly columns={chargeColumns} filters={apartmentFilters} />}
-      {tab === 'issues' && <Management key={base + '/issues'} refreshKey={version} title="Danh sách bỏ qua"
+      {tab === 'issues' && <Management key={base + '/issues'} refreshKey={version} title="Danh sách bỏ qua" heading="h2"
         endpoint={base + '/issues'} readOnly columns={issueColumns} />}
       {tab === 'notices' && <>
         {period.status === 'FINALIZED' && <div className="management-actions">
           <a className="outline" href={'/api/v1' + base + '/notices/export'}>Xuất toàn bộ danh sách thông báo CSV</a>
         </div>}
-        <Management key={base + '/notices'} refreshKey={version} title="Thông báo thu theo hộ"
+        <Management key={base + '/notices'} refreshKey={version} title="Thông báo thu theo hộ" heading="h2"
           description={period.status === 'FINALIZED' ? 'Mỗi hộ có một thông báo tổng hợp theo kỳ.' : 'Bản xem trước. Chốt kỳ trước khi phát hành.'}
           endpoint={base + '/notices'} readOnly columns={noticeColumns} filters={apartmentFilters}
           actions={(row) => <button className="outline" disabled={busy} onClick={() => showNotice(row.id)}>Xem thông báo</button>} />
@@ -149,7 +155,7 @@ function BillingNotice({ notice, onClose }) {
     <p>Căn {notice.apartmentCode} · {notice.householdLabel}</p>
     <p>Chủ hộ tại lúc lập khoản {notice.headName ?? 'Chưa có dữ liệu lịch sử'}</p>
     <p>Thời điểm lập {dateTime.format(new Date(notice.generatedAt))} (giờ Việt Nam)</p>
-    <div className="table-scroll"><table>
+    <TableRegion label="Chi tiết thông báo thu"><table>
       <thead><tr>{['Loại phí', 'Diện tích (m²)', 'Số lượng', 'Đơn giá', 'Phải thu', 'Đã thanh toán', 'Còn phải nộp']
         .map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>
       <tbody>{notice.items.map((item) => <tr key={item.id}>
@@ -157,7 +163,7 @@ function BillingNotice({ notice, onClose }) {
         <td>{formatFeePrice(item.unitPrice)}</td><td>{amount(item.amount)}</td>
         <td>{amount(item.paid)}</td><td>{amount(item.balance)}</td>
       </tr>)}</tbody>
-    </table></div>
+    </table></TableRegion>
     <dl className="collection-summary" aria-label="Tổng của thông báo">
       <div><dt>Tổng phải thu ban đầu</dt><dd>{amount(notice.total)}</dd></div>
       <div><dt>Tổng đã thanh toán</dt><dd>{amount(notice.paid)}</dd></div>

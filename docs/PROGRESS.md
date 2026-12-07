@@ -1,5 +1,10 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · UI.5 biểu phí, kỳ thu và thu phí
+
+- Làm rõ đơn giá và trạng thái kỳ, tách số tổng theo kỳ, đưa căn/dư/thao tác vào đầu bảng khoản phải thu. Bước xem lại thu hiển thị số tiền, người nộp, phương thức, trạng thái và focus riêng. Panel phục hồi luôn hiển thị khi có mã chờ.
+- Build và smoke Edge 390 × 844 fixture đạt, gồm xem đơn giá, thông báo nháp, đường dẫn công nợ, bước nhập/xem lại thu và panel có UUID mẫu. Lưu 34 ảnh tại `.local/ui-preview/ui-5/`.
+
 ## 08/12/2026 · UI.4 cư trú
 
 - Chuẩn hóa bảng và trạng thái ở Căn hộ, Nhân khẩu, Hộ gia đình và lịch sử cư trú. Form và chi tiết đưa focus vào tiêu đề khi mở, trả focus khi đóng.

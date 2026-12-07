@@ -1,6 +1,7 @@
 import { createContext, useContext, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { api, sessionAction } from '../api/client';
+import { StatusBadge } from '../components/Surface';
 
 const Recovery = createContext(null);
 const changed = 'bluemoon-payment-operation';
@@ -176,9 +177,12 @@ export function PendingPaymentPanel() {
     CLOSED: 'Máy chủ xác nhận mã đã kết thúc và chưa ghi tiền. Có thể bắt đầu thao tác mới.',
     COMMITTED: (outcome?.reversed ? 'Đã tìm thấy phiếu lưu của giao dịch lịch sử đã đảo. ' : 'Máy chủ đã ghi nhận giao dịch. ') + outcome?.receiptCode,
   };
-  return <section className="panel management" aria-label="Phục hồi giao dịch">
-    <h2>Phục hồi giao dịch</h2>
-    {pending && <p>Mã thao tác <code>{pending}</code></p>}
+  return <section className="panel management recovery-panel" aria-label="Phục hồi giao dịch">
+    <div className="management-head">
+      <h2>Phục hồi giao dịch</h2>
+      {pending && <StatusBadge tone="warning">Cần đối soát</StatusBadge>}
+    </div>
+    {pending && <p className="operation-key">Mã thao tác <code>{pending}</code></p>}
     <p role="status">{processing ? 'Đang xử lý…' : outcome ? statusText[outcome.status]
       : 'Chưa xác định kết quả. Kiểm tra mã trước khi ghi thu mới.'}</p>
     <div className="management-actions">

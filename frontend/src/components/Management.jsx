@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { api, sessionAction } from '../api/client';
 import { EmptyState, ErrorState, LoadingState, TableRegion } from './Surface';
 
-export default function Management({ title, description, heading: Heading = 'h1', endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input }) {
+export default function Management({ title, description, heading: Heading = 'h1', endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, actionIndex = columns.length, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input }) {
   const [query, setQuery] = useState(initialQuery);
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
@@ -87,6 +87,15 @@ export default function Management({ title, description, heading: Heading = 'h1'
     trigger.current?.focus();
   }
 
+  const displayColumns = [...columns];
+  if (!readOnly || detail || actions) {
+    displayColumns.splice(actionIndex, 0, ['Thao tác', (row) => <div className="management-actions">
+      {detail && <button className="outline" onClick={(event) => showDetail(row, event)}>Chi tiết</button>}
+      {!readOnly && !createOnly && canEdit(row) && <button className="outline" onClick={(event) => openForm(row, event)}>Sửa</button>}
+      {actions?.(row)}
+    </div>, 'action-cell']);
+  }
+
   return <section className="panel management">
     <div className="management-head">
       <div><Heading>{title}</Heading>{description && <p>{description}</p>}</div>
@@ -116,15 +125,9 @@ export default function Management({ title, description, heading: Heading = 'h1'
     {loading ? <LoadingState>Đang tải dữ liệu…</LoadingState> : error ?
       <ErrorState onRetry={() => setVersion(version + 1)}>{error}</ErrorState> :
       !result?.items.length ? <EmptyState>Không tìm thấy dữ liệu.</EmptyState> : <TableRegion label={title}>
-        <table><thead><tr>{columns.map(([label, , align]) => <th key={label} scope="col" className={align}>{label}</th>)}
-          {(!readOnly || detail || actions) && <th scope="col">Thao tác</th>}</tr></thead>
+        <table><thead><tr>{displayColumns.map(([label, , align]) => <th key={label} scope="col" className={align}>{label}</th>)}</tr></thead>
           <tbody>{result.items.map((row) => <tr key={row.id}>
-            {columns.map(([label, read, align]) => <td key={label} className={align}>{read(row) ?? '—'}</td>)}
-            {(!readOnly || detail || actions) && <td><div className="management-actions">
-              {detail && <button className="outline" onClick={(event) => showDetail(row, event)}>Chi tiết</button>}
-              {!readOnly && !createOnly && canEdit(row) && <button className="outline" onClick={(event) => openForm(row, event)}>Sửa</button>}
-              {actions?.(row)}
-            </div></td>}
+            {displayColumns.map(([label, read, align]) => <td key={label} className={align}>{read(row) ?? '—'}</td>)}
           </tr>)}</tbody></table>
       </TableRegion>}
     {result?.total > result?.size && <nav className="management-actions pagination" aria-label={'Phân trang ' + title}>
