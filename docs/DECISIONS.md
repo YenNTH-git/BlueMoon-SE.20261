@@ -1,5 +1,10 @@
 # Quyết định và câu hỏi mở
 
+## Câu hỏi mở P0.5
+
+- Nhóm cần chốt ngân sách đăng nhập tại reverse proxy khi dùng chung địa chỉ nguồn hoặc nhiều instance, cùng cấu hình giới hạn tạo phiên và nhận request tại tầng biên. Mặc định thử nghiệm trong ứng dụng là 30 lần mỗi 60 giây theo địa chỉ kết nối.
+- Nhóm cần chốt lịch nâng cấp Spring Boot và các phụ thuộc được quản lý, bao gồm bộ hồi quy API, MySQL và hai vai trò. Nhóm cần đánh giá tương thích trước khi đổi định dạng lỗi do framework sinh hoặc phân loại chi tiết mã lỗi DB. Xem [audit P0.5](BACKEND_HARDENING.md).
+
 ## Hồ sơ và vòng đời tài khoản P0.4
 
 - Giữ quyết định D03 và ma trận BRS. Luồng đăng ký/cấp tài khoản trong demo là ADMIN mở **Tài khoản thủ quỹ**, cấp tài khoản CASHIER và chuyển thông tin đăng nhập ban đầu qua kênh nội bộ được nhóm chọn. Thủ quỹ đăng nhập và đổi mật khẩu. Nhóm cần xác nhận cách diễn giải luồng đăng ký với giảng viên. P0.4 chưa triển khai tự đăng ký hoặc xác thực email.

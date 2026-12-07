@@ -66,7 +66,9 @@ $env:BLUEMOON_ADMIN_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Mậ
 Remove-Item Env:BLUEMOON_BOOTSTRAP_ADMIN, Env:BLUEMOON_ADMIN_LOGIN, Env:BLUEMOON_ADMIN_PASSWORD
 ```
 
-Khi chạy qua HTTPS, đặt `SESSION_COOKIE_SECURE=true`. Đóng terminal sau phiên phát triển để giải phóng các biến chứa mật khẩu.
+Khi chạy qua HTTPS, đặt `SESSION_COOKIE_SECURE=true`. Profile `prod` (`SPRING_PROFILES_ACTIVE=prod`) bật cookie Secure và yêu cầu đủ năm biến DB nói trên. Đặt bí mật trong biến mật khẩu và giữ `DB_URL` chỉ chứa thông tin kết nối. Khi TLS kết thúc tại reverse proxy, cấu hình HTTPS và HSTS ở proxy. Backend mặc định bỏ qua các header chuyển tiếp. Đóng terminal sau phiên phát triển để giải phóng các biến chứa mật khẩu.
+
+Điều chỉnh ngân sách đăng nhập bằng `BLUEMOON_SECURITY_LOGIN_MAX_ATTEMPTS` và `BLUEMOON_SECURITY_LOGIN_WINDOW_SECONDS`. Mặc định là 30 lần trong 60 giây cho mỗi địa chỉ kết nối. Xem [kiểm thử và giới hạn triển khai P0.5](docs/BACKEND_HARDENING.md).
 
 ## Chạy frontend
 

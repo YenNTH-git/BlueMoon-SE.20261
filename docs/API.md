@@ -101,6 +101,8 @@ Ví dụ thu bắt buộc với Idempotency-Key mới và body `{"chargeId":"42"
 
 Lỗi trả {code, message, fieldErrors, requestId}. Dùng 400 cho dữ liệu sai, 401 cho phiên thiếu/hết hạn, 403 cho thiếu quyền, 404 cho đối tượng không tìm thấy, 409 cho trùng định danh/kỳ, revision cũ, trạng thái sai hoặc vượt số dư.
 
+P0.5 trả `X-Request-ID` cho các yêu cầu API đi qua filter. Lỗi theo định dạng trên dùng cùng UUID trong `requestId`. Khi POST đăng nhập vượt ngân sách theo nguồn, API trả 429 `LOGIN_RATE_LIMITED` với `Retry-After` tính theo giây. Body JSON vượt 64 KiB ở bước kiểm tra sau CSRF và phân quyền trả 413 `REQUEST_TOO_LARGE`. Lỗi DB tiếp tục trả 503 `DATABASE_UNAVAILABLE`. Lỗi máy chủ ngoài các handler hiện hành trả 500 `INTERNAL_ERROR` khi còn có thể ghi phản hồi. Xem [audit P0.5](BACKEND_HARDENING.md).
+
 ## API đã triển khai ở giai đoạn nền tảng
 
 - `GET /api/v1/health` công khai, truy vấn `SELECT 1` qua datasource. HTTP 200 trả `status` và `database` đều là `UP`. Lỗi truy vấn DB trả HTTP 503.

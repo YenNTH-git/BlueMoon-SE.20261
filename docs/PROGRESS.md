@@ -1,5 +1,14 @@
 # Tiến độ BlueMoon
 
+## 07/12/2026 · P0.5 Backend Hardening
+
+- Baseline `c57a81e`, triển khai trên `feat/backend-hardening`. [Audit và quyết định tương thích](BACKEND_HARDENING.md) đối chiếu US01, TS01 và TS04 theo phạm vi đăng nhập, quyền và truy vết. Các route và mã lỗi nghiệp vụ hiện hành giữ nguyên. Bổ sung 429 và 413 cho hai trường hợp bảo vệ mới, cùng request ID từ đầu request API.
+- `clean package` với Java 17 và Maven Wrapper đạt, gồm 6 kiểm thử JUnit. JAR tại `backend/target` đang được một tiến trình khác giữ nên lượt build dùng bản sao nguồn trong `.local`. Build production Vite đạt.
+- Smoke P0.5 đạt qua HTTP và HTTPS với profile `prod`. Xác minh 401/403/413/429, JSON lỗi, request ID, chu kỳ giới hạn đăng nhập, CSRF, đổi session ID, logout và các header bảo mật, gồm cookie Secure và HSTS qua HTTPS. Lượt chạy kiểm tra log không chứa chuỗi mật khẩu thử đã theo dõi.
+- Hồi quy P0.1–P0.4 đạt ở cả API và Edge qua Vite, gồm audit tài khoản và ca P0.3 rollback khi lưu audit thất bại. MySQL 26.10 chạy riêng ở cổng 33306, mỗi lượt dùng schema mới và hai tài khoản runtime/Flyway. Lịch sử Flyway xác nhận V1–V11 đều thành công.
+- Tổng cộng 13 bộ hồi quy API/UI BRS và P0.1–P0.4 đạt, ngoài hai lượt smoke P0.5. BRS kiểm tra T26 trên schema cô lập. Lượt BRS Edge đầu thiếu kỳ đã chốt trong fixture, sau khi chốt kỳ qua API trên schema thử thì chạy lại đạt.
+- Diff P0.5 giữ nguyên migration, Frontend, schema dự án, quy tắc nghiệp vụ, ERD và script database. Công việc của Uyên tiếp tục trên `feat/database-demo`. Chờ nhóm review PR, chốt chính sách ở reverse proxy và đợt nâng cấp phụ thuộc.
+
 ## 07/12/2026 · P0.4 và tích hợp bàn giao
 
 - P0.4 đối chiếu US01–US04 và TS01. Smoke API và Edge đạt trên MySQL kiểm thử riêng. Bao phủ xác thực, CSRF, phân quyền CASHIER/ADMIN, hồ sơ, kiểm tra dữ liệu, audit, reset và đổi mật khẩu, phiên cũ, khóa/mở khóa, xóa mềm và đối soát giao dịch qua lần đổi mật khẩu. Edge kiểm tra cả thiết bị di động và thao tác bàn phím. AC nghiệp vụ vẫn chờ nhóm duyệt theo workbook.
