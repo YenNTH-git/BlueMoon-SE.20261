@@ -1,6 +1,7 @@
 import { activeAccount, fail, now, profile, read, save, setAccount, towers } from './store';
 import { manageCashiers } from './cashiers';
 import { housingRequest } from './housing';
+import { billingRequest } from './billing';
 
 function register(state, input) {
   const { displayName, login, phone, email, towerId, note } = input;
@@ -71,5 +72,7 @@ export async function previewRequest(path, options = {}) {
 function authenticatedRequest(context) {
   if (context.segments[0] === 'smart' && context.segments[1] === 'cashiers') return manageCashiers(context);
   if (['apartments', 'households', 'residents'].includes(context.segments[0])) return housingRequest(context);
+  if (['charges', 'billing-periods', 'fee-types', 'payments', 'campaigns', 'contribution-household']
+    .includes(context.segments[0])) return billingRequest(context);
   fail(404, 'Chức năng này chưa có dữ liệu trong Smart UI Preview.');
 }

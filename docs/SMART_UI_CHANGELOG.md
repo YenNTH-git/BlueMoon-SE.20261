@@ -1,5 +1,11 @@
 # BlueMoon Smart UI
 
+## UI-S5 · Biểu phí, kỳ thu và ghi thu
+
+- Preview dùng lại danh mục, giá theo phiên bản, khoản thu và biểu mẫu thanh toán BlueMoon. Kỳ mô phỏng có số căn áp dụng, bước rà soát và dialog chốt. Hành động thu toàn bộ điền số dư và vẫn qua xem lại/xác nhận ở cả hai chế độ.
+- File chính: `billing.js`, `BillingPeriods.jsx`, `PaymentForm.jsx`, `FeeRates.jsx`, route, adapter, CSS và smoke.
+- Build Vite và Playwright đạt xem biểu phí, tạo kỳ, xác nhận cảnh báo/chốt, thu một phần và thu đủ. Ảnh ở `.local/smart-ui-preview/ui-s5/`. Nghiệp vụ mô phỏng chưa xác nhận bằng Backend.
+
 ## UI-S4 · Hồ sơ căn hộ theo phạm vi
 
 - Hồ sơ có trang riêng và deep link theo tab, tổng phí, hộ hiện hành, giao dịch và biến động. ADMIN xem quan hệ đã khai báo và mục chưa xác định; đổi chủ hộ gắn cờ rà soát. CASHIER xem dữ liệu tối thiểu phục vụ thu.

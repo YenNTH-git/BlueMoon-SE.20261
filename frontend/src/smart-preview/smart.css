@@ -20,3 +20,6 @@
 .smart-dialog fieldset { border: 1px solid var(--border-subtle); margin: 0 0 var(--space-3); }
 .smart-dialog form > :last-child { margin-top: var(--space-3); }
 .smart-action-row { margin-top: var(--space-3); }
+.smart-period-steps { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-left: var(--space-5); color: var(--text-secondary); }
+.smart-period-steps li { padding-inline-end: var(--space-2); }
+.smart-period-steps [aria-current] { color: var(--action-primary); font-weight: 700; }

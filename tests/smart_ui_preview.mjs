@@ -112,6 +112,46 @@ try {
       await page.getByText('Chưa có dữ liệu nhân khẩu.', { exact: true }).waitFor();
       console.log('PASS UI-S4 apartment profiles, unknown relationship, vacancy and scope boundary');
     }
+    if (stage >= 5) {
+      await page.goto(base + '/danh-muc-phi');
+      await page.getByText('Phí dịch vụ', { exact: true }).waitFor();
+      await page.getByRole('row').filter({ hasText: 'Phí dịch vụ' }).getByRole('button', { name: 'Đơn giá' }).click();
+      await heading('Đơn giá · Phí dịch vụ');
+      await page.goto(base + '/ky-thu');
+      await heading('Kỳ thu');
+      const [year, month] = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short' })
+        .format(new Date()).split('-').map(Number);
+      const future = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 7);
+      await button('Thêm mới').click();
+      await fill('Tháng của kỳ', future);
+      await button('Lưu').click();
+      await page.getByRole('row').filter({ hasText: future }).getByRole('button', { name: 'Xem khoản thu' }).click();
+      await page.getByLabel('Tôi đã rà soát cảnh báo phát sinh của kỳ này').check();
+      await button('Chốt kỳ').click();
+      await page.getByRole('dialog').waitFor();
+      await shot('finalization-dialog');
+      await button('Xác nhận chốt kỳ').click();
+      await page.getByRole('status').getByText('Đã chốt kỳ.', { exact: false }).waitFor();
+      await button('Đăng xuất').click();
+      await heading('Đăng nhập');
+      await login(...issued);
+      await page.goto(base + '/khoan-phai-thu?apartmentCode=A-0101&month=' + future);
+      const feeRow = page.getByRole('row').filter({ hasText: 'Phí quản lý' });
+      await feeRow.getByRole('button', { name: 'Thu tiền' }).click();
+      await fill('Số tiền thực nhận (₫)', '20000');
+      await button('Xem lại').click();
+      await heading('Xác nhận đã thực nhận');
+      await shot('payment-review');
+      await button('Xác nhận ghi thu').click();
+      await feeRow.getByText('Thu một phần', { exact: true }).waitFor();
+      await feeRow.getByRole('button', { name: 'Thu tiền' }).click();
+      await button('Thu toàn bộ số còn lại').click();
+      assert.equal(await page.getByLabel('Số tiền thực nhận (₫)').inputValue(), '100000');
+      await button('Xem lại').click();
+      await button('Xác nhận ghi thu').click();
+      await feeRow.getByText('Đã thanh toán', { exact: true }).waitFor();
+      console.log('PASS UI-S5 fee prices, draft review, confirmation, partial and full collection');
+    }
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(networkApis, []);

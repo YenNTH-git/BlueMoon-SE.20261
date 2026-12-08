@@ -70,6 +70,12 @@ export default function PaymentForm({ endpoint, subject, headName, balance, apar
         <label>Ghi chú hoặc tham chiếu<input name="note" maxLength={500} /></label>
       </div>
       <div className="management-actions">
+        {balance != null && BigInt(balance) > 0n && <button className="outline" type="button" onClick={() => {
+          const amount = inputForm.current.elements.namedItem('amount');
+          amount.value = String(balance);
+          amount.focus();
+          setError('');
+        }}>Thu toàn bộ số còn lại</button>}
         <button className="primary">Xem lại</button>
         <button type="button" className="outline" onClick={onCancel}>Hủy</button>
       </div>

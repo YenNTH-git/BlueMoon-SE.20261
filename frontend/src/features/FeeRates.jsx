@@ -47,7 +47,8 @@ export default function FeeRates({ fee, onClose }) {
         {full ? 'Xem ba phiên bản gần nhất' : fee.active ? 'Xem tất cả và cập nhật giá' : 'Xem tất cả phiên bản'}
       </button>
     </div>
-    {full ? <Management title={'Đơn giá · ' + fee.name} description="Các phiên bản giá theo tháng hiệu lực."
+    {full ? <Management title={'Đơn giá · ' + fee.name}
+      description="Đơn giá áp dụng theo tháng hiệu lực. Thay đổi đơn giá không làm đổi số tiền của kỳ đã chốt."
       endpoint={'/fee-types/' + fee.id + '/rates'} fields={fields} columns={columns} createOnly readOnly={!fee.active} />
       : <RecentRates fee={fee} />}
   </>;

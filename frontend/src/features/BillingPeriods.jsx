@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Management from '../components/Management';
 import { api, sessionAction } from '../api/client';
 import { formatFeePrice } from './FeeRates';
@@ -35,7 +35,7 @@ const noticeColumns = [
 ];
 const tabs = [['charges', 'Khoản đã lập'], ['issues', 'Bỏ qua'], ['notices', 'Thông báo theo hộ']];
 
-export default function BillingPeriods() {
+export default function BillingPeriods({ preview = false }) {
   const [period, setPeriod] = useState(null);
   const [tab, setTab] = useState('charges');
   const [version, setVersion] = useState(0);
@@ -43,11 +43,13 @@ export default function BillingPeriods() {
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
+  const confirmDialog = useRef(null);
+  const confirmTrigger = useRef(null);
   const base = period ? '/billing-periods/' + period.id : '';
 
-  async function change(action) {
+  async function change(action, confirmed = false) {
     const finalize = action === 'finalize';
-    if (!window.confirm(finalize ? 'Chốt kỳ thu tháng ' + period.month + '?' : 'Phát sinh thêm các khoản còn thiếu của kỳ?')) return;
+    if (!confirmed && !window.confirm(finalize ? 'Chốt kỳ thu tháng ' + period.month + '?' : 'Phát sinh thêm các khoản còn thiếu của kỳ?')) return;
     setBusy(true);
     setMessage(null);
     try {
@@ -103,7 +105,12 @@ export default function BillingPeriods() {
     {period && <>
       <section className="panel management">
         <h2>Khoản thu tháng {period.month}</h2>
+        {preview && <ol className="smart-period-steps" aria-label="Quy trình kỳ thu">
+          {['Thiết lập', 'Tính phí', 'Rà soát', 'Chốt kỳ thu', 'Thu phí', 'Đối soát'].map((step, index) =>
+            <li key={step} aria-current={index === (period.status === 'FINALIZED' ? 4 : 2) ? 'step' : undefined}>{step}</li>)}
+        </ol>}
         <MetricList entries={[
+          ...(period.apartmentCount != null ? [['Số căn áp dụng', period.apartmentCount]] : []),
           ['Số khoản', period.chargeCount], ['Phải thu', amount(period.total)],
           ['Đã thu', amount(period.paid)], ['Còn phải thu', amount(period.balance)],
         ]} />
@@ -119,11 +126,20 @@ export default function BillingPeriods() {
           <div className="management-actions">
             <button className="outline" disabled={busy} onClick={() => change('regenerate')}>Phát sinh khoản còn thiếu</button>
             <button className="primary" disabled={busy || !period.chargeCount || (period.requiresConfirmation && !acknowledged)}
-              onClick={() => change('finalize')}>Chốt kỳ</button>
+              ref={confirmTrigger} onClick={() => preview ? confirmDialog.current.showModal() : change('finalize')}>Chốt kỳ</button>
           </div>
           {!period.chargeCount && <p>Kỳ cần có ít nhất một khoản phải thu trước khi chốt.</p>}
         </>}
       </section>
+      {preview && <dialog ref={confirmDialog} className="panel management smart-dialog" aria-labelledby="period-confirm-title"
+        onClose={() => confirmTrigger.current?.focus()}>
+        <h2 id="period-confirm-title">Chốt kỳ thu tháng {period.month}?</h2>
+        <p>Kỳ có {period.chargeCount} khoản phải thu, tổng {amount(period.total)}. Sau khi chốt, số tiền đã lập được giữ để phát hành thông báo và tiếp tục thu.</p>
+        <div className="management-actions smart-action-row">
+          <button className="outline" autoFocus onClick={() => confirmDialog.current.close()}>Quay lại rà soát</button>
+          <button className="primary" onClick={() => { confirmDialog.current.close(); change('finalize', true); }}>Xác nhận chốt kỳ</button>
+        </div>
+      </dialog>}
       <nav className="management-actions residency-tabs" aria-label="Chi tiết kỳ thu">
         {tabs.map(([key, label]) => <button key={key} className={tab === key ? 'primary' : 'outline'}
           aria-pressed={tab === key} onClick={() => { setTab(key); setNotice(null); }}>
