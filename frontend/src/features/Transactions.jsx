@@ -15,7 +15,7 @@ export function PaymentTable({ items, actions }) {
       {actions && <th scope="col">Thao tác</th>}
     </tr></thead>
     <tbody>{items.map((row) => <tr key={row.id}>
-      <td>{row.receiptCode}{row.reversed && <small className="transaction-flag">Đã đảo trước BRS</small>}</td>
+      <td>{row.shortCode || row.receiptCode}{row.reversed && <small className="transaction-flag">Đã đảo trước BRS</small>}</td>
       <td>{row.apartmentCode ?? '—'}</td><td>{row.payerName ?? '—'}</td>
       <td>{row.content ?? '—'}</td><td>{row.month ?? '—'}</td><td>{money(row.amount)}</td>
       <td>{received.format(new Date(row.receivedAt))}</td><td>{methods[row.method] ?? '—'}</td>
@@ -41,7 +41,7 @@ function Receipt({ id, close }) {
       <article className="billing-notice receipt">
         <h2>{data.reversed ? 'Bản lưu phiếu đã đảo' : data.chargeId ? 'Phiếu thu phí' : 'Phiếu thu đóng góp'}</h2>
         <dl>{[
-          ['Mã giao dịch', data.receiptCode], ['Ngày giờ', received.format(new Date(data.receivedAt))],
+          ['Mã giao dịch', data.shortCode || data.receiptCode], ['Ngày giờ', received.format(new Date(data.receivedAt))],
           ['Căn hộ', data.apartmentCode], ['Người nộp', data.payerName], ['Nội dung', data.content],
           ['Kỳ thu', data.month], ['Số tiền thực nhận', money(data.amount)], ['Phương thức', methods[data.method]],
           ['Thủ quỹ', data.collector], ['Ghi chú', data.note],

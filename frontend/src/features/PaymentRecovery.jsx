@@ -174,7 +174,7 @@ export function PendingPaymentPanel() {
     UNKNOWN: outcome?.message,
     FAILED: 'Không ghi nhận giao dịch. ' + outcome?.message,
     CLOSED: 'Máy chủ xác nhận mã đã kết thúc và chưa ghi tiền. Có thể bắt đầu thao tác mới.',
-    COMMITTED: (outcome?.reversed ? 'Đã tìm thấy phiếu lưu của giao dịch lịch sử đã đảo. ' : 'Máy chủ đã ghi nhận giao dịch. ') + outcome?.receiptCode,
+    COMMITTED: (outcome?.reversed ? 'Đã tìm thấy phiếu lưu của giao dịch lịch sử đã đảo. ' : 'Máy chủ đã ghi nhận giao dịch. ') + (outcome?.shortCode || outcome?.receiptCode),
   };
   return <section className="panel management" aria-label="Phục hồi giao dịch">
     <h2>Phục hồi giao dịch</h2>
