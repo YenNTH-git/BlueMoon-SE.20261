@@ -118,12 +118,12 @@ public class MandatoryCollectionService {
         var paging = PageResult.request(page, size);
         detail(chargeId);
         var items = jdbc.query("""
-            SELECT p.id,p.receipt_code,p.amount,p.received_at,p.payer_name,p.method,
+            SELECT p.id,p.receipt_code,p.short_code,p.amount,p.received_at,p.payer_name,p.method,
               COALESCE(p.collector_snapshot,a.display_name) AS operator,
               EXISTS(SELECT 1 FROM payment_reversals r WHERE r.payment_id=p.id) AS reversed
             FROM payments p JOIN accounts a ON a.id=p.recorded_by
             WHERE p.charge_id=? ORDER BY p.received_at DESC,p.id DESC LIMIT ? OFFSET ?
-            """, (rs, index) -> new History(rs.getString("id"), rs.getString("receipt_code"),
+            """, (rs, index) -> new History(rs.getString("id"), rs.getString("receipt_code"), rs.getString("short_code"),
                 rs.getString("amount"), rs.getTimestamp("received_at").toInstant(),
                 rs.getString("operator"), rs.getBoolean("reversed"), rs.getString("payer_name"),
                 rs.getString("method")), chargeId, size, paging.getOffset());
@@ -167,13 +167,13 @@ public class MandatoryCollectionService {
 
     private Receipt receipt(String operation, String fingerprint, long actor) {
         return jdbc.query("""
-            SELECT id,receipt_code,charge_id,amount,recorded_by,request_fingerprint
+            SELECT id,receipt_code,short_code,charge_id,amount,recorded_by,request_fingerprint
             FROM payments WHERE operation_id=?
             """, (rs, index) -> {
                 if (rs.getLong("recorded_by") != actor || !fingerprint.equals(rs.getString("request_fingerprint"))) {
                     throw conflict("OPERATION_CONFLICT", "Mã thao tác đã dùng cho yêu cầu khác.");
                 }
-                return new Receipt(new Payment(rs.getString("id"), rs.getString("receipt_code"),
+                return new Receipt(new Payment(rs.getString("id"), rs.getString("receipt_code"), rs.getString("short_code"),
                     rs.getString("charge_id"), rs.getString("amount"), operation), false);
             }, operation).stream().findFirst().orElse(null);
     }
@@ -192,8 +192,8 @@ public class MandatoryCollectionService {
     public record Charge(String id, String apartmentCode, String month, String feeName, String amount, String paid,
             String balance, PaymentStatus paymentStatus, String headName, String unitPrice, String quantity,
             String householdId, String householdLabel) {}
-    public record History(String id, String receiptCode, String amount, Instant receivedAt, String operator,
+    public record History(String id, String receiptCode, String shortCode, String amount, Instant receivedAt, String operator,
             boolean reversed, String payerName, String method) {}
-    public record Payment(String id, String receiptCode, String chargeId, String amount, String operationId) {}
+    public record Payment(String id, String receiptCode, String shortCode, String chargeId, String amount, String operationId) {}
     public record Receipt(Payment payment, boolean created) {}
 }

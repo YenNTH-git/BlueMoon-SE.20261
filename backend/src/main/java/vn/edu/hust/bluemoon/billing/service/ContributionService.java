@@ -94,13 +94,13 @@ public class ContributionService {
 
     private Result existing(String operation, String fingerprint, long actor) {
         return jdbc.query("""
-            SELECT id,receipt_code,campaign_id,apartment_id,amount,recorded_by,request_fingerprint
+            SELECT id,receipt_code,short_code,campaign_id,apartment_id,amount,recorded_by,request_fingerprint
             FROM payments WHERE operation_id=?
             """, (rs, index) -> {
                 if (rs.getLong("recorded_by") != actor || !fingerprint.equals(rs.getString("request_fingerprint"))) {
                     throw new ApiException(HttpStatus.CONFLICT, "OPERATION_CONFLICT", "Mã thao tác đã dùng cho yêu cầu khác.");
                 }
-                var payment = new Payment(rs.getString("id"), rs.getString("receipt_code"), rs.getString("campaign_id"),
+                var payment = new Payment(rs.getString("id"), rs.getString("receipt_code"), rs.getString("short_code"), rs.getString("campaign_id"),
                     rs.getString("apartment_id"), rs.getBigDecimal("amount").toPlainString(), operation);
                 return new Result(payment, false);
             }, operation).stream().findFirst().orElse(null);
@@ -116,6 +116,6 @@ public class ContributionService {
 
     private record Target(String title, String status, LocalDate startOn, LocalDate endOn, boolean configured) {}
     public record Result(Payment payment, boolean created) {}
-    public record Payment(String id, String receiptCode, String campaignId, String apartmentId, String amount,
+    public record Payment(String id, String receiptCode, String shortCode, String campaignId, String apartmentId, String amount,
             String operationId) {}
 }
