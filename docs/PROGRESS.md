@@ -47,6 +47,11 @@
 
 - Baseline `feat/ui-redesign` tại `c57a81e`. Build Vite từ mã hiện hành và chạy Edge 158 / Playwright 1.65.2 trên loopback với dữ liệu giả lập. Đã kiểm tra đủ route của hai vai trò và màn khách ở bốn viewport; lưu 98 ảnh và hai PDF mẫu ở local. Không có lỗi JavaScript trong lượt audit. Không chạy ca ghi dữ liệu, API thật hoặc nghiệm thu nghiệp vụ.
 - [Audit](UI_UX_AUDIT.md), [Design System](DESIGN_SYSTEM.md), [Hướng dẫn thương hiệu](brand-guidelines.md), [Kế hoạch UI.2–UI.8](UI_IMPLEMENTATION_PLAN.md) và [Tiêu chí UI](UI_ACCEPTANCE_CRITERIA.md) đã sẵn sàng để review. Prototype ba hướng độc lập trong `.local/ui-preview/`. UI.2 chờ chủ dự án duyệt Design System.
+## 07/12/2026 · Dữ liệu giả lập demo
+
+- Thêm `scripts/seed-demo.sql` với hồ sơ hư cấu: 24 căn, 21 hộ, 56 nhân khẩu, 9 biến động, 3 thủ quỹ, 2 loại phí, 3 kỳ kèm vấn đề lập kỳ, 118 khoản phải thu có snapshot hộ/đơn vị, 64 lượt thu phí, 3 quỹ và 28 lượt góp, mỗi giao dịch có `payment_operations`. Không thêm migration.
+- MySQL 8.0.46 cô lập cổng 33331: backend tại `c57a81e` chạy Flyway V1–V11 trên schema sạch và tạo ADMIN bootstrap, rồi nạp seed bằng `source`. Kỳ 10/2026 phải thu 14.406.500, đã thu 12.296.100; kỳ 11 phải thu 14.358.750, đã thu 7.192.000; kỳ 12 phải thu 15.077.250, đã thu 2.106.000. Chạy lại bị từ chối với lỗi 45000 và không đổi số bản ghi. Bản sửa câu cảnh báo cuối cùng được nạp lại trên schema V1–V11 sạch.
+- Kiểm tra API trên dữ liệu seed: ADMIN đọc căn, nhân khẩu, phí, kỳ, khoản thu, quỹ, giao dịch, chi tiết giao dịch, dashboard và ba báo cáo đều HTTP 200. ADMIN đặt lại mật khẩu thủ quỹ mẫu; thủ quỹ thu một khoản chưa thu (201) và góp vào quỹ đang mở (201). Chưa kiểm tra giao diện trên trình duyệt với dữ liệu này.
 
 ## 07/12/2026 · P0.4 và tích hợp bàn giao
 

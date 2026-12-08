@@ -84,6 +84,18 @@ Build bằng `.\mvnw.cmd clean package` trong `backend/` và `npm.cmd run build`
 
 Spring Boot chạy Flyway khi khởi động trước khi kiểm tra schema Hibernate. Với lỗi thiếu `DB_PASSWORD`, đặt đủ năm biến `DB_*` trong chính terminal chạy backend. Nếu đổi schema hoặc cổng, cập nhật cùng giá trị trong `DB_URL`. Xác nhận đăng nhập bằng Admin đã bootstrap và kiểm tra Dashboard mở thành công.
 
+## Dữ liệu giả lập cho demo
+
+[`scripts/seed-demo.sql`](scripts/seed-demo.sql) nạp hồ sơ hư cấu vào `bluemoon_db` sau khi Flyway lên V11 và đã có ADMIN đầu tiên: 24 căn (đang ở, trống, cần rà soát), 21 hộ gồm một hộ đã chuyển đi, 56 nhân khẩu kèm biến động tạm trú/tạm vắng, 3 thủ quỹ, hai loại phí AREA/FLAT có đổi giá, kỳ 10 và 11/2026 đã chốt, kỳ 12/2026 đang thu, các khoản đã thu đủ/một phần/chưa thu và ba quỹ góp. Script từ chối chạy khi schema cũ hơn V11 hoặc đã có căn, phí, kỳ hoặc quỹ, và rollback toàn bộ khi lỗi. Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
+
+Chạy bằng tài khoản MySQL được tạo routine, ví dụ root, trong MySQL client:
+
+```sql
+source D:/BlueMoon-SE.20261/scripts/seed-demo.sql
+```
+
+Thủ quỹ mẫu `thuquy.lan`, `thuquy.minh` (đang hoạt động) và `thuquy.cu` (đã khóa) chưa có mật khẩu dùng được. Đăng nhập ADMIN, vào quản lý tài khoản và đặt lại mật khẩu trước khi đăng nhập bằng thủ quỹ.
+
 ## Nâng cấp dữ liệu BRS
 
 Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên V1–V5 và chạy tiếp V6–V11. Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
