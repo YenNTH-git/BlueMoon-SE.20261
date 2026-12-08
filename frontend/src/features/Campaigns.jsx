@@ -25,7 +25,7 @@ const columns = [
   ['Tỷ lệ', (row) => formatPercent(row.percent), 'numeric'],
 ];
 const historyColumns = [
-  ['Mã giao dịch', (row) => <Link to={'/giao-dich?transaction=' + row.id}>{row.receiptCode}</Link>],
+  ['Mã giao dịch', (row) => <Link to={'/giao-dich?transaction=' + row.id}>{row.shortCode || row.receiptCode}</Link>],
   ['Căn', (row) => row.apartmentCode, 'identifier'], ['Người nộp', (row) => row.payerName],
   ['Số tiền', (row) => formatMoney(row.amount), 'numeric'], ['Phương thức', (row) => paymentMethods[row.method]],
   ['Thời điểm', (row) => date.format(new Date(row.receivedAt))], ['Người ghi nhận', (row) => row.operator],

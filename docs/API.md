@@ -1,5 +1,12 @@
 # Hợp đồng REST BlueMoon BRS 2.0
 
+## Mã giao dịch ngắn (V15)
+
+- Mọi phản hồi có giao dịch đều thêm `shortCode`, dạng `PT2612-0001` cho phiếu thu phí và `DG2612-0001` cho phiếu đóng góp. Các phản hồi này gồm `POST /charges/{id}/payments`, `POST /payments`, `GET /payments/operations/{key}`, lịch sử theo khoản và quỹ, `/transactions`, chi tiết và phiếu.
+- Mã do database sinh theo tháng Việt Nam của thời điểm thu, duy nhất và không đổi. Phần số tự mở rộng sau 9999.
+- Giao diện, phiếu in và cột "Mã GD" của CSV ưu tiên `shortCode` và giữ `receiptCode` cho bản ghi thiếu mã ngắn. `/transactions?search=` tìm được theo cả hai mã.
+- `receiptCode` (`BM-<uuid>`) và `Idempotency-Key` giữ nguyên để tương thích và phục hồi giao dịch.
+
 ## P0.4 · Hồ sơ và vòng đời tài khoản
 
 - `GET /me` và đăng nhập trả `accountId, login, displayName, contact, role, status, authorities`. `PATCH /me` nhận `displayName` và/hoặc `contact` (email hoặc số điện thoại). Bỏ trường để giữ giá trị cũ, gửi `contact: null` để xóa liên hệ. Trường ngoài hợp đồng trả 400.

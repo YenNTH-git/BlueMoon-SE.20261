@@ -96,6 +96,8 @@ Không sửa migration đã phát hành. Thay đổi schema mới phải là fil
 
 ## 2. Cài đặt và chạy
 
+> **Cách nhanh:** Dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart` cho `bluemoon_smart_demo` V17 đã có dữ liệu. Launcher xác minh V17 rồi chạy với Flyway tắt. `.\scripts\New-BlueMoonDemo.ps1` dành cho việc dựng một demo riêng. Xem [README](../README.md#chạy-nhanh-một-lệnh).
+
 ### Yêu cầu
 
 - JDK 17. Backend có sẵn Maven Wrapper, không cần cài Maven.

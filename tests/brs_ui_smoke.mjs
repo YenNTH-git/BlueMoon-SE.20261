@@ -107,12 +107,12 @@ try {
   await cashier.getByRole('link', { name: 'In phiếu đóng góp' }).click();
   const receipt = cashier.getByRole('article');
   await receipt.getByRole('heading', { name: 'Phiếu thu đóng góp' }).waitFor();
-  await receipt.getByText(payment.receiptCode).waitFor();
+  await receipt.getByText(payment.shortCode).waitFor();
   await receipt.getByText(/84\.000/).waitFor();
   await receipt.getByRole('button', { name: 'In phiếu' }).click();
   await cashier.locator('html[data-print-invoked="yes"]').waitFor();
   await cashier.reload();
-  await receipt.getByText(payment.receiptCode).waitFor();
+  await receipt.getByText(payment.shortCode).waitFor();
   await cashier.goto('/giao-dich?transaction=' + payment.id);
   await cashier.getByRole('button', { name: 'Xem và in phiếu' }).click();
   await receipt.getByRole('button', { name: 'In phiếu' }).click();
@@ -120,7 +120,11 @@ try {
   const history = await cashierContext.request.get('/api/v1/campaigns/' + campaign.id + '/payments');
   assert.equal((await history.json()).total, 1);
   await cashier.emulateMedia({ media: 'print' });
-  assert.ok((await cashier.pdf()).length > 1000);
+  assert.equal(await receipt.getByText(payment.shortCode, { exact: true }).isVisible(), true);
+  assert.equal(await cashier.locator('.workspace-header').isVisible(), false);
+  const pdf = await cashier.pdf({ preferCSSPageSize: true });
+  assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1);
+  if (process.env.SMOKE_RECEIPT_PDF) await cashier.pdf({ path: process.env.SMOKE_RECEIPT_PDF, preferCSSPageSize: true });
   await admin.goto('/dong-gop');
   const campaignRow = admin.getByRole('row', { name: new RegExp(campaign.title) });
   admin.once('dialog', (dialog) => dialog.accept());

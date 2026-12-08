@@ -46,11 +46,14 @@ function commitPayment({ state, user, input, headers }, row, campaign) {
   if (!apartment.householdId) fail(400, 'Căn hộ chưa có hộ hiện hành.', undefined, 'APARTMENT_NOT_FOUND');
   const receivedAt = now();
   const month = row?.month ?? vietnamDay(receivedAt).slice(0, 7);
-  const prefix = (row ? 'PT' : 'DG') + month.slice(2).replace('-', '') + '-';
-  const sequence = ledger.receipts.reduce((last, receipt) => receipt.receiptCode.startsWith(prefix)
-    ? Math.max(last, Number(receipt.receiptCode.slice(prefix.length)) || 0) : last, 0) + 1;
+  const prefix = (row ? 'PT' : 'DG') + vietnamDay(receivedAt).slice(2, 7).replace('-', '') + '-';
+  const sequence = ledger.receipts.reduce((last, receipt) => {
+    const code = receipt.shortCode || receipt.receiptCode;
+    return code.startsWith(prefix) ? Math.max(last, Number(code.slice(prefix.length)) || 0) : last;
+  }, 0) + 1;
   const receipt = {
-    id: crypto.randomUUID(), operationId: key, receiptCode: prefix + String(sequence).padStart(4, '0'),
+    id: crypto.randomUUID(), operationId: key, receiptCode: 'BM-' + key,
+    shortCode: prefix + String(sequence).padStart(4, '0'),
     receivedAt, apartmentCode: apartment.code, apartmentId: apartment.id, month,
     amount: String(BigInt(input.amount)), payerName: input.payerName.trim(), method: input.method, note: input.note,
     collectorId: user.id, collector: user.displayName, operator: user.displayName,

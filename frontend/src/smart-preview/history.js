@@ -30,11 +30,11 @@ export function historyRequest({ state, user, method, segments, url }) {
       (!params.get('tower') || params.get('tower') === tower) &&
       (!params.get('apartmentCode') || params.get('apartmentCode') === row.apartmentCode) &&
       (!params.get('from') || day >= params.get('from')) && (!params.get('to') || day <= params.get('to')) &&
-      [row.receiptCode, row.apartmentCode, row.payerName, row.content].join(' ').toLocaleLowerCase('vi-VN').includes(search);
+      [row.shortCode, row.receiptCode, row.apartmentCode, row.payerName, row.content].join(' ').toLocaleLowerCase('vi-VN').includes(search);
   });
   if (id === 'export') return previewCsv([
     ['Mã phiếu', 'Căn', 'Kỳ', 'Nội dung', 'Số tiền', 'Thời điểm'],
-    ...rows.map((row) => [row.receiptCode, row.apartmentCode, row.month, row.content, row.amount, row.receivedAt]),
+    ...rows.map((row) => [row.shortCode || row.receiptCode, row.apartmentCode, row.month, row.content, row.amount, row.receivedAt]),
   ]);
   return page(rows, params);
 }

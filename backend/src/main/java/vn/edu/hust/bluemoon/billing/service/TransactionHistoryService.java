@@ -20,7 +20,7 @@ import vn.edu.hust.bluemoon.common.exception.ApiException;
 public class TransactionHistoryService {
     static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final String PAYMENT_VIEW = """
-        SELECT p.id, p.receipt_code, p.charge_id, p.campaign_id,
+        SELECT p.id, p.receipt_code, p.short_code, p.charge_id, p.campaign_id,
             COALESCE(p.apartment_id,c.apartment_id,h.apartment_id) AS apartment_id,
             COALESCE(p.apartment_code_snapshot,a.code) AS apartment_code,
             p.payer_name, COALESCE(p.content_snapshot,c.fee_name_snapshot,g.title) AS content,
@@ -84,7 +84,8 @@ public class TransactionHistoryService {
             "Phương thức", "Người thu", "Ghi chú", "Trạng thái");
         jdbc.query("SELECT *" + VIEW_FROM + criteria.sql() + ORDER, rs -> {
             PaymentRow row = map(rs, 0);
-            csv.row(row.receiptCode(), row.apartmentCode(), row.payerName(), row.content(), row.month(),
+            csv.row(row.shortCode() == null || row.shortCode().isBlank() ? row.receiptCode() : row.shortCode(),
+                row.apartmentCode(), row.payerName(), row.content(), row.month(),
                 new java.math.BigDecimal(row.amount()), row.receivedAt().atZone(VIETNAM).toOffsetDateTime(),
                 row.method() == null ? null : row.method() == Method.CASH ? "Tiền mặt" : "Chuyển khoản",
                 row.collector(), row.note(), row.reversed() ? "Đã đảo trước BRS" : "Đã thu");
@@ -114,7 +115,7 @@ public class TransactionHistoryService {
         var sql = new StringBuilder(" WHERE 1=1");
         List<Object> args = new ArrayList<>();
         if (filter.search() != null && !filter.search().isBlank()) {
-            sql.append(" AND LOCATE(LOWER(?),LOWER(CONCAT_WS(' ', receipt_code,apartment_code,payer_name,content)))>0");
+            sql.append(" AND LOCATE(LOWER(?),LOWER(CONCAT_WS(' ', short_code,receipt_code,apartment_code,payer_name,content)))>0");
             args.add(filter.search().strip());
         }
         if (filter.kind() != null) {
@@ -137,7 +138,7 @@ public class TransactionHistoryService {
 
     private PaymentRow map(ResultSet rs, int index) throws SQLException {
         String method = rs.getString("method");
-        return new PaymentRow(rs.getString("id"), rs.getString("receipt_code"), rs.getString("charge_id"),
+        return new PaymentRow(rs.getString("id"), rs.getString("receipt_code"), rs.getString("short_code"), rs.getString("charge_id"),
             rs.getString("campaign_id"), rs.getString("apartment_id"), rs.getString("apartment_code"),
             rs.getString("payer_name"), rs.getString("content"), rs.getString("month"), rs.getString("amount"),
             rs.getTimestamp("received_at").toInstant(), method == null ? null : Method.valueOf(method),
@@ -148,7 +149,7 @@ public class TransactionHistoryService {
     public enum Method { CASH, TRANSFER }
     private record Criteria(String sql, List<Object> args) {}
     public record Filter(String search, Kind kind, Method method, LocalDate from, LocalDate to) {}
-    public record PaymentRow(String id, String receiptCode, String chargeId, String campaignId, String apartmentId,
+    public record PaymentRow(String id, String receiptCode, String shortCode, String chargeId, String campaignId, String apartmentId,
         String apartmentCode, String payerName, String content, String month, String amount, Instant receivedAt,
         Method method, String collector, String note, boolean reversed) {}
     public record ChargeBalance(String amount, String paid, String balance) {}

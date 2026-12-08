@@ -103,13 +103,13 @@ try {
   await page.getByRole('button', { name: 'Xác nhận ghi thu' }).click();
   await recovery(page).getByText(/Chưa xác định máy chủ đã ghi tiền/).waitFor();
   assert.equal(await storage(page), committed.operationId);
-  assert.equal(await page.getByText(/Đã ghi nhận .*BM-/).count(), 0);
+  assert.equal(await page.getByText(/Đã ghi nhận .*(PT|DG)[0-9]{4}-/).count(), 0);
   await page.reload();
   await recovery(page).getByRole('button', { name: 'Kiểm tra giao dịch' }).click();
-  await recovery(page).getByText(new RegExp(committed.receiptCode)).waitFor();
+  await recovery(page).getByText(new RegExp(committed.shortCode)).waitFor();
   assert.equal(await storage(page), null);
   await recovery(page).getByRole('link', { name: 'Xem phiếu thu' }).click();
-  await page.getByRole('article').getByText(committed.receiptCode).waitFor();
+  await page.getByRole('article').getByText(committed.shortCode).waitFor();
 
   // The server rejects a stale form after a concurrent balance change.
   await openCharge();
@@ -185,7 +185,7 @@ try {
   await recovery(page).getByText(/Chưa xác định máy chủ đã ghi tiền/).waitFor();
   await page.goto('/');
   await recovery(page).getByRole('button', { name: 'Kiểm tra giao dịch' }).click();
-  await recovery(page).getByText(new RegExp(contribution.receiptCode)).waitFor();
+  await recovery(page).getByText(new RegExp(contribution.shortCode)).waitFor();
   assert.equal(await storage(page), null);
 
   const ledger = await owner.request.get(path);

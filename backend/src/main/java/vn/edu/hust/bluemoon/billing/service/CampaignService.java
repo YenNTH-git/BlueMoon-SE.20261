@@ -57,7 +57,7 @@ public class CampaignService {
         var paging = PageResult.request(page, size);
         detail(id);
         var rows = jdbc.queryForList("""
-            SELECT CAST(p.id AS CHAR) AS id,p.receipt_code AS receiptCode,CAST(p.amount AS CHAR) AS amount,
+            SELECT CAST(p.id AS CHAR) AS id,p.receipt_code AS receiptCode,p.short_code AS shortCode,CAST(p.amount AS CHAR) AS amount,
               p.received_at AS receivedAt,p.payer_name AS payerName,p.method,
               COALESCE(p.apartment_code_snapshot,a.code) AS apartmentCode,
               COALESCE(p.collector_snapshot,u.display_name) AS operator,

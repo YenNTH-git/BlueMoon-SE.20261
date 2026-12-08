@@ -1,5 +1,11 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · Tích hợp PR #5 vào Smart UI
+
+- Giữ bảng, trạng thái và phiếu A4 của Smart UI. `shortCode` được ưu tiên ở giao dịch, Dashboard, phiếu, lịch sử khoản/quỹ, kết quả thu và phục hồi; `receiptCode` vẫn phục vụ tra cứu và tương thích. CSV dùng mã ngắn khi có. Smart UI Preview mô phỏng mã hiển thị và mã thao tác riêng.
+- Maven Wrapper và Vite production build đạt. Trên MySQL 26.10 cô lập cổng 33352, schema `p03_short_code_merge` lên V17 từ schema sạch. Smoke qua API thật đạt health, đăng nhập ADMIN/CASHIER, tìm PT/DG và mã cũ, đối chiếu CSV và phục hồi kể cả rollback. BRS, P0.3 và P0.4 trên Chrome đạt các luồng desktop/mobile, phiếu A4 một trang và phục hồi khi mất phản hồi hoặc đổi mật khẩu. Smart UI Preview đạt lại luồng S2–S8.
+- Launcher đối chiếu hồ sơ, PID và thời điểm chạy trước khi dừng. Kiểm thử với tiến trình Node khác giữ cổng và metadata PID cũ đều bảo toàn tiến trình ngoài BlueMoon. Hồ sơ `smart` dùng schema đã có, kiểm V17 rồi tắt Flyway; mật khẩu do người dùng nhập qua dấu nhắc ẩn và lưu DPAPI ngoài Git. Ca khởi động với V17 đã chạy trên schema kiểm thử, giữ nguyên `bluemoon_smart_demo`.
+
 ## 08/12/2026 · Smart UI S2–S8
 
 - Smart UI Preview chạy riêng tại `http://127.0.0.1:15208/`. Các màn đăng ký, duyệt, phân công, hồ sơ căn, thu phí, Dashboard, giao dịch và phiếu dùng chung dữ liệu mô phỏng trong trình duyệt. Thông tin tài khoản mẫu được tạo riêng trong phiên preview theo trình duyệt.
@@ -60,6 +66,12 @@
 
 - Baseline `feat/ui-redesign` tại `c57a81e`. Build Vite từ mã hiện hành và chạy Edge 158 / Playwright 1.65.2 trên loopback với dữ liệu giả lập. Đã kiểm tra đủ route của hai vai trò và màn khách ở bốn viewport; lưu 98 ảnh và hai PDF mẫu ở local. Không có lỗi JavaScript trong lượt audit. Không chạy ca ghi dữ liệu, API thật hoặc nghiệm thu nghiệp vụ.
 - [Audit](UI_UX_AUDIT.md), [Design System](DESIGN_SYSTEM.md), [Hướng dẫn thương hiệu](brand-guidelines.md), [Kế hoạch UI.2–UI.8](UI_IMPLEMENTATION_PLAN.md) và [Tiêu chí UI](UI_ACCEPTANCE_CRITERIA.md) đã sẵn sàng để review. Prototype ba hướng độc lập trong `.local/ui-preview/`. UI.2 chờ chủ dự án duyệt Design System.
+## 08/12/2026 · Mã giao dịch ngắn và chạy bằng một lệnh
+
+- Nhánh `feat/short-codes-and-launcher` tách từ `feat/smart-database`. Backend trả `shortCode` (V15) trong mọi DTO giao dịch. Frontend hiển thị `PT2612-0001` thay cho `BM-<uuid>` ở danh sách giao dịch, chi tiết, phiếu in, lịch sử khoản và quỹ, thông báo ghi thu và bảng phục hồi. CSV và tìm kiếm dùng mã ngắn. `receiptCode` và UUID phục hồi được giữ nguyên.
+- Thêm `scripts/Start-BlueMoon.ps1`, `Stop-BlueMoon.ps1` và `New-BlueMoonDemo.ps1`. Một lệnh dựng demo hoàn chỉnh: schema, tài khoản MySQL ngẫu nhiên, Flyway, ADMIN, seed và mở web. Một lệnh bật hoặc tắt backend và frontend. Thông tin kết nối lưu trong `.local\` (ngoài Git), mật khẩu mã hóa bằng DPAPI.
+- Kiểm thử trên MySQL 8.0.46 cô lập: smoke API P0.1, P0.3 (kể cả rollback), P0.4, BRS billing, BRS payments/campaigns và BRS history/reporting đều đạt. UI smoke BRS, P0.3 và P0.4 chạy trên Edge headless và đều đạt, với màn hình hiển thị mã ngắn. Test API/UI được cập nhật theo hợp đồng `shortCode`. `New-BlueMoonDemo.ps1` dựng demo trong 24 giây. Đã kiểm tra dừng/chạy lại không hỏi gì, chặn chạy trùng cổng, chặn schema không chứa "demo", chặn dựng lại khi thiếu `-Recreate`, `-Recreate` dựng lại 341 phiếu, và `.local` không chứa mật khẩu dạng chữ thường. Phần hỏi thông tin của hồ sơ `default` chưa được thử tương tác.
+
 ## 08/12/2026 · Smart Database V12–V17
 
 - Nhánh `feat/smart-database` tạo từ `chore/demo-seed-data`, vì seed demo chưa được merge vào `main`. Thêm 6 migration: tòa nhà (V12), đăng ký và phân công thủ quỹ kèm trigger cấp tài khoản (V13), quan hệ nhân khẩu (V14), mã phiếu ngắn PT/DG (V15), bảo toàn lịch sử biểu phí và kỳ (V16), view hồ sơ căn, công nợ, sổ giao dịch và phạm vi thủ quỹ (V17). Không sửa backend Java hay frontend. Setup script cấp thêm `TRIGGER` và `log_bin_trust_function_creators`.

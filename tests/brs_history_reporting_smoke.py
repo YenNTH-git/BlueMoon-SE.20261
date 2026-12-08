@@ -4,6 +4,7 @@ import csv
 from datetime import datetime, timedelta, timezone
 import io
 import os
+import re
 import secrets
 import string
 import sys
@@ -74,8 +75,19 @@ def run(base):
     assert admin.call(gift_path)["history"]["total"] == 1
     assert cashier.call("/transactions?" + urlencode({"search": first["receiptCode"], "method": "CASH", "kind": "FEE"}))["total"] == 1
     csv_rows = read_csv(admin, "/transactions/export?" + urlencode({"search": first["receiptCode"]}))
-    assert len(csv_rows) == 3 and csv_rows[2][0] == first["receiptCode"] and csv_rows[2][2].startswith("'=")
+    assert len(csv_rows) == 3 and csv_rows[2][0] == first["shortCode"] and csv_rows[2][2].startswith("'=")
     assert csv_rows[2][5] == "200000"
+    for payment, prefix in [(first, "PT"), (gift, "DG")]:
+        code = payment["shortCode"]
+        assert re.fullmatch(prefix + r"\d{4}-\d{4,}", code)
+        assert payment["receiptCode"].startswith("BM-") and payment["operationId"]
+        query = urlencode({"search": code.lower()})
+        found = cashier.call("/transactions?" + query)["items"]
+        assert [item["id"] for item in found] == [payment["id"]]
+        assert cashier.call("/transactions/" + payment["id"] + "/receipt")["shortCode"] == code
+        assert read_csv(admin, "/transactions/export?" + query)[2][0] == code
+    assert {item["shortCode"] for item in cashier.call(path)["items"]} == {first["shortCode"], second["shortCode"]}
+    assert cashier.call("/campaigns/" + campaign["id"] + "/payments")["items"][0]["shortCode"] == gift["shortCode"]
 
     totals = admin.call("/reports/fees?" + filter_)["totals"]
     assert totals == {"amount": "615000", "paid": "300000", "balance": "315000", "rate": "48.78"}

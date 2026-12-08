@@ -12,7 +12,7 @@ import vn.edu.hust.bluemoon.common.exception.ApiException;
 @Service
 public class PaymentOperationService {
     private static final String RESULT = """
-        SELECT p.id,p.receipt_code,p.amount,o.closed_at,
+        SELECT p.id,p.receipt_code,p.short_code,p.amount,o.closed_at,
           EXISTS(SELECT 1 FROM payment_reversals r WHERE r.payment_id=p.id) AS reversed
         FROM payment_operations o LEFT JOIN payments p ON p.operation_id=o.operation_id
         WHERE o.operation_id=? AND o.owner_id=?
@@ -87,8 +87,8 @@ public class PaymentOperationService {
     private Result result(String key, long actor) {
         return jdbc.query(RESULT, (rs, index) -> {
             String id = rs.getString("id");
-            if (id != null) return new Result("COMMITTED", id, rs.getString("receipt_code"), rs.getString("amount"), rs.getBoolean("reversed"));
-            if (rs.getTimestamp("closed_at") != null) return new Result("CLOSED", null, null, null, false);
+            if (id != null) return new Result("COMMITTED", id, rs.getString("receipt_code"), rs.getString("short_code"), rs.getString("amount"), rs.getBoolean("reversed"));
+            if (rs.getTimestamp("closed_at") != null) return new Result("CLOSED", null, null, null, null, false);
             throw notFound();
         }, key, actor).stream().findFirst().orElseThrow(PaymentOperationService::notFound);
     }
@@ -105,5 +105,5 @@ public class PaymentOperationService {
     }
 
     private record Slot(long actor, boolean closed) {}
-    public record Result(String status, String id, String receiptCode, String amount, boolean reversed) {}
+    public record Result(String status, String id, String receiptCode, String shortCode, String amount, boolean reversed) {}
 }

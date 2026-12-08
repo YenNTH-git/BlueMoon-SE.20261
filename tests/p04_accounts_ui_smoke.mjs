@@ -46,7 +46,7 @@ try {
   const admin = await adminContext.newPage();
   admin.on('dialog', (dialog) => dialog.accept());
   await login(admin, process.env.SMOKE_ADMIN_LOGIN, process.env.SMOKE_ADMIN_PASSWORD, true);
-  await admin.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Tài khoản thủ quỹ' }).click();
+  await admin.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Quản lý thủ quỹ', exact: true }).click();
   await admin.getByRole('button', { name: 'Thêm mới' }).click();
   await admin.getByLabel('Tên đăng nhập', { exact: true }).fill(loginName);
   await admin.getByLabel('Họ tên hiển thị', { exact: true }).fill('Thủ quỹ giao diện');
@@ -68,8 +68,8 @@ try {
   await login(cashier, loginName, initialPassword, true);
   await cashier.getByRole('button', { name: 'Mở menu' }).click();
   const nav = cashier.getByRole('navigation', { name: 'Điều hướng chính' });
-  assert.equal(await nav.getByRole('link', { name: 'Tài khoản thủ quỹ' }).count(), 0);
-  await nav.getByRole('link', { name: 'Hồ sơ cá nhân' }).focus();
+  assert.equal(await nav.getByRole('link', { name: 'Quản lý thủ quỹ', exact: true }).count(), 0);
+  await nav.getByRole('link', { name: 'Tài khoản cá nhân', exact: true }).focus();
   await cashier.keyboard.press('Enter');
   await cashier.getByRole('heading', { name: 'Hồ sơ cá nhân' }).waitFor();
   await cashier.getByText('Hoạt động', { exact: true }).waitFor();
@@ -133,9 +133,9 @@ try {
   await cashier.waitForURL('**/dang-nhap');
   await login(cashier, loginName, replacement);
   await panel.getByRole('button', { name: 'Kiểm tra giao dịch' }).click();
-  await panel.getByText(new RegExp(saved.receiptCode)).waitFor();
+  await panel.getByText(new RegExp(saved.shortCode)).waitFor();
   await panel.getByRole('link', { name: 'Xem phiếu thu' }).click();
-  await cashier.getByRole('article').getByText(saved.receiptCode).waitFor();
+  await cashier.getByRole('article').getByText(saved.shortCode).waitFor();
   assert.equal((await (await cashierContext.request.get('/api/v1/charges/' + due.id + '/payments')).json()).total, 1);
 
   await row.getByRole('button', { name: 'Khóa', exact: true }).click();
