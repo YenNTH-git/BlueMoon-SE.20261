@@ -1,5 +1,11 @@
 # BlueMoon Smart UI
 
+## UI-S8 · Kiểm thử tích hợp frontend
+
+- Kiểm luồng liên vai trò, từ chối đăng ký, tòa phụ trách, giao dịch phí và góp, UUID gửi lại/phục hồi, in và CSV. Kiểm drawer, focus và tràn ngang trên năm chiều rộng. Mô phỏng tuần tự hóa thao tác ghi giữa các tab hỗ trợ Web Locks; phần cư trú preview giữ chế độ tra cứu và xuất dữ liệu mẫu khi được phép.
+- File chính: `tests/smart_ui_preview.mjs`, cập nhật adapter/hồ sơ cư trú và Dashboard, cùng [Design System](DESIGN_SYSTEM.md), [yêu cầu API](SMART_UI_API_REQUIREMENTS.md), [báo cáo test](SMART_UI_TEST_REPORT.md) và [tiến độ](PROGRESS.md).
+- Vite và Playwright đạt bản preview. Ảnh trước/sau và báo cáo tại `.local/smart-ui-preview/ui-s8/`. Chưa chạy nghiệm thu với API Smart thật.
+
 ## UI-S7 · Giao dịch, mã phiếu và in
 
 - Mã PT/DG được cấp trong adapter mock cùng lúc ghi vào sổ thu. Một giao dịch dùng cùng mã trong kết quả thu, tìm kiếm, hồ sơ căn, Dashboard, CSV và bản in. Bản in mock có ghi chú “Dữ liệu mô phỏng”.
@@ -59,7 +65,7 @@ Baseline là `ddc5990`, gồm UI.1–UI.8, bản tinh chỉnh nhận diện và 
 
 Build Vite và smoke Playwright trên Chrome đạt với API giả lập. Có 19 ảnh và báo cáo tại `.local/smart-ui-preview/ui-s1/index.html`. Mốc này kiểm điều hướng, bàn phím, việc giữ route cũ và giao diện theo vai trò. Chưa có bằng chứng API thật cho đăng ký hay phạm vi tòa.
 
-### Các checkpoint tiếp theo
+### Phạm vi các checkpoint sau UI-S1
 
 | Mốc | Kết quả cần nghiệm thu | Dữ liệu cần chốt |
 | --- | --- | --- |

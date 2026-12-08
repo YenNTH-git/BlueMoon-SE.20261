@@ -45,6 +45,17 @@ export async function previewRequest(path, options = {}) {
   options.signal?.throwIfAborted();
   await new Promise((resolve) => setTimeout(resolve, 60));
   options.signal?.throwIfAborted();
+  const run = () => {
+    options.signal?.throwIfAborted();
+    return dispatch(path, options);
+  };
+  if ((options.method ?? 'GET') !== 'GET' && navigator.locks) {
+    return navigator.locks.request('bluemoon.smart-preview.state', run);
+  }
+  return run();
+}
+
+function dispatch(path, options) {
   const state = read();
   const user = activeAccount(state);
   const method = options.method ?? 'GET';
@@ -67,7 +78,28 @@ export async function previewRequest(path, options = {}) {
   if (url.pathname === '/smart/registrations' && method === 'POST') return register(state, input);
   if (url.pathname === '/smart/registration-status' && method === 'POST') return registrationStatus(state, input.token);
   if (!user) fail(401, 'Vui lòng đăng nhập.');
-  if (url.pathname === '/me' && method === 'GET') return profile(user);
+  if (url.pathname === '/me') {
+    if (method === 'PATCH') {
+      if (typeof input.displayName === 'string') {
+        if (input.displayName.trim().length < 3) fail(400, 'Tên hiển thị cần ít nhất 3 ký tự.');
+        user.displayName = input.displayName.trim();
+      }
+      if (Object.hasOwn(input, 'contact')) user.contact = input.contact;
+      save(state);
+    }
+    return profile(user);
+  }
+  if (url.pathname === '/me/password' && method === 'POST') {
+    if (input.currentPassword !== user.password) fail(400, 'Mật khẩu hiện tại không đúng.');
+    if (typeof input.newPassword !== 'string' || input.newPassword.length < 8 ||
+        new TextEncoder().encode(input.newPassword).length > 72 || input.newPassword !== input.confirmPassword) {
+      fail(400, 'Kiểm tra mật khẩu mới và xác nhận mật khẩu.');
+    }
+    user.password = input.newPassword;
+    save(state);
+    setAccount(null);
+    return null;
+  }
   if (method === 'GET' && ['/dashboard', '/apartments', '/charges', '/transactions', '/transactions/export',
     '/reports/fees', '/reports/campaigns', '/reports/residency', '/reports/export'].includes(url.pathname)) {
     const scope = getScope(user);

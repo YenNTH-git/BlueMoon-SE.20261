@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from 'react';
 import { Activity, ArrowUpRight, Building2, Database, RefreshCw, Server } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import useApiData from '../api/useApiData';
 import { EmptyState, ErrorState, LoadingState, StatusBadge } from '../components/Surface';
@@ -14,7 +14,10 @@ const chartRate = (rate) => Math.max(0, Math.min(Number(rate), 100));
 
 export default function Overview({ isAdmin, preview = false }) {
   const [month, setMonth] = useState('');
-  const { data, error } = useApiData('/dashboard' + (month && isAdmin ? '?' + new URLSearchParams({ month }) : ''));
+  const [params, setParams] = useSearchParams();
+  const selectedMonth = preview ? params.get('month') : month;
+  const { data, error } = useApiData('/dashboard' + (selectedMonth && isAdmin ?
+    '?' + new URLSearchParams({ month: selectedMonth }) : ''));
 
   return <div className="overview">
     <header className="overview-hero">
@@ -37,7 +40,11 @@ export default function Overview({ isAdmin, preview = false }) {
       <div className="management-head dashboard-fee-head">
         <h2 id="fee-summary">Tình hình thu phí</h2>
         <label className="field">Kỳ thu
-          <input type="month" value={month || data?.month || ''} onChange={(event) => setMonth(event.target.value)} />
+          <input type="month" value={selectedMonth || data?.month || ''} onChange={(event) => {
+            const value = event.target.value;
+            if (preview) setParams(value ? { month: value } : {}, { replace: true });
+            else setMonth(value);
+          }} />
         </label>
       </div>
       {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải số liệu…</LoadingState> :
@@ -85,12 +92,13 @@ function CashierSummary({ data }) {
     {data.scope && <section aria-labelledby="cashier-scope">
       <h2 id="cashier-scope">Tổng công nợ trong phạm vi</h2>
       <FeeSummary data={data.scope} variant="dashboard" />
+      <MetricList entries={[['Căn còn nợ', data.debtorCount], ['Quỹ đang mở', data.openFunds]]} />
     </section>}
     <h2 id="cashier-summary">{data.scope ? 'Giao dịch của bạn hôm nay' : 'Tình hình thu tiền hôm nay'}</h2>
     <MetricList variant="dashboard" entries={[
       ['Phí thu hôm nay', money(data.feeToday)], ['Tiền góp hôm nay', money(data.contributionToday)],
-      ['Giao dịch hôm nay', data.transactionCount], ['Căn còn nợ', data.debtorCount],
-      ...(!data.scope ? [['Dư nợ', money(data.balance)]] : []), ['Quỹ đang mở', data.openFunds],
+      ['Giao dịch hôm nay', data.transactionCount],
+      ...(!data.scope ? [['Căn còn nợ', data.debtorCount], ['Dư nợ', money(data.balance)], ['Quỹ đang mở', data.openFunds]] : []),
     ]} />
     <div className="management-actions">
       {data.scope && <Link className="outline" to="/can-ho">Tra cứu căn hộ</Link>}

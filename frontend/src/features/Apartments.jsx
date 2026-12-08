@@ -48,6 +48,8 @@ export default function Apartments({ isAdmin, previewSession }) {
     ...filters,
     { name: 'floor', label: 'Tầng', type: 'number', min: '0' },
     { name: 'debt', label: 'Công nợ', options: [['', 'Tất cả'], ['due', 'Còn nợ'], ['clear', 'Không còn nợ']] },
+    ...(isAdmin ? [{ name: 'residencyStatus', label: 'Tình trạng cư trú',
+      options: [['', 'Tất cả'], ['ARRIVAL', 'Đang cư trú'], ['TEMP_ABSENCE', 'Tạm vắng'], ['TEMP_STAY', 'Tạm trú']] }] : []),
   ] : filters;
   return <Management title="Căn hộ" description="Hồ sơ căn, nhân khẩu hiện hành và công nợ."
     endpoint="/apartments" columns={columns} filters={scopedFilters} fields={fields} readOnly={!isAdmin}

@@ -41,7 +41,7 @@ export function manageCashiers({ state, user, method, segments, input }) {
     case 'unlock': account.status = 'ACTIVE'; break;
     case 'remove': account.status = 'DELETED'; break;
     case 'reset':
-      if (input.newPassword !== input.confirmPassword || input.newPassword?.length < 8 ||
+      if (typeof input.newPassword !== 'string' || input.newPassword !== input.confirmPassword || input.newPassword.length < 8 ||
           new TextEncoder().encode(input.newPassword ?? '').length > 72) fail(400, 'Kiểm tra hai trường mật khẩu mới.');
       account.password = input.newPassword;
       break;

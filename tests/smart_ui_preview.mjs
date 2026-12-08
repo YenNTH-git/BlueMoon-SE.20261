@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -22,6 +22,8 @@ const heading = (name) => page.getByRole('heading', { name, exact: true }).waitF
 const button = (name) => page.getByRole('button', { name, exact: true });
 const link = (name) => page.getByRole('link', { name, exact: true });
 const fill = (label, value) => page.getByLabel(label, { exact: true }).fill(value);
+const widths = [390, 768, 1024, 1440, 1920];
+const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 async function login(username, secret) {
   await page.goto(base + '/dang-nhap');
   await heading('Đăng nhập');
@@ -163,6 +165,22 @@ try {
         await heading('Phiếu thu phí');
         const receipt = page.locator('.print-document');
         const code = (await receipt.getByText(/^PT\d{4}-\d{4}$/).innerText()).trim();
+        if (stage >= 8) {
+          const replay = await page.evaluate(async () => {
+            const { api, sessionAction } = await import('/src/api/client.js');
+            const id = new URLSearchParams(location.search).get('receipt');
+            const row = await api('/transactions/' + id + '/receipt');
+            const endpoint = '/charges/' + row.chargeId + '/payments';
+            const headers = { 'Idempotency-Key': row.operationId, 'X-Payment-Account': (await api('/me')).accountId };
+            const input = { payerName: row.payerName, amount: row.amount, method: row.method, note: row.note };
+            const repeated = await sessionAction(endpoint, input, 'POST', headers);
+            const result = await api('/payments/operations/' + row.operationId);
+            const history = await api(endpoint);
+            return { sameReceipt: repeated.id === row.id && result.id === row.id && result.status === 'COMMITTED',
+              copies: history.items.filter((payment) => payment.id === row.id).length };
+          });
+          assert.deepEqual(replay, { sameReceipt: true, copies: 1 });
+        }
         await page.emulateMedia({ media: 'print' });
         assert.equal(await receipt.getByText('Phiếu mẫu · Dữ liệu mô phỏng').isVisible(), true);
         assert.equal(await page.locator('.workspace-header').isVisible(), false);
@@ -207,9 +225,98 @@ try {
       await shot('cashier-tower-filter');
       console.log('PASS UI-S6 pending count, personal totals and persistent tower scope');
     }
+    if (stage >= 8) {
+      const dashboardSnapshots = async (role) => {
+        await page.goto(base);
+        await heading('Tổng quan BlueMoon');
+        await heading('Trạng thái preview');
+        await heading(role === 'ADMIN' ? 'Thu phí theo tòa' : 'Giao dịch của bạn hôm nay');
+        for (const width of widths) {
+          await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+          assert.equal(await noOverflow(), true, role + ' Dashboard at ' + width);
+          await shot(role + '-' + width);
+          if (width < 1024) {
+            const menu = button('Mở menu');
+            await menu.focus();
+            await page.keyboard.press('Enter');
+            const drawer = page.getByRole('dialog');
+            await drawer.waitFor();
+            assert.equal(await button('Đóng menu').evaluate((element) => document.activeElement === element), true);
+            await shot(role + '-' + width + '-sidebar');
+            await page.keyboard.press('Escape');
+            await drawer.waitFor({ state: 'hidden' });
+            assert.equal(await menu.evaluate((element) => document.activeElement === element), true);
+          }
+        }
+      };
+      await dashboardSnapshots('CASHIER');
+      await page.goto(base + '/dong-gop');
+      await button('Ghi tiền góp').click();
+      await fill('Mã căn hộ', 'B-0301');
+      await button('Tìm căn').click();
+      await fill('Số tiền thực nhận (₫)', '50000');
+      await button('Xem lại').click();
+      await button('Xác nhận ghi thu').click();
+      await link('In phiếu đóng góp').click();
+      await heading('Phiếu thu đóng góp');
+      await page.locator('.print-document').getByText(/^DG\d{4}-\d{4}$/).waitFor();
+      await shot('contribution-receipt');
+      await button('Đăng xuất').click();
+      await heading('Đăng nhập');
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+        assert.equal(await noOverflow(), true, 'Login at ' + width);
+        await shot('GUEST-' + width);
+      }
+      await link('Đăng ký thủ quỹ').click();
+      await fill('Họ và tên', 'Người thử bị từ chối');
+      await fill('Tên đăng nhập mong muốn', 'smart-rejected');
+      await fill('Số điện thoại', '0900000134');
+      await fill('Email', 'smart-rejected@example.test');
+      await page.getByLabel('Tòa nhà mong muốn phụ trách').selectOption('B');
+      await button('Gửi yêu cầu').click();
+      await page.getByRole('status').getByText('Yêu cầu đăng ký đã được gửi', { exact: false }).waitFor();
+      const deniedToken = await page.getByRole('status').locator('code').innerText();
+      await login(...credentials);
+      await page.goto(base + '/tai-khoan?status=PENDING');
+      await button('Chi tiết smart-rejected').click();
+      await button('Từ chối').click();
+      await fill('Lý do từ chối', 'Phạm vi cần xác minh.');
+      await button('Xác nhận từ chối').click();
+      await page.getByText('Không có thủ quỹ hoặc yêu cầu phù hợp.').waitFor();
+      await button('Đã từ chối').click();
+      await button('Chi tiết smart-rejected').waitFor();
+      await dashboardSnapshots('ADMIN');
+      await button('Đăng xuất').click();
+      await heading('Đăng nhập');
+      await page.goto(base + '/trang-thai-dang-ky');
+      await fill('Mã tra cứu', deniedToken);
+      await button('Kiểm tra trạng thái').click();
+      await page.getByRole('status').getByText('Đã từ chối', { exact: true }).waitFor();
+      assert.equal(await page.getByRole('status').locator('code').count(), 0);
+      await page.setViewportSize({ width: 390, height: 844 });
+      assert.equal(await noOverflow(), true);
+      await shot('rejected-mobile');
+      console.log('PASS UI-S8 responsive at five widths, keyboard drawer and rejected registration');
+    }
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(networkApis, []);
+  if (stage >= 8) {
+    const screenshots = (await readdir(out)).filter((name) => name.endsWith('.png'));
+    await writeFile(path.join(out, 'results.json'), JSON.stringify({
+      browser: browser.version(), check: 'PASS', stage, widths, screenshots, networkApis, errors,
+      flows: ['registration and private lookup', 'approval and refusal', 'tower scope', 'apartment profiles',
+        'billing finalization', 'partial and full payment', 'idempotency and recovery', 'contribution receipt',
+        'dashboard reconciliation', 'lookup and CSV', 'A4', 'keyboard drawer'],
+    }, null, 2));
+    const comparison = ['ADMIN', 'CASHIER', 'GUEST'].flatMap((role) => widths.map((width) => {
+      const name = role + '-' + width + '.png';
+      return '<tr><th scope="row">'+role+' · '+width+' px</th><td><a href="../ui-s1/'+name+'">Trước · UI-S1</a></td><td><a href="'+name+'">Sau · UI-S8</a></td></tr>';
+    })).join('');
+    const gallery = screenshots.map((name) => '<li><a href="'+name+'">'+name+'</a></li>').join('');
+    await writeFile(path.join(out, 'index.html'), '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BlueMoon Smart UI</title><style>body{font:1rem/1.6 system-ui;color:#102244;max-width:64rem;margin:auto;padding:1rem;background:#f2f5f9}table{border-collapse:collapse;background:white}td,th{border:1px solid #dce4ee;padding:.5rem;text-align:left}a{color:#1d4ed8}</style><h1>BlueMoon Smart UI · Trước và sau</h1><p>Ảnh Playwright dùng dữ liệu mô phỏng.</p><p><a href="http://127.0.0.1:15208/">Mở preview tương tác</a> · <a href="results.json">Kết quả kiểm thử</a> · <a href="receipt-a4.pdf">Phiếu mẫu A4</a></p><table><thead><tr><th>Vai trò và chiều rộng</th><th>Trước</th><th>Sau</th></tr></thead><tbody>'+comparison+'</tbody></table><h2>Ảnh theo luồng</h2><ul>'+gallery+'</ul></html>');
+  }
   console.log('PASS UI-S2 registration, capability lookup, pending/error, mobile and network isolation');
 } finally {
   await browser.close();

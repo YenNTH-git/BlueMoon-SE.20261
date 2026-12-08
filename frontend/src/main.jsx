@@ -77,7 +77,7 @@ function App({ preview }) {
           (preview ? <preview.CashierManagement /> : <Accounts />) : <Navigate to="/ho-so" replace />)} />
         <Route path="/can-ho" element={protectedPage(<Apartments isAdmin={isAdmin} previewSession={preview ? session : undefined} />)} />
         {preview && <Route path="/can-ho/:id" element={protectedPage(<preview.ApartmentProfile isAdmin={isAdmin} />)} />}
-        <Route path="/nhan-khau" element={protectedPage(<Households />, true)} />
+        <Route path="/nhan-khau" element={protectedPage(<Households preview={Boolean(preview)} />, true)} />
         <Route path="/danh-muc-phi" element={protectedPage(<FeeTypes />, true)} />
         <Route path="/ky-thu" element={protectedPage(<BillingPeriods preview={Boolean(preview)} />, true)} />
         <Route path="/khoan-phai-thu" element={protectedPage(<MandatoryCollections isAdmin={isAdmin} preview={Boolean(preview)} />)} />

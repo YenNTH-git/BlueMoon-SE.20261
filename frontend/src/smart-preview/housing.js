@@ -1,5 +1,6 @@
 import { chargeView, page, totals } from './data';
 import { fail, save } from './store';
+import { previewCsv } from './csv';
 
 export function canVisit(user, apartment) {
   return apartment && (user.role === 'ADMIN' || user.towerIds.includes(apartment.tower));
@@ -39,6 +40,8 @@ export function housingRequest({ state, user, method, segments, input, url }) {
         return haystack.includes(search) && (!params.get('tower') || row.tower === params.get('tower')) &&
           (!params.get('floor') || row.floor === Number(params.get('floor'))) &&
           (!params.get('status') || row.status === params.get('status')) &&
+          (!params.get('residencyStatus') || (user.role === 'ADMIN' && row.residents.some((member) =>
+            member.currentStatus === params.get('residencyStatus')))) &&
           (!params.get('debt') || (BigInt(row.balance) > 0n) === (params.get('debt') === 'due'));
       }), params);
     }
@@ -78,7 +81,7 @@ export function housingRequest({ state, user, method, segments, input, url }) {
       } else if (input.label?.trim()) record.label = input.label.trim();
       save(state);
     } else if (method !== 'GET') fail(405, 'Tác vụ cư trú này chỉ khả dụng qua API thật.');
-    if (id && !record) fail(404, 'Không tìm thấy hồ sơ cư trú.');
+    if (id && id !== 'export' && !record) fail(404, 'Không tìm thấy hồ sơ cư trú.');
     if (action === 'residency-events') return { ...page(record.arrivedOn ?
       [{ id: record.id, type: 'ARRIVAL', startOn: record.arrivedOn }] : [], params), currentStatus: record.currentStatus };
     const enrich = (row) => resource === 'households'
@@ -87,8 +90,19 @@ export function housingRequest({ state, user, method, segments, input, url }) {
           .map((charge) => chargeView(charge, state.ledger))).balance }
       : { ...row, householdLabel: housing.households.find((household) => household.id === row.householdId)?.label };
     if (record) return enrich(record);
-    return page(rows.filter((row) => (!params.get('apartmentCode') || row.apartmentCode === params.get('apartmentCode')) &&
-      (!params.get('householdId') || row.householdId === params.get('householdId'))).map(enrich), params);
+    const search = (params.get('search') ?? '').trim().toLocaleLowerCase('vi-VN');
+    const matching = rows.filter((row) => [row.apartmentCode, row.code, row.label, row.fullName, row.phone]
+      .join(' ').toLocaleLowerCase('vi-VN').includes(search) &&
+      ['apartmentCode', 'householdId', 'currentStatus', 'role', 'residencyType', 'verificationStatus'].every((name) =>
+        !params.get(name) || row[name] === params.get(name)) &&
+      (!params.get('active') || String(!row.endedOn) === params.get('active')) &&
+      (resource !== 'residents' || params.get('scope') !== 'HISTORY')).map(enrich);
+    if (id === 'export' && resource === 'residents') {
+      if (!params.get('apartmentCode') && !params.get('currentStatus')) fail(400, 'Chọn căn hoặc tình trạng cư trú.');
+      return previewCsv([['Mã nhân khẩu', 'Họ tên', 'Mã căn', 'Tình trạng'],
+        ...matching.map((row) => [row.code, row.fullName, row.apartmentCode, row.currentStatus])]);
+    }
+    return page(matching, params);
   }
   fail(404, 'Chưa có dữ liệu cư trú.');
 }

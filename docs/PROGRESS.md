@@ -1,5 +1,12 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · Smart UI S2–S8
+
+- Smart UI Preview chạy riêng tại `http://127.0.0.1:15208/`. Các màn đăng ký, duyệt, phân công, hồ sơ căn, thu phí, Dashboard, giao dịch và phiếu dùng chung dữ liệu mô phỏng trong trình duyệt. Thông tin tài khoản mẫu được tạo riêng trong phiên preview theo trình duyệt.
+- Playwright trên Chrome 158.0.8127.108 đạt các luồng đăng ký → duyệt → đăng nhập → tra căn → chốt kỳ và thu một phần/thu đủ, kiểm mã từ chối, phạm vi một/nhiều tòa, Dashboard, gửi cùng UUID, phục hồi, góp, tìm kiếm/CSV và phiếu A4. Đã kiểm drawer, focus và cuộn ngang toàn trang ở 390, 768, 1024, 1440, 1920 px. Bộ ảnh trước/sau và báo cáo nằm ở `.local/smart-ui-preview/ui-s8/index.html`.
+- Build production Vite đạt và không chứa dữ liệu/tài khoản mock hoặc đường dẫn điều phối đăng ký của adapter. Kiểm thử UI dùng dữ liệu mô phỏng. Chưa có hợp đồng Backend mới xác nhận các nghiệp vụ Smart UI ở môi trường thật. [Hướng dẫn và báo cáo](SMART_UI_TEST_REPORT.md) · [Bàn giao nhu cầu API](SMART_UI_API_REQUIREMENTS.md)
+- Hồi quy bản production qua fixture UI.8 đạt với 127 ảnh, không lỗi JavaScript hoặc cuộn ngang toàn trang. Kiểm quyền qua route, cuộn bảng bằng bàn phím, reduced motion, phục hồi focus, loading/lỗi/thử lại/rỗng và hai bản in A4 một trang. Báo cáo ở `.local/smart-ui-preview/production-regression/results.json`.
+
 ## 08/12/2026 · UI-S1 audit và điều hướng theo vai trò
 
 - Sidebar ADMIN làm rõ Hộ gia đình và nhân khẩu, Danh mục và biểu phí, Quản lý thủ quỹ. CASHIER có một cụm tra căn và nghiệp vụ thu. Cả hai truy cập đổi mật khẩu từ Tài khoản cá nhân hoặc đường dẫn cũ. Giữ thẻ dashboard, deep link và kiểm tra role ở route.

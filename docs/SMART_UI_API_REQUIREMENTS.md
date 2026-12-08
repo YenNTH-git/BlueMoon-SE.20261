@@ -23,3 +23,17 @@ Bản đề xuất để Frontend, Backend và Database thống nhất. Tên tr�
 - API ghi trả kết quả xác nhận hoặc lỗi nghiệp vụ đủ cho UI cập nhật đúng trạng thái. Xác minh danh mục lỗi, phiên/CSRF, giới hạn dữ liệu, quyền theo tòa và phản hồi khi phạm vi thay đổi. Giữ khả năng truy cập mã phục hồi của khoản đã ghi theo chính sách được chốt khi thu hồi phân công.
 - Xung đột tên đăng nhập hoặc yêu cầu trùng cần cung cấp hướng xử lý cho người gửi hợp lệ. Trang công khai dùng phản hồi chung cho các trường hợp có thể tiết lộ định danh; nếu cần thông báo cụ thể, xác minh quyền sở hữu kênh liên hệ trước.
 - Dữ liệu giả lập chỉ dùng trong preview/dev có nhãn. Hợp đồng được duyệt mới nối adapter vào API thật. Luồng P0 hiện hành tiếp tục dùng client hiện tại; các khả năng mới cần ca kiểm hợp đồng và phân quyền bằng API thật trước khi nghiệm thu.
+
+## Bàn giao sau bản Smart UI Preview
+
+Trong preview, các tác vụ dưới đây đi qua một adapter trên trình duyệt. Đường dẫn điều phối nội bộ của adapter chỉ dùng để nối các màn thử nghiệm. Cần ánh xạ hoặc thay thế khi Backend bàn giao hợp đồng.
+
+| Năng lực chờ tích hợp thật | Tiêu chí bàn giao |
+| --- | --- |
+| Yêu cầu, quyết định và cấp tài khoản | Yêu cầu tồn tại qua phiên, lý do từ chối chỉ đến đúng người, duyệt một lần tạo đúng một tài khoản và ít nhất một phân công. Chốt cách giao thông tin đăng nhập an toàn, xử lý username trùng và giới hạn tra cứu. |
+| Danh mục tòa và phân quyền | Có định danh tòa ổn định, tên hiển thị, quyền hiện tại trong phiên và hành vi khi phân công đổi. Kiểm tra quyền ở máy chủ tại danh sách, chi tiết, thu, xuất, in và phục hồi. |
+| Hồ sơ căn và quan hệ | Trả căn, hộ còn hiệu lực và dữ liệu phụ được phân quyền. Tìm theo căn/tòa/tầng/cư trú/công nợ ở server. Chốt quyền tìm theo tên, trường quan hệ với chủ hộ và quy tắc rà soát khi đổi chủ hộ. |
+| Kỳ và số liệu tài chính | Trả số căn áp dụng riêng với số khoản, cảnh báo và đơn giá snapshot đã dùng. Thống nhất phạm vi kỳ trên Dashboard, công nợ và so sánh theo tòa. Tổng cá nhân phải dựa trên ID người thu và ngày Việt Nam. |
+| Kết quả thu và mã phiếu | Trả mã hiển thị ổn định ngay sau xác nhận, kể cả khi dùng lại UUID. Ví dụ preview lấy tháng kỳ cho PT, tháng nhận tiền cho DG. Backend quyết định quy tắc ngày, dãy số và trải nghiệm dữ liệu lịch sử. Trả mã nhất quán ở phiếu, CSV, lịch sử, tìm kiếm và phục hồi. |
+
+Production tiếp tục dùng [API BRS](API.md) cho phiên, hồ sơ cá nhân, quản lý thủ quỹ P0.4, căn/hộ/nhân khẩu, phí/kỳ/quỹ, ghi thu và phục hồi, giao dịch/phiếu, Dashboard, báo cáo và CSV. Mật khẩu, tên tài khoản mẫu và dữ liệu mô phỏng thuộc gói dev riêng. Kiểm thử mock xác nhận cách các màn phối hợp, còn test quyền và tính toàn vẹn dữ liệu thật thuộc mốc tích hợp Backend.

@@ -42,7 +42,7 @@ const filters = [
   { name: 'verificationStatus', label: 'Xác minh', options: [['', 'Tất cả'], ...verifications] },
 ];
 
-export default function Households() {
+export default function Households({ preview = false }) {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') ?? 'residents';
   const apartmentCode = params.get('apartmentCode') ?? '';
@@ -57,11 +57,11 @@ export default function Households() {
         onClick={() => switchTab('households')}>Hộ gia đình</button>
     </nav>
     {tab === 'households' ? <HouseholdList key={apartmentCode} apartmentCode={apartmentCode} />
-      : <ResidentList key={apartmentCode} apartmentCode={apartmentCode} />}
+      : <ResidentList key={apartmentCode} apartmentCode={apartmentCode} preview={preview} />}
   </>;
 }
 
-function ResidentList({ apartmentCode }) {
+function ResidentList({ apartmentCode, preview }) {
   const [apartments, setApartments] = useState([]);
   const [apartmentsError, setApartmentsError] = useState('');
   const [version, setVersion] = useState(0);
@@ -121,22 +121,23 @@ function ResidentList({ apartmentCode }) {
   return <>
     {apartmentsError && <p className="notice" role="alert">Không tải được danh sách căn hộ. {apartmentsError}</p>}
     {notice && <p className={notice.error ? 'notice' : 'success'} role={notice.error ? 'alert' : 'status'}>{notice.message}</p>}
-    <Management refreshKey={version} title="Nhân khẩu" description="Hồ sơ hiện hành, hồ sơ đã chuyển đi và lịch sử biến động."
+    <Management refreshKey={version} title="Nhân khẩu" readOnly={preview}
+      description={preview ? 'Tra cứu hồ sơ và biến động mô phỏng.' : 'Hồ sơ hiện hành, hồ sơ đã chuyển đi và lịch sử biến động.'}
       endpoint="/residents" filters={filters} initialQuery={apartmentCode ? { apartmentCode } : {}}
       columns={residentColumns} fields={fields} canEdit={(row) => !row.householdEndedOn}
       detail={[...residentColumns, ['Hộ gia đình', (row) => row.householdLabel]]}
       actions={(row) => <>
         <button className="outline" onClick={() => setTimeline(row)}>Biến động</button>
-        {!row.householdEndedOn && row.verificationStatus === 'PENDING' && <button className="outline" disabled={busy} onClick={() => change(row, true)}>Xác minh</button>}
-        {!row.householdEndedOn && <button className="outline" disabled={busy} onClick={() => change(row, false)}>Xóa mềm</button>}
+        {!preview && !row.householdEndedOn && row.verificationStatus === 'PENDING' && <button className="outline" disabled={busy} onClick={() => change(row, true)}>Xác minh</button>}
+        {!preview && !row.householdEndedOn && <button className="outline" disabled={busy} onClick={() => change(row, false)}>Xóa mềm</button>}
       </>} />
-    {timeline && <ResidencyTimeline key={timeline.id} row={timeline} onClose={() => setTimeline(null)}
+    {timeline && <ResidencyTimeline key={timeline.id} row={timeline} readOnly={preview} onClose={() => setTimeline(null)}
       onChanged={() => setVersion((value) => value + 1)} />}
-    <ResidentExport apartmentCode={apartmentCode} />
+    <ResidentExport apartmentCode={apartmentCode} preview={preview} />
   </>;
 }
 
-function ResidencyTimeline({ row, onClose, onChanged }) {
+function ResidencyTimeline({ row, onClose, onChanged, readOnly = false }) {
   const [type, setType] = useState('ARRIVAL');
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
@@ -176,7 +177,7 @@ function ResidencyTimeline({ row, onClose, onChanged }) {
       </div>
       <button className="outline" disabled={busy} onClick={onClose}>Đóng lịch sử</button>
     </div>
-    {!ended && <form className="management-form" onSubmit={record}>
+    {!readOnly && !ended && <form className="management-form" onSubmit={record}>
       <h3>Ghi biến động</h3>
       <div className="management-fields">
         <label>Loại biến động<select name="type" value={type} onChange={(e) => setType(e.target.value)}>
@@ -271,7 +272,7 @@ function HouseholdMembers({ row, close, onSaved }) {
   </>;
 }
 
-function ResidentExport({ apartmentCode }) {
+function ResidentExport({ apartmentCode, preview }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   async function download(event) {
@@ -284,15 +285,22 @@ function ResidentExport({ apartmentCode }) {
     setBusy(true);
     setMessage('');
     try {
-      const response = await fetch('/api/v1/residents/export?' + params);
-      if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.message ?? 'Không thể xuất danh sách cư trú.');
+      let blob;
+      if (preview) {
+        const { csv } = await api('/residents/export?' + params);
+        blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+      } else {
+        const response = await fetch('/api/v1/residents/export?' + params);
+        if (!response.ok) {
+          const error = await response.json().catch(() => null);
+          throw new Error(error?.message ?? 'Không thể xuất danh sách cư trú.');
+        }
+        blob = await response.blob();
       }
-      const url = URL.createObjectURL(await response.blob());
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'bluemoon-cu-tru.csv';
+      link.download = preview ? 'bluemoon-preview-cu-tru.csv' : 'bluemoon-cu-tru.csv';
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (problem) {
