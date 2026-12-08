@@ -8,10 +8,10 @@ Tài liệu này tóm tắt database của BlueMoon và hướng dẫn chạy My
 | --- | --- |
 | Hệ quản trị | MySQL 8, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci` |
 | Schema mặc định | `bluemoon_db` |
-| Quản lý schema | Flyway, migration `V1`–`V11` trong [`backend/src/main/resources/db/migration`](../backend/src/main/resources/db/migration) |
+| Quản lý schema | Flyway, migration `V1`–`V17` trong [`backend/src/main/resources/db/migration`](../backend/src/main/resources/db/migration) |
 | Kiểm tra schema | Hibernate `ddl-auto=validate`, không tự tạo bảng |
 | Tài khoản ứng dụng | `bluemoon_app`: `SELECT, INSERT, UPDATE, DELETE` |
-| Tài khoản migration | `bluemoon_migrate`: thêm `CREATE, ALTER, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW` |
+| Tài khoản migration | `bluemoon_migrate`: thêm `CREATE, ALTER, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW, TRIGGER`. Server cần `log_bin_trust_function_creators = 1` để tài khoản không có SUPER tạo được trigger |
 
 Quy ước kiểu dữ liệu:
 
@@ -25,9 +25,12 @@ Quy ước kiểu dữ liệu:
 | Nhóm | Bảng / view | Vai trò |
 | --- | --- | --- |
 | Tài khoản | `accounts` | ADMIN và CASHIER, trạng thái `ACTIVE/LOCKED/DELETED`, `auth_revision` để vô hiệu phiên cũ |
-| Cư trú | `apartments` | Căn hộ: mã, tòa, tầng, diện tích, `occupancy_status` (`OCCUPIED`, `VACANT`, NULL = cần rà soát) |
+| | `cashier_registration_requests` | Yêu cầu đăng ký thủ quỹ `PENDING/APPROVED/REJECTED`. Trigger cấp tài khoản khi duyệt (V13) |
+| | `cashier_building_assignments` | Phân công thủ quỹ theo tòa, có lịch sử, không chồng lấn (V13) |
+| Tòa nhà | `buildings` | Mã, tên, mô tả, trạng thái hoạt động. Mọi căn thuộc một tòa (V12) |
+| Cư trú | `apartments` | Căn hộ: mã, `building_id`, tòa (`tower` đồng bộ từ `buildings.code`), tầng, diện tích, `occupancy_status` (`OCCUPIED`, `VACANT`, NULL = cần rà soát) |
 | | `households` | Hộ theo thời gian trên một căn (`started_on`, `ended_on`), `head_resident_id` trỏ tới chủ hộ cùng hộ |
-| | `residents` | Nhân khẩu: mã, vai trò trong hộ, loại cư trú, trạng thái xác minh |
+| | `residents` | Nhân khẩu: mã, vai trò trong hộ, loại cư trú, trạng thái xác minh, quan hệ với chủ hộ (V14) |
 | | `residency_events` | Đến, đi, tạm trú, tạm vắng có khoảng hiệu lực |
 | | `resident_effective_status` (view) | Trạng thái cư trú hiệu lực theo ngày Việt Nam |
 | Phí và kỳ thu | `fee_types` | Loại phí `MANDATORY/VOLUNTARY`, cách tính `AREA/FLAT/UNCONFIGURED` |
@@ -38,9 +41,11 @@ Quy ước kiểu dữ liệu:
 | | `mandatory_charge_debt` (view) | Số dư phí bắt buộc, đã loại tiền bị đảo |
 | Đóng góp | `campaigns` | Đợt quyên góp theo loại phí tự nguyện, `OPEN/CLOSED` |
 | Thu tiền | `payment_operations` | Mã thao tác (UUID) và chủ sở hữu, chống ghi trùng khi gửi lại |
-| | `payments` | Phiếu thu: đúng một trong `charge_id` hoặc `campaign_id`, mã phiếu duy nhất |
+| | `payments` | Phiếu thu: đúng một trong `charge_id` hoặc `campaign_id`, mã phiếu duy nhất, mã ngắn `PTyymm-nnnn`/`DGyymm-nnnn` (V15) |
+| | `payment_code_counters` | Bộ đếm mã ngắn theo loại và tháng (V15) |
 | | `payment_reversals` | Bút toán đảo, tối đa một bút toán cho mỗi phiếu |
 | Kiểm toán | `audit_events` | Ai làm gì, lúc nào, trên đối tượng nào |
+| View V14/V17 | `resident_relationships`, `household_residency_summary`, `apartment_profiles`, `apartment_period_debt`, `building_period_debt`, `building_occupancy`, `payment_ledger`, `monthly_collection_summary`, `campaign_contribution_summary`, `cashier_assignment_overview`, `cashier_active_buildings`, `cashier_registration_overview` | Hồ sơ căn, công nợ theo căn/tòa/kỳ, sổ giao dịch và phạm vi thủ quỹ. Xem [thiết kế](SMART_DATABASE_DESIGN.md#6-view-v14-v17) |
 | Flyway | `flyway_schema_history` | Lịch sử migration |
 
 ### Quan hệ chính
@@ -80,8 +85,14 @@ erDiagram
 | V9 | View `resident_effective_status`, `charges.head_name_snapshot` |
 | V10 | Snapshot tên hộ và đơn vị, `billing_generation_issues`, view `mandatory_charge_debt` |
 | V11 | `payment_operations` và khóa ngoại từ `payments` |
+| V12 | `buildings`, `apartments.building_id` |
+| V13 | Đăng ký thủ quỹ, phân công theo tòa, trigger cấp tài khoản |
+| V14 | Quan hệ nhân khẩu với chủ hộ, view `resident_relationships` |
+| V15 | Mã phiếu ngắn PT/DG, chặn sửa/xóa giao dịch |
+| V16 | Bảo toàn đơn giá đã dùng, kỳ đã chốt và khoản phải thu |
+| V17 | View hồ sơ căn, công nợ, sổ giao dịch, phạm vi thủ quỹ |
 
-Không sửa migration đã phát hành. Thay đổi schema mới phải là file `V12__...sql` trở đi.
+Không sửa migration đã phát hành. Thay đổi schema mới phải là file `V18__...sql` trở đi. Thiết kế V12–V17: [SMART_DATABASE_DESIGN.md](SMART_DATABASE_DESIGN.md), hợp đồng dữ liệu: [SMART_DATA_CONTRACT.md](SMART_DATA_CONTRACT.md), kiểm thử: [DATABASE_TEST_REPORT.md](DATABASE_TEST_REPORT.md).
 
 ## 2. Cài đặt và chạy
 
@@ -115,7 +126,7 @@ Sinh câu lệnh SQL thiết lập:
 mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u root -p
 ```
 
-Script tạo `bluemoon_db`, `bluemoon_app` và `bluemoon_migrate`. MySQL in mật khẩu ngẫu nhiên của hai tài khoản đúng một lần, cần lưu lại ngay. Nếu schema và tài khoản đã có, chỉ cấp lại quyền bằng `.\scripts\Setup-BlueMoonMySql.ps1 -GrantsOnly`.
+Script tạo `bluemoon_db`, `bluemoon_app` và `bluemoon_migrate`, cấp quyền `TRIGGER` và đặt `SET PERSIST log_bin_trust_function_creators = 1` (cần cho trigger V12–V17 khi MySQL bật binary log). MySQL in mật khẩu ngẫu nhiên của hai tài khoản đúng một lần, cần lưu lại ngay. Nếu schema và tài khoản đã có, chỉ cấp lại quyền bằng `.\scripts\Setup-BlueMoonMySql.ps1 -GrantsOnly`. **Database đang ở V11 phải chạy bước này trước khi nâng cấp lên V17.**
 
 ### Bước 2. Chạy backend (terminal 1)
 
@@ -137,7 +148,7 @@ $env:BLUEMOON_ADMIN_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Mậ
 .\mvnw.cmd spring-boot:run
 ```
 
-Khi khởi động, Flyway áp dụng V1–V11 bằng `bluemoon_migrate`, sau đó Hibernate kiểm tra schema và ứng dụng tạo ADMIN. Khi log báo backend đã chạy, dừng bằng Ctrl+C, xóa biến bootstrap và chạy lại bình thường:
+Khi khởi động, Flyway áp dụng V1–V17 bằng `bluemoon_migrate`, sau đó Hibernate kiểm tra schema và ứng dụng tạo ADMIN. Khi log báo backend đã chạy, dừng bằng Ctrl+C, xóa biến bootstrap và chạy lại bình thường:
 
 ```powershell
 Remove-Item Env:BLUEMOON_BOOTSTRAP_ADMIN, Env:BLUEMOON_ADMIN_LOGIN, Env:BLUEMOON_ADMIN_PASSWORD
@@ -169,22 +180,33 @@ Mở [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite chuyển `/api` tới 
 ### Bước 4. Kiểm tra kết nối
 
 - [http://127.0.0.1:5173/api/v1/health](http://127.0.0.1:5173/api/v1/health) qua proxy frontend, hoặc [http://127.0.0.1:8080/api/v1/health](http://127.0.0.1:8080/api/v1/health) trực tiếp. Kết quả đúng là HTTP 200 với `{"status":"UP","database":"UP"}`.
-- Trong MySQL: `SELECT version, success FROM bluemoon_db.flyway_schema_history ORDER BY installed_rank;` phải có V1–V11 với `success = 1`.
+- Trong MySQL: `SELECT version, success FROM bluemoon_db.flyway_schema_history ORDER BY installed_rank;` phải có V1–V17 với `success = 1`.
 - Đăng nhập bằng ADMIN vừa tạo và mở Dashboard.
 
 ### Bước 5. Nạp dữ liệu demo (tùy chọn)
 
-[`scripts/seed-demo.sql`](../scripts/seed-demo.sql) nạp dữ liệu hư cấu cho buổi demo: 24 căn, 21 hộ, 56 nhân khẩu kèm biến động cư trú, 3 thủ quỹ, phí AREA/FLAT có đổi giá, kỳ 10–11/2026 đã chốt, kỳ 12/2026 đang thu, các khoản đã thu đủ/một phần/chưa thu và ba quỹ góp.
+[`scripts/seed-demo.sql`](../scripts/seed-demo.sql) dựng một chung cư hư cấu: 3 tòa A/B/C, 72 căn (có người ở, trống, cần rà soát, đã đổi hộ), 190 nhân khẩu có quan hệ với chủ hộ, thường trú/tạm trú/tạm vắng, 2 ADMIN và 5 thủ quỹ phân công theo tòa (một người phụ trách hai tòa, một người đã khóa), yêu cầu đăng ký chờ duyệt/đã duyệt/bị từ chối, phí DV (5.000 đ/m²) và QL (100.000 đ/căn), kỳ 10–11/2026 đã chốt, kỳ 12/2026 đang thu, căn chưa thu/thu một phần/thu đủ, 341 phiếu có mã ngắn và ba quỹ góp. Chi tiết ở [thiết kế](SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo).
 
-Điều kiện: Flyway đã lên V11, đã có ADMIN và database chưa có căn, phí, kỳ hoặc quỹ. Script kiểm tra các điều kiện này và rollback toàn bộ nếu lỗi. Chạy bằng tài khoản được tạo procedure, ví dụ `root`:
+Chỉ dùng schema demo riêng, ví dụ `bluemoon_demo`, tạo bằng `.\scripts\Setup-BlueMoonMySql.ps1 -Database bluemoon_demo -AppUser bluemoon_demo_app -MigrationUser bluemoon_demo_migrate`. Chạy backend một lần với bootstrap ADMIN để Flyway lên V17.
 
-```sql
-source D:/BlueMoon-SE.20261/scripts/seed-demo.sql
-```
+1. Sinh hash mật khẩu demo. Script đọc `$env:BLUEMOON_DEMO_PASSWORD` hoặc hỏi ẩn, không ghi mật khẩu ra file:
 
-Thay đường dẫn theo vị trí repo trên máy. Sau khi nạp, đăng nhập ADMIN, vào quản lý tài khoản và đặt lại mật khẩu cho `thuquy.lan`, `thuquy.minh` trước khi đăng nhập bằng thủ quỹ. `thuquy.cu` là tài khoản đã khóa.
+   ```powershell
+   .\scripts\New-BlueMoonDemoPasswordSql.ps1
+   ```
 
-Chỉ chạy script trên schema demo, không chạy trên dữ liệu thật. Muốn làm lại từ đầu, tạo schema demo mới thay vì xóa dữ liệu trong schema đang dùng.
+2. Trong mysql client bằng tài khoản được tạo procedure (ví dụ `root`):
+
+   ```sql
+   USE bluemoon_demo;
+   -- dán dòng SET @bluemoon_demo_password_hash = '{bcrypt}...'; vừa in
+   SET @bluemoon_demo_confirm = 'bluemoon_demo';
+   source D:/BlueMoon-SE.20261/scripts/seed-demo.sql
+   ```
+
+Seed từ chối khi xác nhận sai tên schema, thiếu hash, schema cũ hơn V17, chưa có ADMIN hoặc schema đã có dữ liệu. Mọi lỗi đều rollback toàn bộ. Sau khi nạp, mọi tài khoản ACTIVE/LOCKED, kể cả ADMIN bootstrap, dùng mật khẩu demo. Đăng nhập thủ quỹ bằng `thuquy.lan` (tòa A), `thuquy.minh` (B), `thuquy.hoa` (B, C) hoặc `thuquy.son` (C). `thuquy.cu` vẫn bị khóa.
+
+Muốn đặt lại mật khẩu demo cho schema đã seed, làm như bước 2 nhưng `source` file `scripts/reset-demo-passwords.sql`. Script chỉ chạy trên schema có dấu seed demo, giữ trạng thái khóa và không đụng tới giao dịch. Muốn làm lại từ đầu, tạo schema demo mới thay vì xóa dữ liệu.
 
 ## 3. Lỗi thường gặp
 
@@ -196,5 +218,7 @@ Chỉ chạy script trên schema demo, không chạy trên dữ liệu thật. M
 | Health không trả HTTP 200 | Kiểm tra MySQL service, cổng 3306 và log backend |
 | Frontend báo lỗi mạng khi đăng nhập | Kiểm tra backend đang chạy ở cổng 8080 hoặc `BLUEMOON_API_TARGET` |
 | Port 5173 đã bị dùng | Vite dùng `strictPort`, cần dừng tiến trình đang chiếm cổng |
-| Seed báo `Seed aborted: ...` | Đọc thông báo: chưa có ADMIN, schema cũ hơn V11, hoặc database đã có dữ liệu |
+| Seed báo `Seed aborted: ...` | Đọc thông báo: thiếu/sai `@bluemoon_demo_confirm`, thiếu hash, chưa có ADMIN, schema cũ hơn V17 hoặc database đã có dữ liệu |
+| Flyway lỗi 1419 ở V12 (`You do not have the SUPER privilege and binary logging is enabled`) | Chạy `.\scripts\Setup-BlueMoonMySql.ps1 -GrantsOnly`, dán SQL bằng tài khoản quản trị, rồi xử lý migration lỗi theo quy trình |
+| Lỗi `PAYMENT_IMMUTABLE`, `PERIOD_FINALIZED`... khi sửa dữ liệu bằng SQL | Trigger V15/V16 bảo vệ lịch sử. Sửa sai bằng bút toán đảo hoặc kỳ mới |
 | Flyway migration lỗi giữa chừng | Dừng backend và làm theo [quy trình xử lý](DATABASE.md#xử-lý-lỗi-khi-khởi-động-mysql-và-flyway) |
