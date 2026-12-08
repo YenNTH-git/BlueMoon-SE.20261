@@ -161,6 +161,7 @@ Khi `main` thay đổi trong lúc làm việc, chạy `git fetch origin` và `gi
 
 - [Yêu cầu và truy vết](docs/REQUIREMENTS.md)
 - [Kiến trúc và mã mẫu](docs/ARCHITECTURE.md)
+- [Tổng quan database và hướng dẫn chạy](docs/README_DATABASE.md)
 - [Cơ sở dữ liệu](docs/DATABASE.md) và [API](docs/API.md)
 - [Kế hoạch](docs/IMPLEMENTATION_PLAN.md), [tiến độ](docs/PROGRESS.md) và [quyết định](docs/DECISIONS.md)
 

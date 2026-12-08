@@ -22,4 +22,7 @@ if (-not $GrantsOnly) {
 # Escape underscores because schema-level grants can interpret them as wildcards.
 $grantDatabase = $Database.Replace('_', '\_')
 "GRANT SELECT, INSERT, UPDATE, DELETE ON ``$grantDatabase``.* TO '$AppUser'@'localhost';"
-"GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW ON ``$grantDatabase``.* TO '$MigrationUser'@'localhost';"
+"GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW, TRIGGER ON ``$grantDatabase``.* TO '$MigrationUser'@'localhost';"
+# V12+ create triggers. With binary logging on (MySQL 8 default) a non-SUPER account
+# can create triggers only when this server-wide flag is set; it persists across restarts.
+"SET PERSIST log_bin_trust_function_creators = 1;"
