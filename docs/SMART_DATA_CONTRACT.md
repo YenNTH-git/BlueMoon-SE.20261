@@ -226,8 +226,7 @@ Quy tắc:
 
 ### 5.6. Giao dịch và báo cáo
 
-- Thêm `shortCode` vào mọi DTO giao dịch: kết quả ghi thu, `/payments/operations/{key}`, lịch sử theo khoản, `/transactions`, chi tiết, phiếu in và CSV. Phiếu in và màn hình hiển thị `shortCode`, còn `receiptCode` chỉ là mã tham chiếu kỹ thuật.
-- `/transactions?search=` tìm thêm theo `short_code` (đã có index UNIQUE).
+- **Đã triển khai (nhánh `feat/short-codes-and-launcher`):** mọi DTO giao dịch có `shortCode`, gồm kết quả ghi thu, `/payments/operations/{key}`, lịch sử theo khoản và quỹ, `/transactions`, chi tiết và phiếu in. Cột "Mã GD" của CSV là mã ngắn. `/transactions?search=` tìm theo `short_code`. Giao diện hiển thị `shortCode`; `receiptCode` vẫn còn trong JSON làm mã tham chiếu kỹ thuật.
 - `GET /api/v1/reports/debt/buildings?month=YYYY-MM` trả mảng từ `building_period_debt`.
 - `GET /api/v1/reports/collections/monthly?from=&to=` trả dữ liệu từ `monthly_collection_summary`.
 - `GET /api/v1/reports/transactions/by-cashier?cashierId=&from=&to=` đọc từ `payment_ledger`.

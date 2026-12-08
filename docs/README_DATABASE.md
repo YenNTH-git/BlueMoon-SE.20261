@@ -96,6 +96,8 @@ Không sửa migration đã phát hành. Thay đổi schema mới phải là fil
 
 ## 2. Cài đặt và chạy
 
+> **Cách nhanh:** `.\scripts\New-BlueMoonDemo.ps1` dựng demo hoàn chỉnh bằng một lệnh. Sau đó dùng `.\scripts\Start-BlueMoon.ps1 -Profile demo` / `Stop-BlueMoon.ps1 -Profile demo`. Với `bluemoon_db`, dùng `.\scripts\Start-BlueMoon.ps1`. Xem [README](../README.md#chạy-nhanh-một-lệnh). Các bước bên dưới là cách làm thủ công.
+
 ### Yêu cầu
 
 - JDK 17. Backend có sẵn Maven Wrapper, không cần cài Maven.
