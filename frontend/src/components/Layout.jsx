@@ -2,13 +2,19 @@ import { PendingPaymentPanel } from '../features/PaymentRecovery';
 import { useEffect, useRef, useState } from 'react';
 import { Building2, LogIn, LogOut, Menu, Moon, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { groups, modules, overview } from '../modules';
+import { modules, navigationGroups, overview } from '../modules';
 
-function NavigationLink({ item, close }) {
-  return <NavLink to={item.path} end onClick={close}><item.icon size={18} aria-hidden="true" />{item.label}</NavLink>;
+function NavigationLink({ item, close, isAdmin }) {
+  const { pathname } = useLocation();
+  const accountSection = item.path === '/ho-so' && pathname === '/doi-mat-khau';
+  const label = (!isAdmin && item.cashierNavLabel) || item.navLabel || item.label;
+  const content = <><item.icon size={18} aria-hidden="true" />{label}</>;
+  if (accountSection) return <Link to={item.path} onClick={close} className="active" aria-current="location">{content}</Link>;
+  return <NavLink to={item.path} end onClick={close}>{content}</NavLink>;
 }
 
 function SidebarContent({ session, close }) {
+  const isAdmin = session?.authorities.includes('ROLE_ADMIN');
   return <>
       <NavLink className="brand" to="/" onClick={close}>
         <span className="brand-mark"><Moon size={20} aria-hidden="true" /></span>
@@ -16,10 +22,9 @@ function SidebarContent({ session, close }) {
       </NavLink>
       {session && <nav aria-label="Điều hướng chính">
         <NavigationLink item={overview} close={close} />
-        {groups.map(({ title, modules }) => <div className="nav-group" key={title}>
+        {navigationGroups(isAdmin).map(({ title, modules }) => <div className="nav-group" key={title}>
           <p>{title}</p>
-          {modules.filter((item) => !item.adminOnly || session.authorities.includes('ROLE_ADMIN'))
-            .map((item) => <NavigationLink key={item.path} item={item} close={close} />)}
+          {modules.map((item) => <NavigationLink key={item.path} item={item} isAdmin={isAdmin} close={close} />)}
         </div>)}
       </nav>}
       <div className="sidebar-foot"><Building2 size={17} aria-hidden="true" /> Ban quản trị BlueMoon</div>

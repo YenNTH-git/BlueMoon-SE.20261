@@ -1,0 +1,35 @@
+# BlueMoon Smart UI
+
+## UI-S1 · Audit và điều hướng theo vai trò
+
+Baseline là `ddc5990`, gồm UI.1–UI.8, bản tinh chỉnh nhận diện và dữ liệu demo đã có trên nhánh.
+
+| Khu vực | Kết quả rà soát | Quyết định hoặc đầu việc |
+| --- | --- | --- |
+| Sidebar ADMIN | Tên cũ chưa thể hiện đầy đủ nội dung ở Nhân khẩu và Danh mục phí; hồ sơ và đổi mật khẩu chiếm hai mục. | Làm rõ tên theo tác vụ. “Tài khoản cá nhân” dẫn đến hồ sơ, nơi đã có nút đổi mật khẩu. Biến động đang mở từ mỗi nhân khẩu; giữ lối vào đó và đánh giá lối vào theo căn tại UI-S4. |
+| Sidebar CASHIER | Đang dùng cùng cách nhóm với ADMIN, dù công việc chính là tra căn và ghi thu. | Đưa tra căn, khoản phải thu, đóng góp và giao dịch/phiếu vào cùng nhóm thu. Các mục chỉ dành cho ADMIN giữ nguyên kiểm tra route. |
+| Dashboard | Nhận diện và thẻ phân hệ đang dùng tốt. Dashboard CASHIER chưa nhận phạm vi tòa hoặc tập số liệu cá nhân từ hợp đồng hiện hành. | Giữ giao diện và tất cả thẻ đang có; bổ sung dữ liệu đã xác nhận ở UI-S6. |
+| Tài khoản | P0.4 có cấp và quản lý tài khoản trực tiếp; chưa có API đăng ký, phê duyệt hay phân công tòa. | Giữ đường dẫn quản lý hiện tại. UI-S2/S3 thiết kế các trạng thái và kiểm tra giới hạn API trước khi mở luồng thật. |
+| Căn và công nợ | Hồ sơ căn, danh sách hộ, lịch sử cư trú, khoản thu và giao dịch đang có các lối vào riêng. | UI-S4 dùng một hồ sơ căn theo ngữ cảnh, giữ deep link cũ; đặt liên kết có định danh ổn định ở các màn liên quan. |
+| Phí, kỳ và thanh toán | Có biểu phí phiên bản, nguồn cảnh báo kỳ, thanh toán một phần, xác nhận và phục hồi theo UUID. | UI-S5 rút ngắn điều hướng, ưu tiên tái dùng dữ liệu, giữ bước xác nhận và cơ chế bảo vệ ghi thu. |
+| Giao dịch và in | UI đang dùng mã phiếu trả từ máy chủ và có mẫu A4 riêng. | UI-S7 cần mã ngắn từ Backend và ca kiểm cùng mã ở mọi lối vào, gồm dữ liệu lịch sử. |
+
+### Phạm vi thay đổi
+
+- `frontend/src/modules.js` khai báo nhãn và nhóm sidebar theo vai trò, dùng lại metadata phân hệ.
+- `frontend/src/components/Layout.jsx` hiển thị điều hướng theo vai trò cho cả sidebar desktop và drawer; “Tài khoản cá nhân” vẫn đánh dấu vị trí khi mở đường dẫn đổi mật khẩu.
+- Hợp đồng cần thống nhất được ghi trong [SMART_UI_API_REQUIREMENTS](SMART_UI_API_REQUIREMENTS.md), câu hỏi mở trong [DECISIONS](DECISIONS.md). Quy tắc bố cục và trạng thái được ghi trong [DESIGN_SYSTEM](DESIGN_SYSTEM.md). Nhật ký kiểm tra nằm trong [PROGRESS](PROGRESS.md).
+
+Build Vite và smoke Playwright trên Chrome đạt với API giả lập. Có 19 ảnh và báo cáo tại `.local/smart-ui-preview/ui-s1/index.html`. Mốc này kiểm điều hướng, bàn phím, việc giữ route cũ và giao diện theo vai trò. Chưa có bằng chứng API thật cho đăng ký hay phạm vi tòa.
+
+### Các checkpoint tiếp theo
+
+| Mốc | Kết quả cần nghiệm thu | Dữ liệu cần chốt |
+| --- | --- | --- |
+| UI-S2 | Đăng ký, thông báo xác nhận, kiểm tra trạng thái riêng tư, tải/lỗi/xung đột. | Nhận yêu cầu, xác minh quyền tra cứu và cấp thông tin đăng nhập demo. |
+| UI-S3 | Một màn quản lý thủ quỹ, duyệt/từ chối, phân công và tiếp tục các thao tác P0.4. | Danh mục tòa, API yêu cầu và phân công, phạm vi của phiên. |
+| UI-S4 | Hồ sơ căn, thành viên, công nợ, giao dịch và biến động; điều hướng từ màn liên quan. | Projection theo vai trò, quan hệ, tìm kiếm và dữ liệu phân trang theo căn. |
+| UI-S5 | Biểu phí rõ hiệu lực, trình tự kỳ thu, tra và thanh toán khoản nợ với bước xác nhận. | Số căn và danh mục áp dụng theo lần sinh, bộ lọc tòa và số dư khi ghi thu. |
+| UI-S6 | Dashboard theo vai trò và phạm vi; số liệu cá nhân có nhãn riêng. | Chờ duyệt, bộ tổng theo tòa, chỉ số và giao dịch của người thu. |
+| UI-S7 | Tìm theo mã, hiển thị mã nhất quán, kiểm bản in và giữ deep link. | Định dạng và quy tắc cấp mã ngắn, trả mã cũ và mã mới qua mọi nguồn. |
+| UI-S8 | Tích hợp, test theo quyền, responsive, accessibility và hồi quy A4. | Hợp đồng bàn giao và backend chạy trên môi trường kiểm thử cô lập. |

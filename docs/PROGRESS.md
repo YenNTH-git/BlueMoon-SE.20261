@@ -1,5 +1,11 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · UI-S1 audit và điều hướng theo vai trò
+
+- Sidebar ADMIN làm rõ Hộ gia đình và nhân khẩu, Danh mục và biểu phí, Quản lý thủ quỹ. CASHIER có một cụm tra căn và nghiệp vụ thu. Cả hai truy cập đổi mật khẩu từ Tài khoản cá nhân hoặc đường dẫn cũ. Giữ thẻ dashboard, deep link và kiểm tra role ở route.
+- Build production Vite đạt. Chrome 158.0.8127.108 qua Playwright với API giả lập chạy ADMIN, CASHIER và khách ở 390, 768, 1024, 1440 và 1920 px. Kiểm tra nhãn/thứ tự menu, Enter/Escape và trả focus, đường dẫn hai vai trò và chặn/chuyển hướng năm route ADMIN. Có 19 ảnh, không lỗi JavaScript hoặc cuộn ngang toàn trang. Preview và báo cáo ở `.local/smart-ui-preview/ui-s1/`.
+- [Nhật ký Smart UI](SMART_UI_CHANGELOG.md) và [nhu cầu hợp đồng API](SMART_UI_API_REQUIREMENTS.md) đã sẵn sàng để nghiệm thu UI-S1. Chưa có `SMART_DATA_CONTRACT.md` trong workspace hoặc nhánh Smart Database trong các ref local. Các nghiệp vụ mới và ca E2E trên Backend thật chưa được nghiệm thu ở checkpoint này.
+
 ## 08/12/2026 · Tinh chỉnh nhận diện Dashboard
 
 - Khôi phục sidebar navy, banner mặt trăng và thẻ phân hệ theo ảnh baseline UI.1. ADMIN có 11 thẻ, CASHIER có 6 thẻ theo quyền hiện hành. Lưới có 5 cột ở 1440 px, 4 cột ở 1280 px, 3 cột ở 820 px và 2 cột ở 390/320 px.

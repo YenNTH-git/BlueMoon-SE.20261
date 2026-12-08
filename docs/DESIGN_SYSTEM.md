@@ -1,6 +1,14 @@
 # BlueMoon Design System
 
-Chủ dự án đã duyệt hệ thống **Enterprise Management** với bề mặt và điều hướng gọn của Minimal SaaS, cùng quy tắc trình bày số liệu và đối soát của Fintech. Tài liệu này là nguồn token và đặc tả cho UI.2–UI.8.
+Chủ dự án đã duyệt hệ thống **Enterprise Management** với bề mặt và điều hướng gọn của Minimal SaaS, cùng quy tắc trình bày số liệu và đối soát của Fintech. Tài liệu này là nguồn token và đặc tả cho UI.2–UI.8 và Smart UI.
+
+## Quy ước Smart UI
+
+- Sidebar desktop và drawer mobile dùng cùng điều hướng theo vai trò. ADMIN có nhóm cư trú, thu phí và hệ thống. CASHIER đặt tra căn cùng các thao tác thu. “Tài khoản cá nhân” mở hồ sơ; các chức năng bảo mật nằm trong ngữ cảnh tài khoản và giữ đường dẫn hiện hành.
+- Giữ logo, navy, banner mặt trăng, thẻ phân hệ, kiểu chữ, token và quy tắc in A4 đã duyệt. Các trang nghiệp vụ dùng lại panel, bảng cuộn có tên, thông báo trạng thái và dialog hiện hành.
+- Phạm vi tòa dùng cùng một mẫu bộ lọc trên các danh sách sau khi Backend cung cấp quyền. Một tòa hiển thị bằng văn bản; nhiều tòa dùng bộ chọn có nhãn. Tên và phạm vi số tổng hiển thị gần dữ liệu.
+- Hồ sơ căn ưu tiên thông tin nhận diện, cư trú và số dư ở đầu. Các mục chi tiết có trạng thái tải, rỗng và lỗi riêng; giữ ngữ cảnh căn và tab khi mở lại đường dẫn. Đổi tab bằng bàn phím, hiển thị focus rõ và chuyển focus về đích khi đổi route.
+- Dialog cho duyệt, từ chối, đổi phân công và chốt kỳ trình bày hành động, đối tượng và hệ quả. Trạng thái thành công dựa trên phản hồi máy chủ. Dữ liệu preview có nhãn mô phỏng và nằm ngoài production.
 
 ## Token gốc
 
