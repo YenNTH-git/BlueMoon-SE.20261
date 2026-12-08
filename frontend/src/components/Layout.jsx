@@ -22,7 +22,7 @@ function SidebarContent({ session, close }) {
             .map((item) => <NavigationLink key={item.path} item={item} close={close} />)}
         </div>)}
       </nav>}
-      <div className="sidebar-foot"><Building2 size={17} aria-hidden="true" /> Không gian vận hành</div>
+      <div className="sidebar-foot"><Building2 size={17} aria-hidden="true" /> Ban quản trị BlueMoon</div>
   </>;
 }
 
@@ -85,7 +85,10 @@ export default function Layout({ session, onLogout }) {
           <span className="breadcrumb" aria-hidden="true">/</span><strong>{title}</strong>
         </div>
         {session ? <div className="account-header-actions">
-          <Link className="account-header-name" to="/ho-so"><strong>{session.displayName}</strong><small>{role}</small></Link>
+          <Link className="account-header-name" to="/ho-so">
+            <span className="account-header-avatar" aria-hidden="true">{session.displayName?.trim().charAt(0).toLocaleUpperCase('vi-VN')}</span>
+            <span><strong>{session.displayName}</strong><small>{role}</small></span>
+          </Link>
           <button className="outline" onClick={onLogout}><LogOut size={17} aria-hidden="true" /> Đăng xuất</button>
         </div> : pathname !== '/dang-nhap' && <Link className="outline" to="/dang-nhap"><LogIn size={17} aria-hidden="true" /> Đăng nhập</Link>}
       </header>

@@ -1,5 +1,12 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · Tinh chỉnh nhận diện Dashboard
+
+- Khôi phục sidebar navy, banner mặt trăng và thẻ phân hệ theo ảnh baseline UI.1. ADMIN có 11 thẻ, CASHIER có 6 thẻ theo quyền hiện hành. Lưới có 5 cột ở 1440 px, 4 cột ở 1280 px, 3 cột ở 820 px và 2 cột ở 390/320 px.
+- Dashboard ADMIN giữ bốn KPI theo kỳ và biểu đồ thanh ngang theo các kỳ API trả về. Bổ sung donut đã thu/còn lại theo kỳ đang chọn. Đặt cư trú và quỹ cạnh trạng thái hệ thống trên desktop. Dashboard CASHIER giữ số thu hôm nay và lối vào thao tác thu.
+- Build Vite đạt. Chrome 158.0.8127.108 với API giả lập xác nhận UI-AC03/04/05/12 trong phạm vi Dashboard, gồm đổi kỳ và số liệu tương ứng, tải/rỗng/lỗi, thử lại kết nối, focus drawer và thẻ phân hệ. Ảnh bàn giao lưu tại `.local/ui-preview/dashboard-brand-release/`. Lượt này chỉ kiểm frontend bằng fixture, chưa nghiệm thu AC nghiệp vụ trên API thật.
+- Bộ hồi quy UI.8 với cùng trình duyệt tạo 127 ảnh, không có lỗi JavaScript hoặc cuộn ngang toàn trang. Phiếu thu và thông báo nháp mẫu đạt một trang A4. Sau bước tinh chỉnh độ tương phản banner, build và bộ kiểm tra Dashboard ở cả năm viewport đạt lại.
+
 ## 08/12/2026 · UI.8 hồi quy và bàn giao local
 
 - Build Vite đạt. Edge 158.0.4370.45 có 127 ảnh fixture ở 320–1440 px và Chrome 158.0.8127.89 có 39 ảnh ở 390 px. Không có lỗi JavaScript hay cuộn ngang toàn trang. Kiểm drawer bằng bàn phím và backdrop, cuộn bảng, reduced motion và trạng thái tải/lỗi/thử lại/rỗng. 98 màn hoặc trạng thái đối chiếu được với ảnh UI.1 trong `.local/ui-preview/comparison.html`.
