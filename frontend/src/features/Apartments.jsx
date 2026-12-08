@@ -43,9 +43,17 @@ function members(row) {
   </TableRegion>;
 }
 
-export default function Apartments({ isAdmin }) {
+export default function Apartments({ isAdmin, previewSession }) {
+  const scopedFilters = previewSession ? [
+    ...filters,
+    ...(isAdmin || previewSession.towerIds.length > 1 ? [{ name: 'tower', label: 'Tòa nhà',
+      options: [['', 'Tất cả'], ...(isAdmin ? ['A', 'B'] : previewSession.towerIds).map((id) => [id, 'Tòa ' + id])] }] : []),
+    { name: 'floor', label: 'Tầng', type: 'number', min: '0' },
+    { name: 'debt', label: 'Công nợ', options: [['', 'Tất cả'], ['due', 'Còn nợ'], ['clear', 'Không còn nợ']] },
+  ] : filters;
   return <Management title="Căn hộ" description="Hồ sơ căn, nhân khẩu hiện hành và công nợ."
-    endpoint="/apartments" columns={columns} filters={filters} fields={fields} readOnly={!isAdmin}
-    detail={[...columns, ['Tổng công nợ theo căn', (row) => money.format(BigInt(row.balance))], ['Nhân khẩu', members], ...(isAdmin ? [['Lịch sử hộ', (row) =>
+    endpoint="/apartments" columns={columns} filters={scopedFilters} fields={fields} readOnly={!isAdmin}
+    actions={previewSession ? (row) => <Link className="outline" to={'/can-ho/' + row.id}>Hồ sơ căn hộ</Link> : undefined}
+    detail={previewSession ? undefined : [...columns, ['Tổng công nợ theo căn', (row) => money.format(BigInt(row.balance))], ['Nhân khẩu', members], ...(isAdmin ? [['Lịch sử hộ', (row) =>
       <Link to={'/nhan-khau?' + new URLSearchParams({ tab: 'households', apartmentCode: row.code })}>Xem hộ gia đình</Link>]] : [])]} />;
 }

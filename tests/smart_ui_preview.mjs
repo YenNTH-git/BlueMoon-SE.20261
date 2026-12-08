@@ -85,6 +85,33 @@ try {
     const issued = await page.getByRole('status').locator('code').allTextContents();
     await login(...issued);
     console.log('PASS UI-S3 approval requires assignment; account activates and logs in');
+    if (stage >= 4) {
+      await link('Tra cứu căn hộ').click();
+      await heading('Căn hộ');
+      await page.getByText('A-0101', { exact: true }).waitFor();
+      assert.equal(await page.getByText('B-0301', { exact: true }).count(), 0);
+      await page.getByRole('row').filter({ hasText: 'A-0101' }).getByRole('link', { name: 'Hồ sơ căn hộ' }).click();
+      await heading('Hồ sơ căn A-0101');
+      assert.equal(await button('Hộ gia đình và nhân khẩu').count(), 0);
+      await button('Khoản phí và công nợ').click();
+      await heading('Khoản phí và công nợ');
+      await shot('cashier-apartment');
+      await page.goto(base + '/can-ho/103');
+      await page.getByRole('alert').getByText('Không tìm thấy căn hộ', { exact: false }).waitFor();
+      await button('Đăng xuất').click();
+      await heading('Đăng nhập');
+      await login(...credentials);
+      await page.goto(base + '/can-ho/101?tab=residents');
+      await heading('Hộ gia đình và nhân khẩu');
+      await page.getByText('Vợ/chồng', { exact: true }).waitFor();
+      await page.getByText('Chưa xác định', { exact: true }).waitFor();
+      await shot('admin-apartment-members');
+      await button('Biến động cư trú').click();
+      await heading('Biến động cư trú');
+      await page.goto(base + '/can-ho/102?tab=residents');
+      await page.getByText('Chưa có dữ liệu nhân khẩu.', { exact: true }).waitFor();
+      console.log('PASS UI-S4 apartment profiles, unknown relationship, vacancy and scope boundary');
+    }
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(networkApis, []);

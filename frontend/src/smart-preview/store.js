@@ -1,3 +1,5 @@
+import { initialHousing, initialLedger } from './data';
+
 const storageKey = 'bluemoon.smart-preview.v1';
 const sessionKey = storageKey + '.session';
 export const towers = [{ id: 'A', name: 'Tòa A' }, { id: 'B', name: 'Tòa B' }];
@@ -25,9 +27,12 @@ export function save(state) {
 
 export function read() {
   const saved = localStorage.getItem(storageKey);
-  if (saved) return JSON.parse(saved);
-  const state = initialState();
-  save(state);
+  const state = saved ? JSON.parse(saved) : initialState();
+  if (!state.housing || !state.ledger) {
+    state.housing ??= initialHousing();
+    state.ledger ??= initialLedger(state.housing);
+    save(state);
+  }
   return state;
 }
 

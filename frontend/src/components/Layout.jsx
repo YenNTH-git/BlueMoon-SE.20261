@@ -10,7 +10,7 @@ function NavigationLink({ item, close, isAdmin }) {
   const label = (!isAdmin && item.cashierNavLabel) || item.navLabel || item.label;
   const content = <><item.icon size={18} aria-hidden="true" />{label}</>;
   if (accountSection) return <Link to={item.path} onClick={close} className="active" aria-current="location">{content}</Link>;
-  return <NavLink to={item.path} end onClick={close}>{content}</NavLink>;
+  return <NavLink to={item.path} end={item.path !== '/can-ho'} onClick={close}>{content}</NavLink>;
 }
 
 function SidebarContent({ session, close }) {
@@ -39,7 +39,8 @@ export default function Layout({ session, onLogout, preview }) {
   const { pathname } = useLocation();
   const previousPath = useRef(pathname);
   const title = [...modules, overview].find((item) => item.path === pathname)?.label
-    || (pathname === '/dang-nhap' ? 'Đăng nhập' : 'Trang không tồn tại');
+    || (preview && pathname.startsWith('/can-ho/') ? 'Hồ sơ căn hộ' :
+      pathname === '/dang-nhap' ? 'Đăng nhập' : 'Trang không tồn tại');
   const role = session?.authorities.includes('ROLE_ADMIN') ? 'Ban quản trị' : 'Thủ quỹ';
 
   useEffect(() => {

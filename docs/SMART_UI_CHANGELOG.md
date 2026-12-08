@@ -1,5 +1,11 @@
 # BlueMoon Smart UI
 
+## UI-S4 · Hồ sơ căn hộ theo phạm vi
+
+- Hồ sơ có trang riêng và deep link theo tab, tổng phí, hộ hiện hành, giao dịch và biến động. ADMIN xem quan hệ đã khai báo và mục chưa xác định; đổi chủ hộ gắn cờ rà soát. CASHIER xem dữ liệu tối thiểu phục vụ thu.
+- File chính: `ApartmentProfile.jsx`, `housing.js`, `data.js`, `Apartments.jsx`, adapter, route và smoke.
+- Vite và Chrome đạt ca nhiều thành viên, căn trống, công nợ và từ chối truy cập căn ngoài phạm vi. Ảnh ở `.local/smart-ui-preview/ui-s4/`. Quyền theo tòa và tập trường hồ sơ thật vẫn cần Backend.
+
 ## UI-S3 · Quản lý và phân công thủ quỹ
 
 - Trong preview, danh sách hợp nhất có bộ lọc theo trạng thái và tìm tên. ADMIN duyệt khi có ít nhất một tòa, có thể từ chối kèm lý do, đổi phạm vi, khóa/mở, reset hoặc xóa mềm.
