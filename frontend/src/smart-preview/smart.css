@@ -14,3 +14,9 @@
 .smart-status { margin-block: var(--space-3); }
 .smart-registration textarea { max-width: 100%; padding: var(--space-2); font: inherit; }
 .smart-registration form .management-fields { margin-block: 0; }
+.smart-dialog { margin: auto; width: min(calc(100% - 2rem), 41rem); max-height: 90dvh; }
+.smart-dialog::backdrop { background: #10224488; }
+.smart-dialog p { overflow-wrap: anywhere; }
+.smart-dialog fieldset { border: 1px solid var(--border-subtle); margin: 0 0 var(--space-3); }
+.smart-dialog form > :last-child { margin-top: var(--space-3); }
+.smart-action-row { margin-top: var(--space-3); }

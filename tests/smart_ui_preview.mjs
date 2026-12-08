@@ -7,6 +7,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.SMART_PREVIEW_URL || 'http://127.0.0.1:15208';
 const out = process.env.SMART_PREVIEW_OUT || '.local/smart-ui-preview/ui-s2';
+const stage = Number(process.env.SMART_CHECKPOINT || 2);
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -21,6 +22,14 @@ const heading = (name) => page.getByRole('heading', { name, exact: true }).waitF
 const button = (name) => page.getByRole('button', { name, exact: true });
 const link = (name) => page.getByRole('link', { name, exact: true });
 const fill = (label, value) => page.getByLabel(label, { exact: true }).fill(value);
+async function login(username, secret) {
+  await page.goto(base + '/dang-nhap');
+  await heading('Đăng nhập');
+  await fill('Tên đăng nhập', username);
+  await fill('Mật khẩu', secret);
+  await button('Đăng nhập').click();
+  await heading('Tổng quan BlueMoon');
+}
 
 try {
   await page.goto(base);
@@ -49,6 +58,34 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await shot('lookup-mobile');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  if (stage >= 3) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(base + '/dang-nhap');
+    await page.getByText('Tài khoản mẫu trong trình duyệt này').click();
+    const credentials = await page.locator('dd').filter({ hasText: 'smart-admin' }).locator('code').allTextContents();
+    await login(...credentials);
+    await link('Quản lý thủ quỹ').click();
+    await heading('Quản lý thủ quỹ');
+    await button('Chờ duyệt').click();
+    await button('Chi tiết smart-test').click();
+    await button('Phê duyệt').click();
+    assert.equal(await button('Xác nhận phê duyệt').isDisabled(), true);
+    await page.getByLabel('Tòa A', { exact: true }).check();
+    await shot('approval-desktop');
+    await button('Xác nhận phê duyệt').click();
+    await page.getByText('Không có thủ quỹ hoặc yêu cầu phù hợp.').waitFor();
+    await button('Hoạt động').click();
+    await button('Chi tiết smart-test').waitFor();
+    await button('Đăng xuất').click();
+    await heading('Đăng nhập');
+    await link('Tra cứu yêu cầu').click();
+    await fill('Mã tra cứu', token);
+    await button('Kiểm tra trạng thái').click();
+    await page.getByRole('status').getByText('Đã phê duyệt').waitFor();
+    const issued = await page.getByRole('status').locator('code').allTextContents();
+    await login(...issued);
+    console.log('PASS UI-S3 approval requires assignment; account activates and logs in');
+  }
   assert.deepEqual(errors, []);
   assert.deepEqual(networkApis, []);
   console.log('PASS UI-S2 registration, capability lookup, pending/error, mobile and network isolation');

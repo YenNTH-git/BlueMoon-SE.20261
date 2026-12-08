@@ -73,7 +73,8 @@ function App({ preview }) {
         <Route path="/ho-so" element={protectedPage(<AccountProfile onProfileUpdated={(profile) =>
           setSession((current) => current?.accountId === profile.accountId ? profile : current)} />)} />
         <Route path="/doi-mat-khau" element={protectedPage(<AccountPassword onPasswordChanged={passwordChanged} />)} />
-        <Route path="/tai-khoan" element={protectedPage(isAdmin ? <Accounts /> : <Navigate to="/ho-so" replace />)} />
+        <Route path="/tai-khoan" element={protectedPage(isAdmin ?
+          (preview ? <preview.CashierManagement /> : <Accounts />) : <Navigate to="/ho-so" replace />)} />
         <Route path="/can-ho" element={protectedPage(<Apartments isAdmin={isAdmin} />)} />
         <Route path="/nhan-khau" element={protectedPage(<Households />, true)} />
         <Route path="/danh-muc-phi" element={protectedPage(<FeeTypes />, true)} />

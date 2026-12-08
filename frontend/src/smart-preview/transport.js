@@ -1,4 +1,5 @@
 import { activeAccount, fail, now, profile, read, save, setAccount, towers } from './store';
+import { manageCashiers } from './cashiers';
 
 function register(state, input) {
   const { displayName, login, phone, email, towerId, note } = input;
@@ -66,6 +67,7 @@ export async function previewRequest(path, options = {}) {
   return authenticatedRequest({ state, user, method, url, segments, input, headers: options.headers });
 }
 
-function authenticatedRequest() {
+function authenticatedRequest(context) {
+  if (context.segments[0] === 'smart' && context.segments[1] === 'cashiers') return manageCashiers(context);
   fail(404, 'Chức năng này chưa có dữ liệu trong Smart UI Preview.');
 }

@@ -1,5 +1,11 @@
 # BlueMoon Smart UI
 
+## UI-S3 · Quản lý và phân công thủ quỹ
+
+- Trong preview, danh sách hợp nhất có bộ lọc theo trạng thái và tìm tên. ADMIN duyệt khi có ít nhất một tòa, có thể từ chối kèm lý do, đổi phạm vi, khóa/mở, reset hoặc xóa mềm.
+- File chính: `CashierManagement.jsx`, `cashiers.js`, adapter preview, route và smoke. Luồng P0.4 production tiếp tục dùng màn tài khoản hiện hành.
+- Build Vite và Playwright đạt ca đăng ký → duyệt → nhận thông tin demo → đăng nhập. Ảnh ở `.local/smart-ui-preview/ui-s3/`. Cấp quyền và trạng thái thật cần Backend.
+
 ## UI-S2 · Đăng ký và tra cứu thủ quỹ
 
 - Thêm đường dẫn đăng ký và tra cứu vào màn đăng nhập trong chế độ Smart UI Preview. Trạng thái chờ duyệt tra theo mã ngẫu nhiên, có kiểm tra trường, lỗi xung đột và thông báo kết quả.
