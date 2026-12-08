@@ -12,7 +12,7 @@ import './overview.css';
 const percent = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 const chartRate = (rate) => Math.max(0, Math.min(Number(rate), 100));
 
-export default function Overview({ isAdmin }) {
+export default function Overview({ isAdmin, preview = false }) {
   const [month, setMonth] = useState('');
   const { data, error } = useApiData('/dashboard' + (month && isAdmin ? '?' + new URLSearchParams({ month }) : ''));
 
@@ -26,6 +26,13 @@ export default function Overview({ isAdmin }) {
       </div>
       <div className="overview-orbit" aria-hidden="true"><span /><i /></div>
     </header>
+    {preview && isAdmin && data && <section className="panel management" aria-label="Việc cần xử lý">
+      <div className="management-head">
+        <h2>Việc cần xử lý</h2>
+        <Link className="outline" to="/tai-khoan?status=PENDING">Yêu cầu thủ quỹ chờ duyệt ({data.pendingCashiers})</Link>
+      </div>
+      <MetricList entries={[['Tổng số tòa nhà', data.towers], ['Căn cần rà soát trong phạm vi', data.residency.review]]} />
+    </section>}
     {isAdmin ? <section className="dashboard-section" aria-labelledby="fee-summary">
       <div className="management-head dashboard-fee-head">
         <h2 id="fee-summary">Tình hình thu phí</h2>
@@ -37,6 +44,14 @@ export default function Overview({ isAdmin }) {
         <CollectionSummary fees={data.fees} monthly={data.monthly} month={data.month} />}
     </section> : error ? <ErrorState>{error}</ErrorState> : !data ?
       <LoadingState>Đang tải số liệu…</LoadingState> : <CashierSummary data={data} />}
+    {preview && isAdmin && data?.byTower && <section className="panel management" aria-labelledby="tower-collection">
+      <h2 id="tower-collection">Thu phí theo tòa</h2>
+      <ul className="month-chart">{data.byTower.map((row) => <li key={row.id}>
+        <span>{row.name}</span>
+        <span className="month-track" aria-hidden="true"><span style={{ width: chartRate(row.rate) + '%' }} /></span>
+        <strong>{percent.format(row.rate)}%</strong>
+      </li>)}</ul>
+    </section>}
     <section aria-labelledby="module-title">
       <h2 id="module-title">Phân hệ quản lý</h2>
       <ul className="module-grid">
@@ -54,9 +69,10 @@ export default function Overview({ isAdmin }) {
     </section>
     <div className={isAdmin && data ? 'dashboard-operations' : undefined}>
       {isAdmin && data && <ResidencyPanel residency={data.residency} openFunds={data.openFunds} />}
-      <SystemStatus />
+      {preview ? <section className="panel management"><h2>Trạng thái preview</h2>
+        <p>Đang sử dụng dữ liệu mô phỏng trong trình duyệt.</p></section> : <SystemStatus />}
     </div>
-    {isAdmin && data && <section className="panel management" aria-labelledby="recent-transactions">
+    {(isAdmin || preview) && data?.recent && <section className="panel management" aria-labelledby="recent-transactions">
       <div className="management-head"><h2 id="recent-transactions">Giao dịch gần đây</h2><Link to="/giao-dich">Xem giao dịch</Link></div>
       <PaymentTable items={data.recent} actions={(row) =>
         <Link className="outline" to={'/giao-dich?transaction=' + row.id}>Chi tiết</Link>} />
@@ -66,15 +82,21 @@ export default function Overview({ isAdmin }) {
 
 function CashierSummary({ data }) {
   return <section className="dashboard-section" aria-labelledby="cashier-summary">
-    <h2 id="cashier-summary">Tình hình thu tiền hôm nay</h2>
+    {data.scope && <section aria-labelledby="cashier-scope">
+      <h2 id="cashier-scope">Tổng công nợ trong phạm vi</h2>
+      <FeeSummary data={data.scope} variant="dashboard" />
+    </section>}
+    <h2 id="cashier-summary">{data.scope ? 'Giao dịch của bạn hôm nay' : 'Tình hình thu tiền hôm nay'}</h2>
     <MetricList variant="dashboard" entries={[
       ['Phí thu hôm nay', money(data.feeToday)], ['Tiền góp hôm nay', money(data.contributionToday)],
       ['Giao dịch hôm nay', data.transactionCount], ['Căn còn nợ', data.debtorCount],
-      ['Dư nợ', money(data.balance)], ['Quỹ đang mở', data.openFunds],
+      ...(!data.scope ? [['Dư nợ', money(data.balance)]] : []), ['Quỹ đang mở', data.openFunds],
     ]} />
     <div className="management-actions">
+      {data.scope && <Link className="outline" to="/can-ho">Tra cứu căn hộ</Link>}
       <Link className="primary" to="/khoan-phai-thu">Đến khoản phải thu</Link>
       <Link className="outline" to="/dong-gop">Đến đợt góp</Link>
+      {data.scope && <Link className="outline" to="/giao-dich">Giao dịch và in phiếu</Link>}
     </div>
   </section>;
 }

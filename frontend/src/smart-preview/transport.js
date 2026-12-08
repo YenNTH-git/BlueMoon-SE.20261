@@ -1,7 +1,8 @@
-import { activeAccount, fail, now, profile, read, save, setAccount, towers } from './store';
+import { activeAccount, fail, getScope, now, profile, read, save, setAccount, towers } from './store';
 import { manageCashiers } from './cashiers';
 import { housingRequest } from './housing';
 import { billingRequest } from './billing';
+import { dashboardRequest } from './dashboard';
 
 function register(state, input) {
   const { displayName, login, phone, email, towerId, note } = input;
@@ -66,11 +67,17 @@ export async function previewRequest(path, options = {}) {
   if (url.pathname === '/smart/registration-status' && method === 'POST') return registrationStatus(state, input.token);
   if (!user) fail(401, 'Vui lòng đăng nhập.');
   if (url.pathname === '/me' && method === 'GET') return profile(user);
+  if (method === 'GET' && ['/dashboard', '/apartments', '/charges', '/transactions', '/transactions/export',
+    '/reports/fees', '/reports/campaigns', '/reports/residency'].includes(url.pathname)) {
+    const scope = getScope(user);
+    if (!url.searchParams.has('tower') && scope) url.searchParams.set('tower', scope);
+  }
   return authenticatedRequest({ state, user, method, url, segments, input, headers: options.headers });
 }
 
 function authenticatedRequest(context) {
   if (context.segments[0] === 'smart' && context.segments[1] === 'cashiers') return manageCashiers(context);
+  if (['dashboard', 'reports'].includes(context.segments[0])) return dashboardRequest(context);
   if (['apartments', 'households', 'residents'].includes(context.segments[0])) return housingRequest(context);
   if (['charges', 'billing-periods', 'fee-types', 'payments', 'campaigns', 'contribution-household']
     .includes(context.segments[0])) return billingRequest(context);

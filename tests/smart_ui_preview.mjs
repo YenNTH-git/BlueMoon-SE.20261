@@ -63,7 +63,9 @@ try {
     await page.goto(base + '/dang-nhap');
     await page.getByText('Tài khoản mẫu trong trình duyệt này').click();
     const credentials = await page.locator('dd').filter({ hasText: 'smart-admin' }).locator('code').allTextContents();
+    const multi = await page.locator('dd').filter({ hasText: 'smart-thuquy-ab' }).locator('code').allTextContents();
     await login(...credentials);
+    if (stage >= 6) await link('Yêu cầu thủ quỹ chờ duyệt (1)').waitFor();
     await link('Quản lý thủ quỹ').click();
     await heading('Quản lý thủ quỹ');
     await button('Chờ duyệt').click();
@@ -76,6 +78,12 @@ try {
     await page.getByText('Không có thủ quỹ hoặc yêu cầu phù hợp.').waitFor();
     await button('Hoạt động').click();
     await button('Chi tiết smart-test').waitFor();
+    if (stage >= 6) {
+      await page.goto(base);
+      await link('Yêu cầu thủ quỹ chờ duyệt (0)').waitFor();
+      await heading('Thu phí theo tòa');
+      await shot('admin-dashboard');
+    }
     await button('Đăng xuất').click();
     await heading('Đăng nhập');
     await link('Tra cứu yêu cầu').click();
@@ -86,8 +94,8 @@ try {
     await login(...issued);
     console.log('PASS UI-S3 approval requires assignment; account activates and logs in');
     if (stage >= 4) {
-      await link('Tra cứu căn hộ').click();
-      await heading('Căn hộ');
+      await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Tra cứu căn hộ' }).click();
+      await page.getByRole('heading', { name: 'Căn hộ', exact: true, level: 1 }).waitFor();
       await page.getByText('A-0101', { exact: true }).waitFor();
       assert.equal(await page.getByText('B-0301', { exact: true }).count(), 0);
       await page.getByRole('row').filter({ hasText: 'A-0101' }).getByRole('link', { name: 'Hồ sơ căn hộ' }).click();
@@ -151,6 +159,23 @@ try {
       await button('Xác nhận ghi thu').click();
       await feeRow.getByText('Đã thanh toán', { exact: true }).waitFor();
       console.log('PASS UI-S5 fee prices, draft review, confirmation, partial and full collection');
+    }
+    if (stage >= 6) {
+      await page.goto(base);
+      await heading('Giao dịch của bạn hôm nay');
+      await page.getByText('Phạm vi: Tòa A', { exact: true }).waitFor();
+      await page.locator('dd').filter({ hasText: /120\.000/ }).first().waitFor();
+      await shot('cashier-dashboard-one-tower');
+      await button('Đăng xuất').click();
+      await heading('Đăng nhập');
+      await login(...multi);
+      await page.getByLabel('Phạm vi tòa nhà', { exact: true }).selectOption('B');
+      await link('Tra cứu căn hộ').first().click();
+      await page.getByRole('heading', { name: 'Căn hộ', exact: true, level: 1 }).waitFor();
+      await page.getByText('B-0301', { exact: true }).waitFor();
+      assert.equal(await page.getByText('A-0101', { exact: true }).count(), 0);
+      await shot('cashier-tower-filter');
+      console.log('PASS UI-S6 pending count, personal totals and persistent tower scope');
     }
   }
   assert.deepEqual(errors, []);

@@ -31,8 +31,9 @@ function SidebarContent({ session, close }) {
   </>;
 }
 
-export default function Layout({ session, onLogout, preview }) {
+export default function Layout({ session, onLogout, preview, Scope }) {
   const [open, setOpen] = useState(false);
+  const [scopeRevision, setScopeRevision] = useState(0);
   const drawer = useRef(null);
   const menu = useRef(null);
   const content = useRef(null);
@@ -101,7 +102,9 @@ export default function Layout({ session, onLogout, preview }) {
       </header>
       <main ref={content} id="main-content" tabIndex={-1}>
         {preview && <p className="smart-preview-notice no-print">Smart UI Preview · Dữ liệu mô phỏng trên trình duyệt</p>}
-        <PendingPaymentPanel /><Outlet />
+        {Scope && session && !guestPreview && <Scope key={session.accountId} session={session}
+          changed={() => setScopeRevision((value) => value + 1)} />}
+        <PendingPaymentPanel /><Outlet key={scopeRevision} />
       </main>
     </div>
   </div>;

@@ -1,5 +1,11 @@
 # BlueMoon Smart UI
 
+## UI-S6 · Dashboard theo vai trò và tòa
+
+- Dashboard ADMIN dùng chung dữ liệu với danh sách chờ duyệt, hiển thị tình hình từng tòa và căn cần rà soát. Dashboard CASHIER tách tổng công nợ trong phạm vi khỏi giao dịch cá nhân hôm nay. Người phụ trách một tòa đọc phạm vi ngay, người phụ trách nhiều tòa có bộ chọn dùng chung.
+- File chính: `Overview.jsx`, `Layout.jsx`, `dashboard.js`, `TowerScope.jsx`, adapter, CSS và smoke.
+- Build Vite và Chrome đạt ca số yêu cầu đổi 1 → 0, thu cá nhân cập nhật và chọn tòa B giữ khi chuyển màn. Ảnh ở `.local/smart-ui-preview/ui-s6/`. Số liệu theo tòa hiện được adapter mô phỏng.
+
 ## UI-S5 · Biểu phí, kỳ thu và ghi thu
 
 - Preview dùng lại danh mục, giá theo phiên bản, khoản thu và biểu mẫu thanh toán BlueMoon. Kỳ mô phỏng có số căn áp dụng, bước rà soát và dialog chốt. Hành động thu toàn bộ điền số dư và vẫn qua xem lại/xác nhận ở cả hai chế độ.

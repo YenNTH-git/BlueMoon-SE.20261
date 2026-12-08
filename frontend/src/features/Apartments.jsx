@@ -46,8 +46,6 @@ function members(row) {
 export default function Apartments({ isAdmin, previewSession }) {
   const scopedFilters = previewSession ? [
     ...filters,
-    ...(isAdmin || previewSession.towerIds.length > 1 ? [{ name: 'tower', label: 'Tòa nhà',
-      options: [['', 'Tất cả'], ...(isAdmin ? ['A', 'B'] : previewSession.towerIds).map((id) => [id, 'Tòa ' + id])] }] : []),
     { name: 'floor', label: 'Tầng', type: 'number', min: '0' },
     { name: 'debt', label: 'Công nợ', options: [['', 'Tất cả'], ['due', 'Còn nợ'], ['clear', 'Không còn nợ']] },
   ] : filters;

@@ -64,8 +64,8 @@ function App({ preview }) {
       {notice.message}<button onClick={() => setNotice(null)} aria-label="Đóng thông báo">×</button>
     </div>}
     <Routes>
-      <Route element={<Layout session={session} onLogout={logout} preview={Boolean(preview)} />}>
-        <Route index element={protectedPage(<Overview isAdmin={isAdmin} />)} />
+      <Route element={<Layout session={session} onLogout={logout} preview={Boolean(preview)} Scope={preview?.TowerScope} />}>
+        <Route index element={protectedPage(<Overview isAdmin={isAdmin} preview={Boolean(preview)} />)} />
         <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} extra={preview && <preview.LoginLinks />} />} />
         {preview && <Route path="/dang-ky-thu-quy" element={<preview.Registration />} />}
         {preview && <Route path="/trang-thai-dang-ky" element={<preview.RegistrationStatus />} />}

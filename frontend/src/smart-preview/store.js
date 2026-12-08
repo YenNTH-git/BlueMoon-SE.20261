@@ -2,6 +2,7 @@ import { initialHousing, initialLedger } from './data';
 
 const storageKey = 'bluemoon.smart-preview.v1';
 const sessionKey = storageKey + '.session';
+const scopeKey = storageKey + '.scope';
 export const towers = [{ id: 'A', name: 'Tòa A' }, { id: 'B', name: 'Tòa B' }];
 export const now = () => new Date().toISOString();
 export const password = () => 'BM-' + crypto.randomUUID().slice(0, 8);
@@ -43,6 +44,17 @@ export function activeAccount(state) {
 export function setAccount(id) {
   if (id) sessionStorage.setItem(sessionKey, id);
   else sessionStorage.removeItem(sessionKey);
+  sessionStorage.removeItem(scopeKey);
+}
+
+export function getScope(user) {
+  const wanted = sessionStorage.getItem(scopeKey) ?? '';
+  return (user.role === 'ADMIN' ? towers.some(({ id }) => id === wanted) : user.towerIds.includes(wanted)) ? wanted : '';
+}
+
+export function setScope(tower) {
+  if (tower) sessionStorage.setItem(scopeKey, tower);
+  else sessionStorage.removeItem(scopeKey);
 }
 
 export function profile({ password: secret, ...account }) {
