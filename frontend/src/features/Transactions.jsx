@@ -4,6 +4,7 @@ import { FileDown } from 'lucide-react';
 import useApiData from '../api/useApiData';
 import { MetricList, money } from './FinancialSummary';
 import { EmptyState, ErrorState, LoadingState, StatusBadge, TableRegion } from '../components/Surface';
+import CsvDownload from '../components/CsvDownload';
 
 const received = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 const methods = { CASH: 'Tiền mặt', TRANSFER: 'Chuyển khoản' };
@@ -38,12 +39,13 @@ export function Pagination({ result, change }) {
   </nav>;
 }
 
-function Receipt({ id, close }) {
+function Receipt({ id, close, preview }) {
   const { data, error } = useApiData('/transactions/' + id + '/receipt');
   return <section className="management-form receipt-panel" aria-label="Phiếu thu">
     {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải phiếu thu…</LoadingState> :
       <article className="billing-notice receipt print-document">
         <p className="document-brand">BlueMoon · Quản lý chung cư</p>
+        {preview && <p className="notice">Phiếu mẫu · Dữ liệu mô phỏng</p>}
         <h2>{data.reversed ? 'Bản lưu phiếu đã đảo' : data.chargeId ? 'Phiếu thu phí' : 'Phiếu thu đóng góp'}</h2>
         <dl>{[
           ['Mã giao dịch', data.receiptCode], ['Ngày giờ', received.format(new Date(data.receivedAt))],
@@ -60,7 +62,7 @@ function Receipt({ id, close }) {
   </section>;
 }
 
-function Detail({ id, isAdmin, close, showReceipt }) {
+function Detail({ id, isAdmin, close, showReceipt, preview }) {
   const [page, setPage] = useState(0);
   const { data, error } = useApiData(`/transactions/${id}?page=${page}`);
   return <section className="management-form" aria-label="Chi tiết giao dịch">
@@ -73,6 +75,9 @@ function Detail({ id, isAdmin, close, showReceipt }) {
       ]} />}
       <div className="management-actions">
         {!isAdmin && <button className="primary" onClick={() => showReceipt(data.payment.id)}>Xem và in phiếu</button>}
+        {preview && data.payment.apartmentId && <Link className="outline" to={'/can-ho/' + data.payment.apartmentId + '?tab=history'}>
+          Mở hồ sơ căn hộ
+        </Link>}
         {data.charge && <Link className="outline" to={'/khoan-phai-thu?' + new URLSearchParams({
           apartmentCode: data.payment.apartmentCode, month: data.payment.month,
         })}>Xem khoản phải thu</Link>}
@@ -86,11 +91,13 @@ function Detail({ id, isAdmin, close, showReceipt }) {
   </section>;
 }
 
-export default function Transactions({ isAdmin }) {
+export default function Transactions({ isAdmin, preview = false }) {
   const [params, setParams] = useSearchParams();
   const [filters, setFilters] = useState({});
   const [page, setPage] = useState(0);
-  const { data, error } = useApiData('/transactions?' + new URLSearchParams({ ...filters, page }));
+  const apartmentCode = preview ? params.get('apartmentCode') : null;
+  const query = { ...filters, ...(apartmentCode && { apartmentCode }) };
+  const { data, error } = useApiData('/transactions?' + new URLSearchParams({ ...query, page }));
   const transaction = params.get('transaction');
   const receipt = isAdmin ? null : params.get('receipt');
   function search(event) {
@@ -98,16 +105,27 @@ export default function Transactions({ isAdmin }) {
     setFilters(Object.fromEntries([...new FormData(event.currentTarget)].filter(([, value]) => value)));
     setPage(0);
   }
+  function updateDetail(change) {
+    const next = new URLSearchParams(params);
+    for (const name of ['transaction', 'receipt']) {
+      if (change[name]) next.set(name, change[name]);
+      else next.delete(name);
+    }
+    setParams(next);
+  }
   function showReceipt(id) {
-    setParams(transaction ? { transaction, receipt: id } : { receipt: id });
+    updateDetail({ transaction, receipt: id });
   }
 
   return <section className="panel management">
     <div className="management-head"><div><h1>Giao dịch thu</h1><p>Lịch sử thu phí và đóng góp.</p></div>
-      <a className="outline" href={'/api/v1/transactions/export?' + new URLSearchParams(filters)}><FileDown size={17} aria-hidden="true" />Xuất CSV theo bộ lọc</a>
+      <CsvDownload preview={preview} path={'/transactions/export?' + new URLSearchParams(query)}>
+        <FileDown size={17} aria-hidden="true" />Xuất CSV theo bộ lọc
+      </CsvDownload>
     </div>
-    {receipt && <Receipt id={receipt} key={receipt} close={() => setParams(transaction ? { transaction } : {})} />}
-    {transaction && <Detail id={transaction} key={transaction} isAdmin={isAdmin} showReceipt={showReceipt} close={() => setParams({})} />}
+    {receipt && <Receipt id={receipt} key={receipt} preview={preview} close={() => updateDetail({ transaction })} />}
+    {transaction && <Detail id={transaction} key={transaction} preview={preview} isAdmin={isAdmin}
+      showReceipt={showReceipt} close={() => updateDetail({})} />}
     <form className="management-filters" onSubmit={search}>
       <label>Mã GD, căn, người nộp hoặc nội dung<input name="search" maxLength={150} /></label>
       <label>Loại<select name="kind"><option value="">Tất cả</option><option value="FEE">Phí</option><option value="CONTRIBUTION">Góp</option></select></label>
@@ -116,7 +134,7 @@ export default function Transactions({ isAdmin }) {
       <button className="outline">Tìm kiếm</button>
     </form>
     {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải giao dịch…</LoadingState> : <>
-      <PaymentTable items={data.items} actions={(row) => <button className="outline" onClick={() => setParams({ transaction: row.id })}>Chi tiết</button>} />
+      <PaymentTable items={data.items} actions={(row) => <button className="outline" onClick={() => updateDetail({ transaction: row.id })}>Chi tiết</button>} />
       <Pagination result={data} change={setPage} />
     </>}
   </section>;

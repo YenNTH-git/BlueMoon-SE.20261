@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -158,6 +158,36 @@ try {
       await button('Xem lại').click();
       await button('Xác nhận ghi thu').click();
       await feeRow.getByText('Đã thanh toán', { exact: true }).waitFor();
+      if (stage >= 7) {
+        await link('In phiếu thu').click();
+        await heading('Phiếu thu phí');
+        const receipt = page.locator('.print-document');
+        const code = (await receipt.getByText(/^PT\d{4}-\d{4}$/).innerText()).trim();
+        await page.emulateMedia({ media: 'print' });
+        assert.equal(await receipt.getByText('Phiếu mẫu · Dữ liệu mô phỏng').isVisible(), true);
+        assert.equal(await page.locator('.workspace-header').isVisible(), false);
+        const pdf = await page.pdf({ path: path.join(out, 'receipt-a4.pdf'), preferCSSPageSize: true });
+        assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1);
+        await page.emulateMedia({ media: 'screen' });
+        await shot('receipt-detail');
+        await button('Đóng phiếu').click();
+        await fill('Mã GD, căn, người nộp hoặc nội dung', code);
+        await button('Tìm kiếm').click();
+        const matched = page.getByRole('row').filter({ hasText: code });
+        await matched.getByText(code, { exact: true }).waitFor();
+        assert.equal(await page.getByRole('row').count(), 2);
+        const downloadReady = page.waitForEvent('download');
+        await button('Xuất CSV theo bộ lọc').click();
+        const download = await downloadReady;
+        const csv = await readFile(await download.path(), 'utf8');
+        assert.ok(csv.includes(code));
+        await matched.getByRole('button', { name: 'Chi tiết' }).click();
+        await link('Mở hồ sơ căn hộ').click();
+        await heading('Lịch sử giao dịch');
+        await page.getByText(code, { exact: true }).waitFor();
+        await shot('apartment-payment-history');
+        console.log('PASS UI-S7 same receipt code in lookup, CSV, apartment history and one-page A4 print');
+      }
       console.log('PASS UI-S5 fee prices, draft review, confirmation, partial and full collection');
     }
     if (stage >= 6) {

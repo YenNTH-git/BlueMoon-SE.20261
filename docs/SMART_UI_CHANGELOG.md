@@ -1,5 +1,11 @@
 # BlueMoon Smart UI
 
+## UI-S7 · Giao dịch, mã phiếu và in
+
+- Mã PT/DG được cấp trong adapter mock cùng lúc ghi vào sổ thu. Một giao dịch dùng cùng mã trong kết quả thu, tìm kiếm, hồ sơ căn, Dashboard, CSV và bản in. Bản in mock có ghi chú “Dữ liệu mô phỏng”.
+- File chính: `Transactions.jsx`, `MandatoryCollections.jsx`, `Reports.jsx`, `BillingPeriods.jsx`, `CsvDownload.jsx`, `history.js`, `csv.js`, adapter và smoke.
+- Vite và Playwright đạt tìm theo mã, xuất CSV, mở hồ sơ từ chi tiết và in phiếu mẫu A4 một trang. Bằng chứng ở `.local/smart-ui-preview/ui-s7/`. Mã phiếu production tiếp tục do Backend hiện hành cấp.
+
 ## UI-S6 · Dashboard theo vai trò và tòa
 
 - Dashboard ADMIN dùng chung dữ liệu với danh sách chờ duyệt, hiển thị tình hình từng tòa và căn cần rà soát. Dashboard CASHIER tách tổng công nợ trong phạm vi khỏi giao dịch cá nhân hôm nay. Người phụ trách một tòa đọc phạm vi ngay, người phụ trách nhiều tòa có bộ chọn dùng chung.

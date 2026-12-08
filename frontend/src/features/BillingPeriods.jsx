@@ -5,6 +5,7 @@ import { formatFeePrice } from './FeeRates';
 import { formatMoney as amount } from './PaymentForm';
 import { StatusBadge, TableRegion } from '../components/Surface';
 import { MetricList } from './FinancialSummary';
+import CsvDownload from '../components/CsvDownload';
 
 const fields = () => [{ name: 'month', label: 'Tháng của kỳ', type: 'month', required: true }];
 const dateTime = new Intl.DateTimeFormat('vi-VN', {
@@ -152,7 +153,7 @@ export default function BillingPeriods({ preview = false }) {
         endpoint={base + '/issues'} readOnly columns={issueColumns} />}
       {tab === 'notices' && <>
         {period.status === 'FINALIZED' && <div className="management-actions">
-          <a className="outline" href={'/api/v1' + base + '/notices/export'}>Xuất toàn bộ danh sách thông báo CSV</a>
+          <CsvDownload preview={preview} path={base + '/notices/export'}>Xuất toàn bộ danh sách thông báo CSV</CsvDownload>
         </div>}
         <Management key={base + '/notices'} refreshKey={version} title="Thông báo thu theo hộ" heading="h2"
           description={period.status === 'FINALIZED' ? 'Mỗi hộ có một thông báo tổng hợp theo kỳ.' : 'Bản xem trước. Chốt kỳ trước khi phát hành.'}
@@ -160,14 +161,15 @@ export default function BillingPeriods({ preview = false }) {
           actions={(row) => <button className="outline" disabled={busy} onClick={() => showNotice(row.id)}>Xem thông báo</button>} />
       </>}
     </>}
-    {notice && <BillingNotice notice={notice} onClose={() => setNotice(null)} />}
+    {notice && <BillingNotice notice={notice} mock={preview} onClose={() => setNotice(null)} />}
   </>;
 }
 
-function BillingNotice({ notice, onClose }) {
+function BillingNotice({ notice, onClose, mock }) {
   return <article className="panel management period-fee-notice print-document" aria-label="Bản thông báo thu theo hộ">
     <p className="document-brand">BlueMoon · Quản lý chung cư</p>
     <h2>Thông báo thu tháng {notice.period}</h2>
+    {mock && <p className="notice">Thông báo mẫu · Dữ liệu mô phỏng</p>}
     {notice.preview && <p className="notice">Bản xem trước · kỳ chưa chốt · chưa phát hành</p>}
     <p>Căn {notice.apartmentCode} · {notice.householdLabel}</p>
     <p>Chủ hộ tại lúc lập khoản {notice.headName ?? 'Chưa có dữ liệu lịch sử'}</p>

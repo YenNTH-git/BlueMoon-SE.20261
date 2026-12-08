@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Management from '../components/Management';
 import { api } from '../api/client';
 import ChargeHistory from './ChargeHistory';
@@ -17,7 +17,7 @@ const columns = [
   ['Loại phí', (row) => row.feeName], ['Phải thu', (row) => formatMoney(row.amount), 'numeric'], ['Đã thu', (row) => formatMoney(row.paid), 'numeric'],
 ];
 
-export default function MandatoryCollections({ isAdmin }) {
+export default function MandatoryCollections({ isAdmin, preview = false }) {
   const [params] = useSearchParams();
   const [selected, setSelected] = useState(null);
   const [history, setHistory] = useState(null);
@@ -92,6 +92,7 @@ export default function MandatoryCollections({ isAdmin }) {
         <div><dt>Còn phải thu</dt><dd>{formatMoney(result.summary.balance)}</dd></div>
       </dl>}
       actions={(row) => <>
+        {preview && row.apartmentId && <Link className="outline" to={'/can-ho/' + row.apartmentId + '?tab=fees'}>Hồ sơ căn</Link>}
         <button className="outline" disabled={!!selected} onClick={() => setHistory(row)}>Chi tiết khoản</button>
         {!isAdmin && row.paymentStatus !== 'PAID' &&
           <button className="primary" disabled={!!selected} onClick={(event) => {

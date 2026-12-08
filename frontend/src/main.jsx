@@ -80,9 +80,9 @@ function App({ preview }) {
         <Route path="/nhan-khau" element={protectedPage(<Households />, true)} />
         <Route path="/danh-muc-phi" element={protectedPage(<FeeTypes />, true)} />
         <Route path="/ky-thu" element={protectedPage(<BillingPeriods preview={Boolean(preview)} />, true)} />
-        <Route path="/khoan-phai-thu" element={protectedPage(<MandatoryCollections isAdmin={isAdmin} />)} />
-        <Route path="/giao-dich" element={protectedPage(<Transactions isAdmin={isAdmin} />)} />
-        <Route path="/bao-cao" element={protectedPage(<Reports />, true)} />
+        <Route path="/khoan-phai-thu" element={protectedPage(<MandatoryCollections isAdmin={isAdmin} preview={Boolean(preview)} />)} />
+        <Route path="/giao-dich" element={protectedPage(<Transactions isAdmin={isAdmin} preview={Boolean(preview)} />)} />
+        <Route path="/bao-cao" element={protectedPage(<Reports preview={Boolean(preview)} />, true)} />
         <Route path="*" element={<section className="panel placeholder"><h1>Không tìm thấy trang</h1><Link to="/">Về tổng quan</Link></section>} />
       </Route>
     </Routes>

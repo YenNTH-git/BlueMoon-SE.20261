@@ -5,12 +5,13 @@ import useApiData from '../api/useApiData';
 import { EmptyState, ErrorState, LoadingState, StatusBadge, TableRegion } from '../components/Surface';
 import { FeeSummary, money, ResidencySummary } from './FinancialSummary';
 import { Pagination } from './Transactions';
+import CsvDownload from '../components/CsvDownload';
 
 const tabs = [
   ['FEES', 'Thu phí', 'fees'], ['CAMPAIGNS', 'Quyên góp', 'campaigns'], ['RESIDENCY', 'Cư trú', 'residency'],
 ];
 
-export default function Reports() {
+export default function Reports({ preview = false }) {
   const [kind, setKind] = useState('FEES');
   const [page, setPage] = useState(0);
   const [filters, setFilters] = useState({});
@@ -28,7 +29,9 @@ export default function Reports() {
   return <section className="panel management">
     <div className="management-head">
       <h1>Báo cáo</h1>
-      <a className="outline" href={'/api/v1/reports/export?' + new URLSearchParams({ kind, ...scope })}><FileDown size={17} aria-hidden="true" />Xuất CSV</a>
+      <CsvDownload preview={preview} path={'/reports/export?' + new URLSearchParams({ kind, ...scope })}>
+        <FileDown size={17} aria-hidden="true" />Xuất CSV
+      </CsvDownload>
     </div>
     <div className="management-actions view-selector" role="group" aria-label="Loại báo cáo">{tabs.map(([key, label]) =>
       <button key={key} className="outline" aria-pressed={key === kind}

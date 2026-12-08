@@ -1,6 +1,7 @@
 import { chargeView, currentMonth, makeCharges, page, totals, vietnamDay } from './data';
 import { apartmentFor, canVisit } from './housing';
 import { fail, now, save } from './store';
+import { previewCsv } from './csv';
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const integer = /^[0-9]{1,18}$/;
@@ -152,6 +153,11 @@ function periodRequest({ state, user, method, segments, input, url }) {
         total: summary.amount, paid: summary.paid, balance: summary.balance };
     });
     if (!householdId) return page(notices, url.searchParams);
+    if (householdId === 'export') {
+      if (period.status !== 'FINALIZED') fail(409, 'Chốt kỳ trước khi xuất thông báo.');
+      return previewCsv([['Căn hộ', 'Hộ gia đình', 'Phải thu', 'Đã thu', 'Còn lại'],
+        ...notices.map((row) => [row.apartmentCode, row.householdLabel, row.total, row.paid, row.balance])]);
+    }
     const result = notices.find((row) => row.id === householdId);
     if (!result) fail(404, 'Không tìm thấy thông báo thu.');
     return result;

@@ -2,6 +2,7 @@ import { scopedCharges, scopedReceipts } from './billing';
 import { currentMonth, page, totals, vietnamDay } from './data';
 import { canVisit } from './housing';
 import { fail, towers } from './store';
+import { previewCsv } from './csv';
 
 export function dashboardRequest({ state, user, url }) {
   const { housing, ledger } = state;
@@ -28,6 +29,16 @@ export function dashboardRequest({ state, user, url }) {
   };
   if (url.pathname.startsWith('/reports/')) {
     if (user.role !== 'ADMIN') fail(403, 'Báo cáo yêu cầu quyền Ban quản trị.');
+    if (url.pathname.endsWith('/export')) {
+      const kind = filter.get('kind');
+      if (kind === 'RESIDENCY') return previewCsv([['Chỉ số', 'Số lượng'], ...Object.entries(residency)]);
+      if (kind === 'CAMPAIGNS') return previewCsv([['Quỹ', 'Mục tiêu', 'Đã nhận'], ...ledger.campaigns.map((row) => [
+        row.title, row.target, receipts.filter((item) => item.campaignId === row.id && !item.reversed)
+          .reduce((sum, item) => sum + BigInt(item.amount), 0n),
+      ])]);
+      return previewCsv([['Tháng', 'Căn hộ', 'Phí', 'Phải thu', 'Đã thu', 'Còn lại'],
+        ...scopedCharges(state, user, filter).map((row) => [row.month, row.apartmentCode, row.feeName, row.amount, row.paid, row.balance])]);
+    }
     if (url.pathname.endsWith('/residency')) return residency;
     if (url.pathname.endsWith('/campaigns')) return ledger.campaigns.map((row) => {
       const contributions = receipts.filter((receipt) => receipt.campaignId === row.id && !receipt.reversed);
