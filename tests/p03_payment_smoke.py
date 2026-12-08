@@ -115,7 +115,8 @@ def run(args):
     record(alice, endpoint(a), '26000', key, 409)
     record(alice, endpoint(b), '25000', key, 409)
     assert alice.call(lookup) == {'status': 'COMMITTED', 'id': payment['id'],
-                                  'receiptCode': payment['receiptCode'], 'amount': '25000', 'reversed': False}
+                                  'receiptCode': payment['receiptCode'], 'shortCode': payment['shortCode'],
+                                  'amount': '25000', 'reversed': False}
     bob.call(lookup, 404)
     bob.call(lookup + '/close', 404, 'POST')
     assert alice.call(lookup + '/close', 200, 'POST')['id'] == payment['id']
