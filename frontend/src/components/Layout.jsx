@@ -31,7 +31,7 @@ function SidebarContent({ session, close }) {
   </>;
 }
 
-export default function Layout({ session, onLogout }) {
+export default function Layout({ session, onLogout, preview }) {
   const [open, setOpen] = useState(false);
   const drawer = useRef(null);
   const menu = useRef(null);
@@ -63,7 +63,8 @@ export default function Layout({ session, onLogout }) {
     setOpen(true);
   }
 
-  return <div className={pathname === '/dang-nhap' && !session ? 'shell shell-login' : 'shell'}>
+  const guestPreview = preview && ['/dang-ky-thu-quy', '/trang-thai-dang-ky'].includes(pathname);
+  return <div className={(pathname === '/dang-nhap' && !session) || guestPreview ? 'shell shell-login' : 'shell'}>
     <a className="skip-link" href="#main-content">Đến nội dung chính</a>
     <aside className="sidebar"><SidebarContent session={session} /></aside>
     <dialog ref={drawer} id="sidebar" className="navigation-drawer" aria-label="Điều hướng BlueMoon"
@@ -97,7 +98,10 @@ export default function Layout({ session, onLogout }) {
           <button className="outline" onClick={onLogout}><LogOut size={17} aria-hidden="true" /> Đăng xuất</button>
         </div> : pathname !== '/dang-nhap' && <Link className="outline" to="/dang-nhap"><LogIn size={17} aria-hidden="true" /> Đăng nhập</Link>}
       </header>
-      <main ref={content} id="main-content" tabIndex={-1}><PendingPaymentPanel /><Outlet /></main>
+      <main ref={content} id="main-content" tabIndex={-1}>
+        {preview && <p className="smart-preview-notice no-print">Smart UI Preview · Dữ liệu mô phỏng trên trình duyệt</p>}
+        <PendingPaymentPanel /><Outlet />
+      </main>
     </div>
   </div>;
 }

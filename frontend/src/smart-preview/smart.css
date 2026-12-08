@@ -1,0 +1,16 @@
+.smart-preview-notice {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--sky-200);
+  border-radius: var(--radius-panel);
+  background: var(--blue-50);
+  color: var(--status-info-fg);
+  font-size: .875rem;
+}
+.shell-login main:has(.smart-preview-notice) { align-content: center; }
+.smart-registration { width: min(100%, 41rem); }
+.smart-login-links { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.smart-login-links dd { margin: 0; overflow-wrap: anywhere; }
+.smart-status { margin-block: var(--space-3); }
+.smart-registration textarea { max-width: 100%; padding: var(--space-2); font: inherit; }
+.smart-registration form .management-fields { margin-block: 0; }

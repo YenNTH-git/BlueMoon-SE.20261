@@ -20,7 +20,7 @@ import { api, sessionAction } from './api/client';
 import './styles.css';
 import './print.css';
 
-function App() {
+function App({ preview }) {
   const [session, setSession] = useState(undefined);
   const [notice, setNotice] = useState(null);
   useEffect(() => {
@@ -64,9 +64,11 @@ function App() {
       {notice.message}<button onClick={() => setNotice(null)} aria-label="Đóng thông báo">×</button>
     </div>}
     <Routes>
-      <Route element={<Layout session={session} onLogout={logout} />}>
+      <Route element={<Layout session={session} onLogout={logout} preview={Boolean(preview)} />}>
         <Route index element={protectedPage(<Overview isAdmin={isAdmin} />)} />
-        <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} />} />
+        <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} extra={preview && <preview.LoginLinks />} />} />
+        {preview && <Route path="/dang-ky-thu-quy" element={<preview.Registration />} />}
+        {preview && <Route path="/trang-thai-dang-ky" element={<preview.RegistrationStatus />} />}
         <Route path="/dong-gop" element={protectedPage(<Campaigns isAdmin={isAdmin} />)} />
         <Route path="/ho-so" element={protectedPage(<AccountProfile onProfileUpdated={(profile) =>
           setSession((current) => current?.accountId === profile.accountId ? profile : current)} />)} />
@@ -85,4 +87,12 @@ function App() {
   </PaymentRecoveryProvider>;
 }
 
-createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>);
+function mount(preview) {
+  createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><App preview={preview} /></BrowserRouter></StrictMode>);
+}
+
+if (import.meta.env.DEV && import.meta.env.MODE === 'smart-preview') {
+  import('./smart-preview').then((preview) => mount(preview));
+} else {
+  mount();
+}

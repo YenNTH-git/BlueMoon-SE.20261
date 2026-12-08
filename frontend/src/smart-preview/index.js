@@ -1,0 +1,6 @@
+import { installPreviewTransport } from '../api/client';
+import { previewRequest } from './transport';
+import './smart.css';
+
+installPreviewTransport(previewRequest);
+export { LoginLinks, Registration, RegistrationStatus } from './Registration';

@@ -1,5 +1,12 @@
 # BlueMoon Smart UI
 
+## UI-S2 · Đăng ký và tra cứu thủ quỹ
+
+- Thêm đường dẫn đăng ký và tra cứu vào màn đăng nhập trong chế độ Smart UI Preview. Trạng thái chờ duyệt tra theo mã ngẫu nhiên, có kiểm tra trường, lỗi xung đột và thông báo kết quả.
+- Adapter lưu dữ liệu mô phỏng theo trình duyệt. Vite dev mode riêng bỏ proxy API và build production bỏ toàn bộ module preview.
+- File chính: `frontend/src/smart-preview/`, `frontend/src/main.jsx`, `frontend/src/api/client.js`, cấu hình Vite và `tests/smart_ui_preview.mjs`.
+- Build production và Chrome Playwright đạt. Ảnh ở `.local/smart-ui-preview/ui-s2/`. Đăng ký, tra cứu riêng tư và cấp thông tin đăng nhập thật cần hợp đồng Backend.
+
 ## UI-S1 · Audit và điều hướng theo vai trò
 
 Baseline là `ddc5990`, gồm UI.1–UI.8, bản tinh chỉnh nhận diện và dữ liệu demo đã có trên nhánh.

@@ -5,7 +5,7 @@ import { Moon } from 'lucide-react';
 import { sessionAction } from '../api/client';
 import { ErrorState } from '../components/Surface';
 
-export default function Login({ session, onLogin }) {
+export default function Login({ session, onLogin, extra }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const navigate = useNavigate();
@@ -40,5 +40,6 @@ export default function Login({ session, onLogin }) {
       {message && <ErrorState>{message}</ErrorState>}
       <button className="primary" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
     </form>
+    {extra}
   </section>;
 }

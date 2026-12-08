@@ -1,4 +1,10 @@
+let previewRequest;
+export function installPreviewTransport(request) {
+  previewRequest = request;
+}
+
 export async function api(path, options = {}) {
+  if (previewRequest) return previewRequest(path, options);
   let response;
   try {
     response = await fetch('/api/v1' + path, {
