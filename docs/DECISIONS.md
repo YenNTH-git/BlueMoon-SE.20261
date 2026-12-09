@@ -1,5 +1,17 @@
 # Quyết định và câu hỏi mở
 
+## Smart Database V12–V17 (đề xuất 08/12/2026, chờ nhóm duyệt)
+
+- Hệ thống chỉ có hai vai trò ADMIN và CASHIER, không có tài khoản cư dân. Thủ quỹ có thể gửi yêu cầu đăng ký. Tài khoản chỉ được tạo khi ADMIN duyệt, qua trigger V13. Luồng ADMIN tạo CASHIER trực tiếp (P0.4) vẫn còn. **Câu hỏi mở:** giữ cả hai luồng hay bắt buộc phân công tòa khi tạo trực tiếp?
+- Trigger chịu trách nhiệm toàn vẹn và tính nguyên tử khi duyệt. Backend chịu trách nhiệm phân quyền, CSRF, sinh hash bằng `PasswordEncoder` và ánh xạ lỗi. Backend không ghi audit `CREATE_CASHIER` lần hai cho luồng duyệt.
+- Phạm vi thủ quỹ theo tòa lấy từ `cashier_active_buildings`. Backend phải kiểm tra trên từng API (chưa triển khai). Thủ quỹ không có phân công thì không có phạm vi (deny by default). Đối tượng ngoài phạm vi trả 404.
+- `apartments.building_id` là nguồn chuẩn; `tower` chỉ để hiển thị. Trigger tạm tự tạo tòa khi gặp mã tòa mới để không đổi luồng thêm căn hiện tại. **Câu hỏi mở:** có bỏ hành vi này khi có API quản lý tòa không?
+- Quan hệ nhân khẩu không suy từ họ tên. Dữ liệu cũ là `UNKNOWN`. Đổi chủ hộ không ghi đè quan hệ mà sinh `NEEDS_REVIEW` để ADMIN rà soát.
+- Mã phiếu ngắn PT/DG đánh số theo tháng Việt Nam của thời điểm nhận tiền, phần số mở rộng sau 9999 và không quay vòng. Mã ngắn chỉ để hiển thị và tra cứu. UUID và `receipt_code` vẫn là khóa phục hồi.
+- Giao dịch, bút toán đảo, phân công và yêu cầu đã duyệt không bị xóa. Kỳ đã chốt, đơn giá đã dùng và khoản phải thu của kỳ đã chốt là bất biến ở mức database.
+- Biểu phí demo DV 5.000 đ/m²/tháng và QL 100.000 đ/căn/tháng chỉ có trong seed. **Câu hỏi mở:** đối chiếu với BRS gốc trước khi xác lập. Phí xe, điện và nước chưa nằm trong phạm vi.
+- Mật khẩu demo dùng chung chỉ dành cho môi trường demo local. Mật khẩu được nhập qua biến môi trường hoặc dấu nhắc ẩn, không có trong Git, migration hay seed. **Câu hỏi mở:** chính sách mật khẩu ban đầu cho tài khoản được duyệt ở môi trường không phải demo.
+
 ## Hồ sơ và vòng đời tài khoản P0.4
 
 - Giữ quyết định D03 và ma trận BRS. Luồng đăng ký/cấp tài khoản trong demo là ADMIN mở **Tài khoản thủ quỹ**, cấp tài khoản CASHIER và chuyển thông tin đăng nhập ban đầu qua kênh nội bộ được nhóm chọn. Thủ quỹ đăng nhập và đổi mật khẩu. Nhóm cần xác nhận cách diễn giải luồng đăng ký với giảng viên. P0.4 chưa triển khai tự đăng ký hoặc xác thực email.

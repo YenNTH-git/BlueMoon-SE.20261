@@ -1,5 +1,18 @@
 # Thiết kế cơ sở dữ liệu v1
 
+## V12–V17 · Smart Database
+
+Chi tiết ở [SMART_DATABASE_DESIGN.md](SMART_DATABASE_DESIGN.md), hợp đồng dữ liệu ở [SMART_DATA_CONTRACT.md](SMART_DATA_CONTRACT.md) và kết quả kiểm thử ở [DATABASE_TEST_REPORT.md](DATABASE_TEST_REPORT.md).
+
+- V12 thêm `buildings` và `apartments.building_id NOT NULL`. Tòa được backfill từ `tower`; căn legacy không có mã tòa vào tòa `UNASSIGNED` (không hoạt động) chờ ADMIN rà soát. Trigger giữ `tower` đồng bộ để backend hiện tại tạo căn như cũ.
+- V13 thêm `cashier_registration_requests` và `cashier_building_assignments`. Trigger BEFORE UPDATE cấp tài khoản CASHIER, phân công tòa và audit khi yêu cầu chuyển PENDING → APPROVED, nguyên tử trong một câu lệnh. Phân công không chồng lấn và chỉ ghi thêm.
+- V14 thêm quan hệ với chủ hộ có neo `relationship_head_id`. Dữ liệu cũ là `UNKNOWN`, trừ chủ hộ và người thuê đã ghi rõ. View `resident_relationships` đánh dấu `NEEDS_REVIEW` sau khi đổi chủ hộ.
+- V15 thêm `payments.short_code` (`PTyymm-nnnn`, `DGyymm-nnnn`) từ bộ đếm có khóa dòng, backfill giao dịch cũ và chặn sửa trường tài chính hoặc xóa giao dịch/bút toán đảo. `receipt_code` và `operation_id` giữ nguyên.
+- V16 chặn sửa đơn giá đã dùng, mở lại hoặc xóa kỳ đã chốt, và thêm/sửa/xóa khoản của kỳ đã chốt.
+- V17 thêm 11 view `SQL SECURITY INVOKER` cho hồ sơ căn, công nợ theo căn/tòa/kỳ, sổ giao dịch, thống kê thu và phạm vi thủ quỹ.
+- Tài khoản Flyway cần thêm quyền `TRIGGER`. Server bật binary log cần `log_bin_trust_function_creators = 1`. `Setup-BlueMoonMySql.ps1` đã sinh cả hai. Nếu thiếu, V12 dừng với lỗi 1419 trước khi tạo trigger; xử lý theo quy trình migration lỗi bên dưới.
+- Trigger chạy với DEFINER là tài khoản migration. Đừng thu hồi quyền SELECT/INSERT/UPDATE của tài khoản này trên schema, nếu không các thao tác ghi kích hoạt trigger sẽ lỗi.
+
 ## V11 · Khóa mã và phục hồi giao dịch
 
 - `payment_operations` có khóa chính UUID, chủ sở hữu và thời điểm đóng mã nếu chưa ghi tiền. V11 đăng ký mã của giao dịch cũ và thêm FK ghép để liên kết tiền thu với chính chủ mã. Số tiền, nội dung gốc và giao dịch đã đảo giữ nguyên.

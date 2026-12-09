@@ -1,5 +1,18 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · Smart Database V12–V17
+
+- Nhánh `feat/smart-database` tạo từ `chore/demo-seed-data`, vì seed demo chưa được merge vào `main`. Thêm 6 migration: tòa nhà (V12), đăng ký và phân công thủ quỹ kèm trigger cấp tài khoản (V13), quan hệ nhân khẩu (V14), mã phiếu ngắn PT/DG (V15), bảo toàn lịch sử biểu phí và kỳ (V16), view hồ sơ căn, công nợ, sổ giao dịch và phạm vi thủ quỹ (V17). Không sửa backend Java hay frontend. Setup script cấp thêm `TRIGGER` và `log_bin_trust_function_creators`.
+- Seed demo được viết lại cho V17: 3 tòa, 72 căn, 190 nhân khẩu, 7 tài khoản, 4 yêu cầu đăng ký và 341 phiếu có mã ngắn. Seed có lớp bảo vệ xác nhận tên schema. Thêm công cụ sinh hash mật khẩu demo từ biến môi trường hoặc dấu nhắc ẩn và script reset mật khẩu demo.
+- MySQL 8.0.46 cô lập cổng 33341. Flyway V1→V17 trên schema mới đạt. Nâng cấp V11→V17 trên dữ liệu seed cũ giữ nguyên số dòng, tổng tiền, số dư và mã phiếu. `tests/smart_db_smoke.py` đạt 13/13, gồm duyệt đồng thời, rollback và 24 mã phiếu sinh đồng thời. Smoke API P0.1–P0.4 và 4 bộ BRS đạt trên backend V17. P0.2 cần schema sạch vì assert số khoản phát sinh phụ thuộc dữ liệu có sẵn. Đăng nhập bằng mật khẩu demo và ghi thu qua API trên seed đạt. Chi tiết ở [DATABASE_TEST_REPORT.md](DATABASE_TEST_REPORT.md).
+- Chưa làm: API backend cho tòa, đăng ký, phân công, quan hệ, mã ngắn và kiểm tra phạm vi CASHIER (xem [SMART_DATA_CONTRACT.md](SMART_DATA_CONTRACT.md)). Chưa kiểm thử UI, chưa kiểm thử MySQL 26.10 và chưa thử backup/restore schema V17. Chưa nâng cấp schema của thành viên nào. Chưa merge; chờ review PR.
+
+## 07/12/2026 · Dữ liệu giả lập demo
+
+- Thêm `scripts/seed-demo.sql` với hồ sơ hư cấu: 24 căn, 21 hộ, 56 nhân khẩu, 9 biến động, 3 thủ quỹ, 2 loại phí, 3 kỳ kèm vấn đề lập kỳ, 118 khoản phải thu có snapshot hộ/đơn vị, 64 lượt thu phí, 3 quỹ và 28 lượt góp, mỗi giao dịch có `payment_operations`. Không thêm migration.
+- MySQL 8.0.46 cô lập cổng 33331: backend tại `c57a81e` chạy Flyway V1–V11 trên schema sạch và tạo ADMIN bootstrap, rồi nạp seed bằng `source`. Kỳ 10/2026 phải thu 14.406.500, đã thu 12.296.100; kỳ 11 phải thu 14.358.750, đã thu 7.192.000; kỳ 12 phải thu 15.077.250, đã thu 2.106.000. Chạy lại bị từ chối với lỗi 45000 và không đổi số bản ghi. Bản sửa câu cảnh báo cuối cùng được nạp lại trên schema V1–V11 sạch.
+- Kiểm tra API trên dữ liệu seed: ADMIN đọc căn, nhân khẩu, phí, kỳ, khoản thu, quỹ, giao dịch, chi tiết giao dịch, dashboard và ba báo cáo đều HTTP 200. ADMIN đặt lại mật khẩu thủ quỹ mẫu; thủ quỹ thu một khoản chưa thu (201) và góp vào quỹ đang mở (201). Chưa kiểm tra giao diện trên trình duyệt với dữ liệu này.
+
 ## 07/12/2026 · P0.4 và tích hợp bàn giao
 
 - P0.4 đối chiếu US01–US04 và TS01. Smoke API và Edge đạt trên MySQL kiểm thử riêng. Bao phủ xác thực, CSRF, phân quyền CASHIER/ADMIN, hồ sơ, kiểm tra dữ liệu, audit, reset và đổi mật khẩu, phiên cũ, khóa/mở khóa, xóa mềm và đối soát giao dịch qua lần đổi mật khẩu. Edge kiểm tra cả thiết bị di động và thao tác bàn phím. AC nghiệp vụ vẫn chờ nhóm duyệt theo workbook.
