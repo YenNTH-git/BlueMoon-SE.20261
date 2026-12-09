@@ -107,12 +107,12 @@ try {
   await cashier.getByRole('link', { name: 'In phiếu đóng góp' }).click();
   const receipt = cashier.getByRole('article');
   await receipt.getByRole('heading', { name: 'Phiếu thu đóng góp' }).waitFor();
-  await receipt.getByText(payment.receiptCode).waitFor();
+  await receipt.getByText(payment.shortCode).waitFor();
   await receipt.getByText(/84\.000/).waitFor();
   await receipt.getByRole('button', { name: 'In phiếu' }).click();
   await cashier.locator('html[data-print-invoked="yes"]').waitFor();
   await cashier.reload();
-  await receipt.getByText(payment.receiptCode).waitFor();
+  await receipt.getByText(payment.shortCode).waitFor();
   await cashier.goto('/giao-dich?transaction=' + payment.id);
   await cashier.getByRole('button', { name: 'Xem và in phiếu' }).click();
   await receipt.getByRole('button', { name: 'In phiếu' }).click();

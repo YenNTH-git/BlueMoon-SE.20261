@@ -5,7 +5,7 @@ import { formatMoney, paymentMethods } from './PaymentForm';
 const date = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 4 });
 const columns = [
-  ['Mã giao dịch', (row) => <Link to={'/giao-dich?transaction=' + row.id}>{row.receiptCode}</Link>],
+  ['Mã giao dịch', (row) => <Link to={'/giao-dich?transaction=' + row.id}>{row.shortCode || row.receiptCode}</Link>],
   ['Thời điểm thu', (row) => date.format(new Date(row.receivedAt))],
   ['Người ghi nhận', (row) => row.operator],
   ['Người nộp', (row) => row.payerName],

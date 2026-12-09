@@ -17,6 +17,31 @@ Cài JDK 17, Node.js/npm, MySQL Server và MySQL CLI nếu các lệnh trên ch�
 
 Trong Windows PowerShell 5.1, đọc tài liệu tiếng Việt bằng `Get-Content README.md -Encoding UTF8`.
 
+## Chạy nhanh (một lệnh)
+
+Yêu cầu: JDK 17+, Node.js, MySQL Server 8 đang chạy ở `127.0.0.1:3306`. Chạy từ thư mục gốc repo trong PowerShell.
+
+**Demo có sẵn dữ liệu** (khuyên dùng khi thử hoặc trình bày):
+
+```powershell
+.\scripts\New-BlueMoonDemo.ps1      # hỏi mật khẩu root MySQL và mật khẩu demo, khoảng 30 giây
+```
+
+Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mật khẩu ngẫu nhiên, chạy Flyway, tạo ADMIN `admin`, nạp dữ liệu hư cấu (3 tòa, 72 căn, 341 phiếu) rồi mở trình duyệt. Mọi tài khoản web dùng mật khẩu demo vừa nhập. Script không đụng vào `bluemoon_db`. Thêm `-Recreate` để dựng lại demo từ đầu.
+
+**Hằng ngày:**
+
+```powershell
+.\scripts\Start-BlueMoon.ps1 -Profile demo   # bật backend + frontend, chờ sẵn sàng, mở web
+.\scripts\Stop-BlueMoon.ps1 -Profile demo    # tắt
+```
+
+**Với database của bạn** (`bluemoon_db`, đã tạo bằng mục Chuẩn bị MySQL local): chạy `.\scripts\Start-BlueMoon.ps1`. Lần đầu script hỏi schema, hai tài khoản MySQL và cổng. Lần đầu trên schema trống thì thêm `-BootstrapAdmin` để tạo ADMIN.
+
+Thông tin kết nối được lưu trong `.local\`. Thư mục này nằm ngoài Git, và mật khẩu được Windows DPAPI mã hóa theo tài khoản người dùng. Log nằm ở `.local\logs\`. Muốn nhập lại thông tin kết nối thì thêm `-Setup`. Nếu cổng 8080/5173 đang bị tiến trình cũ chiếm, chạy lệnh dừng hoặc thêm `-Force`.
+
+Các mục bên dưới mô tả cách chạy từng phần thủ công.
+
 ## Môi trường
 
 JDK 17, Maven Wrapper 3.9.9, Node.js 24, npm 11 và MySQL local. Backend mặc định nghe `127.0.0.1:8080`. Frontend Vite proxy `/api` đến backend và giữ cookie cùng origin.
@@ -86,15 +111,7 @@ Spring Boot chạy Flyway khi khởi động trước khi kiểm tra schema Hibe
 
 ## Dữ liệu giả lập cho demo
 
-[`scripts/seed-demo.sql`](scripts/seed-demo.sql) nạp hồ sơ hư cấu vào `bluemoon_db` sau khi Flyway lên V11 và đã có ADMIN đầu tiên: 24 căn (đang ở, trống, cần rà soát), 21 hộ gồm một hộ đã chuyển đi, 56 nhân khẩu kèm biến động tạm trú/tạm vắng, 3 thủ quỹ, hai loại phí AREA/FLAT có đổi giá, kỳ 10 và 11/2026 đã chốt, kỳ 12/2026 đang thu, các khoản đã thu đủ/một phần/chưa thu và ba quỹ góp. Script từ chối chạy khi schema cũ hơn V11 hoặc đã có căn, phí, kỳ hoặc quỹ, và rollback toàn bộ khi lỗi. Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
-
-Chạy bằng tài khoản MySQL được tạo routine, ví dụ root, trong MySQL client:
-
-```sql
-source D:/BlueMoon-SE.20261/scripts/seed-demo.sql
-```
-
-Thủ quỹ mẫu `thuquy.lan`, `thuquy.minh` (đang hoạt động) và `thuquy.cu` (đã khóa) chưa có mật khẩu dùng được. Đăng nhập ADMIN, vào quản lý tài khoản và đặt lại mật khẩu trước khi đăng nhập bằng thủ quỹ.
+Cách nhanh nhất là `.\scripts\New-BlueMoonDemo.ps1` ở mục [Chạy nhanh](#chạy-nhanh-một-lệnh). Muốn nạp thủ công vào một schema demo V17 rỗng đã có ADMIN, làm theo [README_DATABASE](docs/README_DATABASE.md#bước-5-nạp-dữ-liệu-demo-tùy-chọn). Nội dung dữ liệu và các lớp bảo vệ chống chạy nhầm được mô tả ở [thiết kế database](docs/SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo). Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
 
 ## Nâng cấp dữ liệu BRS
 

@@ -74,7 +74,7 @@ def run(base):
     assert admin.call(gift_path)["history"]["total"] == 1
     assert cashier.call("/transactions?" + urlencode({"search": first["receiptCode"], "method": "CASH", "kind": "FEE"}))["total"] == 1
     csv_rows = read_csv(admin, "/transactions/export?" + urlencode({"search": first["receiptCode"]}))
-    assert len(csv_rows) == 3 and csv_rows[2][0] == first["receiptCode"] and csv_rows[2][2].startswith("'=")
+    assert len(csv_rows) == 3 and csv_rows[2][0] == first["shortCode"] and csv_rows[2][2].startswith("'=")
     assert csv_rows[2][5] == "200000"
 
     totals = admin.call("/reports/fees?" + filter_)["totals"]

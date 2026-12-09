@@ -1,5 +1,11 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · Mã giao dịch ngắn và chạy bằng một lệnh
+
+- Nhánh `feat/short-codes-and-launcher` tách từ `feat/smart-database`. Backend trả `shortCode` (V15) trong mọi DTO giao dịch. Frontend hiển thị `PT2612-0001` thay cho `BM-<uuid>` ở danh sách giao dịch, chi tiết, phiếu in, lịch sử khoản và quỹ, thông báo ghi thu và bảng phục hồi. CSV và tìm kiếm dùng mã ngắn. `receiptCode` và UUID phục hồi được giữ nguyên.
+- Thêm `scripts/Start-BlueMoon.ps1`, `Stop-BlueMoon.ps1` và `New-BlueMoonDemo.ps1`. Một lệnh dựng demo hoàn chỉnh: schema, tài khoản MySQL ngẫu nhiên, Flyway, ADMIN, seed và mở web. Một lệnh bật hoặc tắt backend và frontend. Thông tin kết nối lưu trong `.local\` (ngoài Git), mật khẩu mã hóa bằng DPAPI.
+- Kiểm thử trên MySQL 8.0.46 cô lập: smoke API P0.1, P0.3 (kể cả rollback), P0.4, BRS billing, BRS payments/campaigns và BRS history/reporting đều đạt. UI smoke BRS, P0.3 và P0.4 chạy trên Edge headless và đều đạt, với màn hình hiển thị mã ngắn. Test API/UI được cập nhật theo hợp đồng `shortCode`. `New-BlueMoonDemo.ps1` dựng demo trong 24 giây. Đã kiểm tra dừng/chạy lại không hỏi gì, chặn chạy trùng cổng, chặn schema không chứa "demo", chặn dựng lại khi thiếu `-Recreate`, `-Recreate` dựng lại 341 phiếu, và `.local` không chứa mật khẩu dạng chữ thường. Phần hỏi thông tin của hồ sơ `default` chưa được thử tương tác.
+
 ## 08/12/2026 · Smart Database V12–V17
 
 - Nhánh `feat/smart-database` tạo từ `chore/demo-seed-data`, vì seed demo chưa được merge vào `main`. Thêm 6 migration: tòa nhà (V12), đăng ký và phân công thủ quỹ kèm trigger cấp tài khoản (V13), quan hệ nhân khẩu (V14), mã phiếu ngắn PT/DG (V15), bảo toàn lịch sử biểu phí và kỳ (V16), view hồ sơ căn, công nợ, sổ giao dịch và phạm vi thủ quỹ (V17). Không sửa backend Java hay frontend. Setup script cấp thêm `TRIGGER` và `log_bin_trust_function_creators`.

@@ -89,7 +89,7 @@ export default function PaymentForm({ endpoint, subject, headName, balance, apar
 
 export function PaymentResult({ payment, label = 'In phiếu thu' }) {
   return <div className="management-actions">
-    <p className="success" role="status">Đã ghi nhận {formatMoney(payment.amount)} · {payment.receiptCode}</p>
+    <p className="success" role="status">Đã ghi nhận {formatMoney(payment.amount)} · {payment.shortCode || payment.receiptCode}</p>
     <Link className="outline" to={'/giao-dich?receipt=' + payment.id}>{label}</Link>
   </div>;
 }

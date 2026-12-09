@@ -133,9 +133,9 @@ try {
   await cashier.waitForURL('**/dang-nhap');
   await login(cashier, loginName, replacement);
   await panel.getByRole('button', { name: 'Kiểm tra giao dịch' }).click();
-  await panel.getByText(new RegExp(saved.receiptCode)).waitFor();
+  await panel.getByText(new RegExp(saved.shortCode)).waitFor();
   await panel.getByRole('link', { name: 'Xem phiếu thu' }).click();
-  await cashier.getByRole('article').getByText(saved.receiptCode).waitFor();
+  await cashier.getByRole('article').getByText(saved.shortCode).waitFor();
   assert.equal((await (await cashierContext.request.get('/api/v1/charges/' + due.id + '/payments')).json()).total, 1);
 
   await row.getByRole('button', { name: 'Khóa', exact: true }).click();
