@@ -18,8 +18,9 @@ import Reports from './features/Reports';
 import { PaymentRecoveryProvider } from './features/PaymentRecovery';
 import { api, sessionAction } from './api/client';
 import './styles.css';
+import './print.css';
 
-function App() {
+function App({ preview }) {
   const [session, setSession] = useState(undefined);
   const [notice, setNotice] = useState(null);
   useEffect(() => {
@@ -63,25 +64,37 @@ function App() {
       {notice.message}<button onClick={() => setNotice(null)} aria-label="Đóng thông báo">×</button>
     </div>}
     <Routes>
-      <Route element={<Layout session={session} onLogout={logout} />}>
-        <Route index element={protectedPage(<Overview isAdmin={isAdmin} />)} />
-        <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} />} />
+      <Route element={<Layout session={session} onLogout={logout} preview={Boolean(preview)} Scope={preview?.TowerScope} />}>
+        <Route index element={protectedPage(<Overview isAdmin={isAdmin} preview={Boolean(preview)} />)} />
+        <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} extra={preview && <preview.LoginLinks />} />} />
+        {preview && <Route path="/dang-ky-thu-quy" element={<preview.Registration />} />}
+        {preview && <Route path="/trang-thai-dang-ky" element={<preview.RegistrationStatus />} />}
         <Route path="/dong-gop" element={protectedPage(<Campaigns isAdmin={isAdmin} />)} />
         <Route path="/ho-so" element={protectedPage(<AccountProfile onProfileUpdated={(profile) =>
           setSession((current) => current?.accountId === profile.accountId ? profile : current)} />)} />
         <Route path="/doi-mat-khau" element={protectedPage(<AccountPassword onPasswordChanged={passwordChanged} />)} />
-        <Route path="/tai-khoan" element={protectedPage(isAdmin ? <Accounts /> : <Navigate to="/ho-so" replace />)} />
-        <Route path="/can-ho" element={protectedPage(<Apartments isAdmin={isAdmin} />)} />
-        <Route path="/nhan-khau" element={protectedPage(<Households />, true)} />
+        <Route path="/tai-khoan" element={protectedPage(isAdmin ?
+          (preview ? <preview.CashierManagement /> : <Accounts />) : <Navigate to="/ho-so" replace />)} />
+        <Route path="/can-ho" element={protectedPage(<Apartments isAdmin={isAdmin} previewSession={preview ? session : undefined} />)} />
+        {preview && <Route path="/can-ho/:id" element={protectedPage(<preview.ApartmentProfile isAdmin={isAdmin} />)} />}
+        <Route path="/nhan-khau" element={protectedPage(<Households preview={Boolean(preview)} />, true)} />
         <Route path="/danh-muc-phi" element={protectedPage(<FeeTypes />, true)} />
-        <Route path="/ky-thu" element={protectedPage(<BillingPeriods />, true)} />
-        <Route path="/khoan-phai-thu" element={protectedPage(<MandatoryCollections isAdmin={isAdmin} />)} />
-        <Route path="/giao-dich" element={protectedPage(<Transactions isAdmin={isAdmin} />)} />
-        <Route path="/bao-cao" element={protectedPage(<Reports />, true)} />
+        <Route path="/ky-thu" element={protectedPage(<BillingPeriods preview={Boolean(preview)} />, true)} />
+        <Route path="/khoan-phai-thu" element={protectedPage(<MandatoryCollections isAdmin={isAdmin} preview={Boolean(preview)} />)} />
+        <Route path="/giao-dich" element={protectedPage(<Transactions isAdmin={isAdmin} preview={Boolean(preview)} />)} />
+        <Route path="/bao-cao" element={protectedPage(<Reports preview={Boolean(preview)} />, true)} />
         <Route path="*" element={<section className="panel placeholder"><h1>Không tìm thấy trang</h1><Link to="/">Về tổng quan</Link></section>} />
       </Route>
     </Routes>
   </PaymentRecoveryProvider>;
 }
 
-createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>);
+function mount(preview) {
+  createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><App preview={preview} /></BrowserRouter></StrictMode>);
+}
+
+if (import.meta.env.DEV && import.meta.env.MODE === 'smart-preview') {
+  import('./smart-preview').then((preview) => mount(preview));
+} else {
+  mount();
+}

@@ -1,5 +1,71 @@
 # Tiến độ BlueMoon
 
+## 08/12/2026 · Tích hợp PR #5 vào Smart UI
+
+- Giữ bảng, trạng thái và phiếu A4 của Smart UI. `shortCode` được ưu tiên ở giao dịch, Dashboard, phiếu, lịch sử khoản/quỹ, kết quả thu và phục hồi; `receiptCode` vẫn phục vụ tra cứu và tương thích. CSV dùng mã ngắn khi có. Smart UI Preview mô phỏng mã hiển thị và mã thao tác riêng.
+- Maven Wrapper và Vite production build đạt. Trên MySQL 26.10 cô lập cổng 33352, schema `p03_short_code_merge` lên V17 từ schema sạch. Smoke qua API thật đạt health, đăng nhập ADMIN/CASHIER, tìm PT/DG và mã cũ, đối chiếu CSV và phục hồi kể cả rollback. BRS, P0.3 và P0.4 trên Chrome đạt các luồng desktop/mobile, phiếu A4 một trang và phục hồi khi mất phản hồi hoặc đổi mật khẩu. Smart UI Preview đạt lại luồng S2–S8.
+- Launcher đối chiếu hồ sơ, PID và thời điểm chạy trước khi dừng. Kiểm thử với tiến trình Node khác giữ cổng và metadata PID cũ đều bảo toàn tiến trình ngoài BlueMoon. Hồ sơ `smart` dùng schema đã có, kiểm V17 rồi tắt Flyway; mật khẩu do người dùng nhập qua dấu nhắc ẩn và lưu DPAPI ngoài Git. Ca khởi động với V17 đã chạy trên schema kiểm thử, giữ nguyên `bluemoon_smart_demo`.
+
+## 08/12/2026 · Smart UI S2–S8
+
+- Smart UI Preview chạy riêng tại `http://127.0.0.1:15208/`. Các màn đăng ký, duyệt, phân công, hồ sơ căn, thu phí, Dashboard, giao dịch và phiếu dùng chung dữ liệu mô phỏng trong trình duyệt. Thông tin tài khoản mẫu được tạo riêng trong phiên preview theo trình duyệt.
+- Playwright trên Chrome 158.0.8127.108 đạt các luồng đăng ký → duyệt → đăng nhập → tra căn → chốt kỳ và thu một phần/thu đủ, kiểm mã từ chối, phạm vi một/nhiều tòa, Dashboard, gửi cùng UUID, phục hồi, góp, tìm kiếm/CSV và phiếu A4. Đã kiểm drawer, focus và cuộn ngang toàn trang ở 390, 768, 1024, 1440, 1920 px. Bộ ảnh trước/sau và báo cáo nằm ở `.local/smart-ui-preview/ui-s8/index.html`.
+- Build production Vite đạt và không chứa dữ liệu/tài khoản mock hoặc đường dẫn điều phối đăng ký của adapter. Kiểm thử UI dùng dữ liệu mô phỏng. Chưa có hợp đồng Backend mới xác nhận các nghiệp vụ Smart UI ở môi trường thật. [Hướng dẫn và báo cáo](SMART_UI_TEST_REPORT.md) · [Bàn giao nhu cầu API](SMART_UI_API_REQUIREMENTS.md)
+- Hồi quy bản production qua fixture UI.8 đạt với 127 ảnh, không lỗi JavaScript hoặc cuộn ngang toàn trang. Kiểm quyền qua route, cuộn bảng bằng bàn phím, reduced motion, phục hồi focus, loading/lỗi/thử lại/rỗng và hai bản in A4 một trang. Báo cáo ở `.local/smart-ui-preview/production-regression/results.json`.
+
+## 08/12/2026 · UI-S1 audit và điều hướng theo vai trò
+
+- Sidebar ADMIN làm rõ Hộ gia đình và nhân khẩu, Danh mục và biểu phí, Quản lý thủ quỹ. CASHIER có một cụm tra căn và nghiệp vụ thu. Cả hai truy cập đổi mật khẩu từ Tài khoản cá nhân hoặc đường dẫn cũ. Giữ thẻ dashboard, deep link và kiểm tra role ở route.
+- Build production Vite đạt. Chrome 158.0.8127.108 qua Playwright với API giả lập chạy ADMIN, CASHIER và khách ở 390, 768, 1024, 1440 và 1920 px. Kiểm tra nhãn/thứ tự menu, Enter/Escape và trả focus, đường dẫn hai vai trò và chặn/chuyển hướng năm route ADMIN. Có 19 ảnh, không lỗi JavaScript hoặc cuộn ngang toàn trang. Preview và báo cáo ở `.local/smart-ui-preview/ui-s1/`.
+- [Nhật ký Smart UI](SMART_UI_CHANGELOG.md) và [nhu cầu hợp đồng API](SMART_UI_API_REQUIREMENTS.md) đã sẵn sàng để nghiệm thu UI-S1. Chưa có `SMART_DATA_CONTRACT.md` trong workspace hoặc nhánh Smart Database trong các ref local. Các nghiệp vụ mới và ca E2E trên Backend thật chưa được nghiệm thu ở checkpoint này.
+
+## 08/12/2026 · Tinh chỉnh nhận diện Dashboard
+
+- Khôi phục sidebar navy, banner mặt trăng và thẻ phân hệ theo ảnh baseline UI.1. ADMIN có 11 thẻ, CASHIER có 6 thẻ theo quyền hiện hành. Lưới có 5 cột ở 1440 px, 4 cột ở 1280 px, 3 cột ở 820 px và 2 cột ở 390/320 px.
+- Dashboard ADMIN giữ bốn KPI theo kỳ và biểu đồ thanh ngang theo các kỳ API trả về. Bổ sung donut đã thu/còn lại theo kỳ đang chọn. Đặt cư trú và quỹ cạnh trạng thái hệ thống trên desktop. Dashboard CASHIER giữ số thu hôm nay và lối vào thao tác thu.
+- Build Vite đạt. Chrome 158.0.8127.108 với API giả lập xác nhận UI-AC03/04/05/12 trong phạm vi Dashboard, gồm đổi kỳ và số liệu tương ứng, tải/rỗng/lỗi, thử lại kết nối, focus drawer và thẻ phân hệ. Ảnh bàn giao lưu tại `.local/ui-preview/dashboard-brand-release/`. Lượt này chỉ kiểm frontend bằng fixture, chưa nghiệm thu AC nghiệp vụ trên API thật.
+- Bộ hồi quy UI.8 với cùng trình duyệt tạo 127 ảnh, không có lỗi JavaScript hoặc cuộn ngang toàn trang. Phiếu thu và thông báo nháp mẫu đạt một trang A4. Sau bước tinh chỉnh độ tương phản banner, build và bộ kiểm tra Dashboard ở cả năm viewport đạt lại.
+
+## 08/12/2026 · UI.8 hồi quy và bàn giao local
+
+- Build Vite đạt. Edge 158.0.4370.45 có 127 ảnh fixture ở 320–1440 px và Chrome 158.0.8127.89 có 39 ảnh ở 390 px. Không có lỗi JavaScript hay cuộn ngang toàn trang. Kiểm drawer bằng bàn phím và backdrop, cuộn bảng, reduced motion và trạng thái tải/lỗi/thử lại/rỗng. 98 màn hoặc trạng thái đối chiếu được với ảnh UI.1 trong `.local/ui-preview/comparison.html`.
+- Edge smoke BRS, P0.1, P0.3 và P0.4 đạt với JAR P0.4 có sẵn và MySQL kiểm thử riêng trên cổng 33329. Flyway và bootstrap tắt. Smoke ghi dữ liệu mẫu qua API, giữ nguyên mã Backend, schema, migration và seed. Ca kiểm kỳ thu thật xác nhận nháp, chốt, tải CSV và thông báo chính thức một trang A4; chưa chạy nguyên bộ P0.2 phụ thuộc fixture tiền đề riêng.
+- Website nghiệm thu tại `http://127.0.0.1:15201/` với dữ liệu demo cô lập. Tài khoản thử của hai vai trò đã được xác minh, thông tin truy cập lưu trong tệp local bỏ qua bởi Git. Nhánh `feat/ui-redesign` giữ các checkpoint local.
+
+## 08/12/2026 · UI.7 tài khoản và chứng từ
+
+- Đồng bộ đăng nhập, hồ sơ, đổi mật khẩu và vòng đời tài khoản. Tách quy tắc in A4 cho phiếu thu và thông báo, ẩn phần giao diện không thuộc chứng từ.
+- Build Vite và Edge fixture đạt, lưu 37 ảnh và hai PDF một trang tại `.local/ui-preview/ui-7/`. Smoke P0.4 đạt trên JAR P0.4 có sẵn và MySQL cô lập `p04_demo`, Flyway tắt. Kiểm keyboard, hồ sơ, đổi mật khẩu, khôi phục giao dịch và khóa tài khoản mẫu. Demo BRS cũ thiếu thao tác đọc chi tiết tài khoản của P0.4, nên không dùng làm môi trường nghiệm thu giai đoạn này.
+
+## 08/12/2026 · UI.6 giao dịch, đóng góp và báo cáo
+
+- Thống nhất bảng số tiền/giao dịch/quỹ, trạng thái giao dịch lịch sử, nhóm chọn báo cáo và bộ lọc/CSV. Đưa biểu mẫu ghi góp vào đầu vùng thao tác, giữ bước tra căn và xem lại.
+- Build và smoke Edge 390 × 844 fixture đạt, gồm tra căn/xem lại góp và điều hướng báo cáo. Lưu 35 ảnh tại `.local/ui-preview/ui-6/`. Smoke API thật qua Vite trên demo MySQL cô lập đạt đăng nhập và duyệt 12 route ADMIN, 7 route CASHIER, với thao tác nghiệp vụ chỉ đọc.
+
+## 08/12/2026 · UI.5 biểu phí, kỳ thu và thu phí
+
+- Làm rõ đơn giá và trạng thái kỳ, tách số tổng theo kỳ, đưa căn/dư/thao tác vào đầu bảng khoản phải thu. Bước xem lại thu hiển thị số tiền, người nộp, phương thức, trạng thái và focus riêng. Panel phục hồi luôn hiển thị khi có mã chờ.
+- Build và smoke Edge 390 × 844 fixture đạt, gồm xem đơn giá, thông báo nháp, đường dẫn công nợ, bước nhập/xem lại thu và panel có UUID mẫu. Lưu 34 ảnh tại `.local/ui-preview/ui-5/`.
+
+## 08/12/2026 · UI.4 cư trú
+
+- Chuẩn hóa bảng và trạng thái ở Căn hộ, Nhân khẩu, Hộ gia đình và lịch sử cư trú. Form và chi tiết đưa focus vào tiêu đề khi mở, trả focus khi đóng.
+- Build và smoke Edge 390 × 844 với fixture đạt, gồm mở thành viên hộ, lịch sử rỗng và mở/hủy form căn hộ. Lưu 34 ảnh tại `.local/ui-preview/ui-4/`.
+
+## 08/12/2026 · UI.3 tổng quan theo vai trò
+
+- Đưa số thu theo kỳ và cư trú lên đầu Tổng quan ADMIN, giữ số thu trong ngày và lối vào tác vụ cho CASHIER. Biểu đồ có giá trị tỷ lệ đọc được, hệ thống có trạng thái và nút kiểm tra lại.
+- Build Vite và smoke Edge 390 × 844 với fixture đạt. Lưu 32 ảnh tại `.local/ui-preview/ui-3/` để so sánh.
+
+## 08/12/2026 · UI.2 nền tảng giao diện
+
+- Thêm token CSS, khung điều hướng, drawer bàn phím, skip link, trạng thái tải/rỗng/lỗi và vùng bảng cuộn có tên. Giữ phần lọc, phân trang, payload và trợ năng nhãn trường.
+- Build Vite đạt. Edge 390 × 844 chạy smoke fixture hai vai trò và khách, lưu 32 ảnh ở `.local/ui-preview/ui-2/`. Enter chuyển focus vào drawer; Escape trả về nút mở. Năm route quản trị giữ hành vi chặn/chuyển hướng với CASHIER. Smoke này không ghi DB.
+
+## 08/12/2026 · UI.1 audit và Design System
+
+- Baseline `feat/ui-redesign` tại `c57a81e`. Build Vite từ mã hiện hành và chạy Edge 158 / Playwright 1.65.2 trên loopback với dữ liệu giả lập. Đã kiểm tra đủ route của hai vai trò và màn khách ở bốn viewport; lưu 98 ảnh và hai PDF mẫu ở local. Không có lỗi JavaScript trong lượt audit. Không chạy ca ghi dữ liệu, API thật hoặc nghiệm thu nghiệp vụ.
+- [Audit](UI_UX_AUDIT.md), [Design System](DESIGN_SYSTEM.md), [Hướng dẫn thương hiệu](brand-guidelines.md), [Kế hoạch UI.2–UI.8](UI_IMPLEMENTATION_PLAN.md) và [Tiêu chí UI](UI_ACCEPTANCE_CRITERIA.md) đã sẵn sàng để review. Prototype ba hướng độc lập trong `.local/ui-preview/`. UI.2 chờ chủ dự án duyệt Design System.
 ## 08/12/2026 · Mã giao dịch ngắn và chạy bằng một lệnh
 
 - Nhánh `feat/short-codes-and-launcher` tách từ `feat/smart-database`. Backend trả `shortCode` (V15) trong mọi DTO giao dịch. Frontend hiển thị `PT2612-0001` thay cho `BM-<uuid>` ở danh sách giao dịch, chi tiết, phiếu in, lịch sử khoản và quỹ, thông báo ghi thu và bảng phục hồi. CSV và tìm kiếm dùng mã ngắn. `receiptCode` và UUID phục hồi được giữ nguyên.

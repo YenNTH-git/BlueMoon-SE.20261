@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Field } from '../components/Management';
 import { sessionAction } from '../api/client';
 import useApiData from '../api/useApiData';
+import { ErrorState, LoadingState, StatusBadge } from '../components/Surface';
 
 const roles = { ADMIN: 'Quản trị viên', CASHIER: 'Thủ quỹ' };
 const statuses = { ACTIVE: 'Hoạt động', LOCKED: 'Đã khóa', DELETED: 'Đã xóa' };
@@ -20,6 +21,11 @@ export default function AccountProfile({ onProfileUpdated }) {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const profile = saved ?? data;
+  const form = useRef(null);
+  const editButton = useRef(null);
+  useEffect(() => {
+    if (editing) form.current?.elements.namedItem('displayName')?.focus();
+  }, [editing]);
 
   async function submit(event) {
     event.preventDefault();
@@ -58,22 +64,23 @@ export default function AccountProfile({ onProfileUpdated }) {
   return <section className="panel management account-profile">
     <div className="management-head">
       <div><h1>Hồ sơ cá nhân</h1><p>Xem thông tin tài khoản và cập nhật thông tin liên hệ của bạn.</p></div>
-      {profile && !editing && <button className="primary" onClick={() => { setEditing(true); setFeedback(null); }}>Sửa hồ sơ</button>}
+      {profile && !editing && <button ref={editButton} className="primary" onClick={() => { setEditing(true); setFeedback(null); }}>Sửa hồ sơ</button>}
     </div>
-    {error && !profile ? <p className="notice" role="alert">{error}{' '}
-      <button className="outline" onClick={() => setRevision((value) => value + 1)}>Thử lại</button></p>
-      : !profile ? <p role="status">Đang tải hồ sơ…</p> : <>
-        <dl className="collection-summary">
+    {error && !profile ? <ErrorState onRetry={() => setRevision((value) => value + 1)}>{error}</ErrorState>
+      : !profile ? <LoadingState>Đang tải hồ sơ…</LoadingState> : <>
+        <dl className="account-facts">
           <div><dt>Tên đăng nhập</dt><dd>{profile.login}</dd></div>
           <div><dt>Họ tên hiển thị</dt><dd>{profile.displayName}</dd></div>
           <div><dt>Vai trò</dt><dd>{roles[profile.role]}</dd></div>
-          <div><dt>Trạng thái</dt><dd>{statuses[profile.status]}</dd></div>
+          <div><dt>Trạng thái</dt><dd><StatusBadge tone={{ ACTIVE: 'success', LOCKED: 'warning' }[profile.status]}>
+            {statuses[profile.status] ?? 'Chưa ghi nhận'}
+          </StatusBadge></dd></div>
           <div><dt>Liên hệ</dt><dd>{profile.contact || 'Chưa cung cấp'}</dd></div>
         </dl>
         {!editing && <Link className="outline" to="/doi-mat-khau">Đổi mật khẩu</Link>}
       </>}
     {feedback && !feedback.field && <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'notice' : 'success'}>{feedback.message}</p>}
-    {editing && <form className="management-form" onSubmit={submit}>
+    {editing && <form ref={form} className="management-form" onSubmit={submit}>
       <div className="management-fields">
         <Field field={{ name: 'displayName', label: 'Họ tên hiển thị', maxLength: 150, required: true, autoComplete: 'name' }}
           value={profile.displayName} error={feedback?.field === 'displayName' ? feedback.message : undefined} />
@@ -82,7 +89,11 @@ export default function AccountProfile({ onProfileUpdated }) {
       </div>
       <div className="management-actions">
         <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu hồ sơ'}</button>
-        <button type="button" className="outline" disabled={busy} onClick={() => { setEditing(false); setFeedback(null); }}>Hủy</button>
+        <button type="button" className="outline" disabled={busy} onClick={() => {
+          setEditing(false);
+          setFeedback(null);
+          requestAnimationFrame(() => editButton.current?.focus());
+        }}>Hủy</button>
       </div>
     </form>}
   </section>;

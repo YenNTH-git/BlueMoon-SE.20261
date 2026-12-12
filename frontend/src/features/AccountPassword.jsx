@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Field } from '../components/Management';
+import { ErrorState } from '../components/Surface';
 import { sessionAction } from '../api/client';
 import { usePaymentRecovery } from './PaymentRecovery';
 
@@ -43,9 +44,11 @@ export default function AccountPassword({ onPasswordChanged }) {
     }
   }
 
-  return <section className="panel management">
-    <h1>Đổi mật khẩu</h1>
-    <p>Chọn mật khẩu mới từ 8 ký tự, tối đa 72 byte UTF-8. Sau khi đổi, hãy đăng nhập lại.</p>
+  return <section className="panel management password-settings">
+    <div className="management-head"><div>
+      <h1>Đổi mật khẩu</h1>
+      <p>Chọn mật khẩu mới từ 8 ký tự, tối đa 72 byte UTF-8. Sau khi đổi, hãy đăng nhập lại.</p>
+    </div></div>
     {recovery?.pending && <p className="notice">Bạn có mã ghi thu đang chờ. Đăng nhập lại bằng chính tài khoản này để kiểm tra kết quả.</p>}
     <form className="management-form" onSubmit={submit}>
       <div className="management-fields">
@@ -53,7 +56,7 @@ export default function AccountPassword({ onPasswordChanged }) {
         <Field field={newPassword} />
         <Field field={confirmPassword} />
       </div>
-      {error && <p className="notice" role="alert">{error}</p>}
+      {error && <ErrorState>{error}</ErrorState>}
       <button className="primary" disabled={busy}>{busy ? 'Đang lưu…' : 'Đổi mật khẩu'}</button>
     </form>
   </section>;

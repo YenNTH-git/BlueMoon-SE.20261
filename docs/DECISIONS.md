@@ -1,5 +1,19 @@
 # Quyết định và câu hỏi mở
 
+## Smart UI · Câu hỏi mở để chốt hợp đồng
+
+- D03 và P0.4 hiện ghi tài khoản CASHIER do ADMIN cấp. Cần nhóm thống nhất yêu cầu tự gửi, giới hạn dữ liệu công khai, kênh nhận thông tin đăng nhập demo và cách xác minh cho phản hồi trùng username/yêu cầu.
+- Cần chốt định danh tòa, danh mục tòa công khai tối thiểu, hiệu lực phân công, chính sách khi phiên đổi quyền và quyền truy xuất phiếu hoặc phục hồi thao tác trước đây sau thu hồi phân công.
+- Cần chốt tập trường CASHIER đọc được trong hồ sơ căn, từ điển quan hệ với chủ hộ, dữ liệu được phép tìm theo họ tên và cách xử lý quan hệ khi chủ hộ đổi.
+- Cần chốt nguồn số tổng theo tòa, quy tắc chọn kỳ/giờ Việt Nam, phạm vi số liệu cá nhân và cách hiển thị giao dịch không gắn tòa. Cần thống nhất mã phiếu ngắn, tính duy nhất và tương thích mã lịch sử.
+- UI-S1 giữ biến động trong ngữ cảnh từng nhân khẩu. Việc thêm một lối vào biến động ở cấp căn hoặc một mục riêng trên sidebar sẽ được rà cùng hồ sơ tổng hợp UI-S4.
+
+[Đề xuất hợp đồng Smart UI](SMART_UI_API_REQUIREMENTS.md)
+
+## UI.1–UI.8 · Quyết định về giao diện
+
+- Chủ dự án duyệt Enterprise Management làm cấu trúc, bề mặt gọn theo Minimal SaaS và trình bày số theo Fintech. Triển khai với React/Vite/JSX/CSS và Lucide hiện có. [Design System](DESIGN_SYSTEM.md) · [Audit](UI_UX_AUDIT.md)
+- Trên Khoản phải thu, hiển thị căn, dư nợ và thao tác ở đầu bảng. Giữ các cột đầy đủ trong vùng cuộn ngang có tên và nhận focus. Đặt form thu trước danh sách sau khi chọn và chuyển focus đến bước xem lại. Chủ dự án sẽ nghiệm thu cách thao tác trên thiết bị thực. [Tiêu chí UI](UI_ACCEPTANCE_CRITERIA.md)
 ## Smart Database V12–V17 (đề xuất 08/12/2026, chờ nhóm duyệt)
 
 - Hệ thống chỉ có hai vai trò ADMIN và CASHIER, không có tài khoản cư dân. Thủ quỹ có thể gửi yêu cầu đăng ký. Tài khoản chỉ được tạo khi ADMIN duyệt, qua trigger V13. Luồng ADMIN tạo CASHIER trực tiếp (P0.4) vẫn còn. **Câu hỏi mở:** giữ cả hai luồng hay bắt buộc phân công tòa khi tạo trực tiếp?

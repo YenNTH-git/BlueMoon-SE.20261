@@ -1,18 +1,20 @@
 import { Link } from 'react-router-dom';
 import Management from '../components/Management';
+import { StatusBadge, TableRegion } from '../components/Surface';
 import { residentColumns } from './Households';
 
 const statuses = [['OCCUPIED', 'Đang ở'], ['VACANT', 'Còn trống']];
 const statusLabel = (status) => statuses.find(([key]) => key === status)?.[1] ?? 'Cần rà soát';
 const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 const columns = [
-  ['Mã căn', (row) => row.code],
+  ['Mã căn', (row) => row.code, 'identifier'],
   ['Tòa', (row) => row.tower],
-  ['Tầng', (row) => row.floor],
-  ['Diện tích (m²)', (row) => row.areaM2],
+  ['Tầng', (row) => row.floor, 'numeric'],
+  ['Diện tích (m²)', (row) => row.areaM2, 'numeric'],
   ['Chủ hộ', (row) => row.headName],
-  ['Số người', (row) => row.residentCount],
-  ['Trạng thái', (row) => statusLabel(row.status)],
+  ['Số người', (row) => row.residentCount, 'numeric'],
+  ['Trạng thái', (row) => <StatusBadge tone={{ OCCUPIED: 'success', VACANT: 'neutral', REVIEW: 'warning' }[row.status] ?? 'warning'}>
+    {statusLabel(row.status)}</StatusBadge>],
 ];
 const filters = [
   { name: 'search', label: 'Mã căn, chủ hộ hoặc tòa' },
@@ -31,19 +33,27 @@ function fields(row) {
 function members(row) {
   if (!row.residents.length) return 'Căn hộ chưa có nhân khẩu.';
   const detailColumns = residentColumns.filter(([label]) => label !== 'Mã căn');
-  return <div className="table-scroll">
+  return <TableRegion label="Nhân khẩu trong căn">
     <table>
       <thead><tr>{detailColumns.map(([label]) => <th key={label} scope="col">{label}</th>)}</tr></thead>
       <tbody>{row.residents.map((resident) => <tr key={resident.id}>
         {detailColumns.map(([label, read]) => <td key={label}>{read(resident) ?? '—'}</td>)}
       </tr>)}</tbody>
     </table>
-  </div>;
+  </TableRegion>;
 }
 
-export default function Apartments({ isAdmin }) {
+export default function Apartments({ isAdmin, previewSession }) {
+  const scopedFilters = previewSession ? [
+    ...filters,
+    { name: 'floor', label: 'Tầng', type: 'number', min: '0' },
+    { name: 'debt', label: 'Công nợ', options: [['', 'Tất cả'], ['due', 'Còn nợ'], ['clear', 'Không còn nợ']] },
+    ...(isAdmin ? [{ name: 'residencyStatus', label: 'Tình trạng cư trú',
+      options: [['', 'Tất cả'], ['ARRIVAL', 'Đang cư trú'], ['TEMP_ABSENCE', 'Tạm vắng'], ['TEMP_STAY', 'Tạm trú']] }] : []),
+  ] : filters;
   return <Management title="Căn hộ" description="Hồ sơ căn, nhân khẩu hiện hành và công nợ."
-    endpoint="/apartments" columns={columns} filters={filters} fields={fields} readOnly={!isAdmin}
-    detail={[...columns, ['Tổng công nợ theo căn', (row) => money.format(BigInt(row.balance))], ['Nhân khẩu', members], ...(isAdmin ? [['Lịch sử hộ', (row) =>
+    endpoint="/apartments" columns={columns} filters={scopedFilters} fields={fields} readOnly={!isAdmin}
+    actions={previewSession ? (row) => <Link className="outline" to={'/can-ho/' + row.id}>Hồ sơ căn hộ</Link> : undefined}
+    detail={previewSession ? undefined : [...columns, ['Tổng công nợ theo căn', (row) => money.format(BigInt(row.balance))], ['Nhân khẩu', members], ...(isAdmin ? [['Lịch sử hộ', (row) =>
       <Link to={'/nhan-khau?' + new URLSearchParams({ tab: 'households', apartmentCode: row.code })}>Xem hộ gia đình</Link>]] : [])]} />;
 }

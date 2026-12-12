@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePaymentRecovery } from './PaymentRecovery';
+import { ErrorState, StatusBadge } from '../components/Surface';
 
 const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 export const formatMoney = (value) => value == null ? '—' : money.format(BigInt(value));
@@ -9,8 +10,13 @@ export const paymentMethods = { CASH: 'Tiền mặt', TRANSFER: 'Chuyển khoả
 export default function PaymentForm({ endpoint, subject, headName, balance, apartmentCode, householdLabel, context, onCancel, onSaved }) {
   const [review, setReview] = useState(null);
   const [error, setError] = useState('');
+  const inputForm = useRef(null);
+  const reviewHeading = useRef(null);
   const recovery = usePaymentRecovery();
   const retry = review != null && recovery.pending === review.key;
+  useEffect(() => {
+    if (review) reviewHeading.current?.focus();
+  }, [review]);
 
   function prepare(event) {
     event.preventDefault();
@@ -54,7 +60,7 @@ export default function PaymentForm({ endpoint, subject, headName, balance, apar
   }
 
   return <>
-    <form className="management-form" hidden={review !== null} onSubmit={prepare}>
+    <form ref={inputForm} className="management-form" hidden={review !== null} onSubmit={prepare}>
       <div className="management-fields">
         <label>Người nộp<input name="payerName" defaultValue={headName ?? ''} maxLength={150} required /></label>
         <label>Số tiền thực nhận (₫)<input name="amount" inputMode="numeric" pattern="[0-9]{1,18}" required /></label>
@@ -64,26 +70,44 @@ export default function PaymentForm({ endpoint, subject, headName, balance, apar
         <label>Ghi chú hoặc tham chiếu<input name="note" maxLength={500} /></label>
       </div>
       <div className="management-actions">
+        {balance != null && BigInt(balance) > 0n && <button className="outline" type="button" onClick={() => {
+          const amount = inputForm.current.elements.namedItem('amount');
+          amount.value = String(balance);
+          amount.focus();
+          setError('');
+        }}>Thu toàn bộ số còn lại</button>}
         <button className="primary">Xem lại</button>
         <button type="button" className="outline" onClick={onCancel}>Hủy</button>
       </div>
     </form>
-    {review && <div className="management-form">
-      <h3>Xác nhận đã thực nhận</h3>
+    {review && <div className="management-form payment-review">
+      <div className="management-head">
+        <h3 ref={reviewHeading} tabIndex={-1}>Xác nhận đã thực nhận</h3>
+        <p role="status"><StatusBadge tone={retry ? 'warning' : 'info'}>
+          {recovery.processing ? 'Đang xử lý…' : retry ? 'Chưa xác định kết quả' : 'Chưa gửi'}
+        </StatusBadge></p>
+      </div>
       <p>Căn {apartmentCode} · {householdLabel ?? 'Chưa có tên hộ'} · {subject}</p>
-      {balance != null && <p>Còn phải thu {formatMoney(balance)}</p>}
-      <p role="status">{recovery.processing ? 'Đang xử lý…' : retry ? 'Chưa xác định kết quả' : 'Chưa gửi'}</p>
-      <p>{review.input.payerName} · {formatMoney(review.input.amount)} · {paymentMethods[review.input.method]}</p>
-      {review.input.note && <p>{review.input.note}</p>}
+      <dl className="payment-facts">
+        <div><dt>Số tiền thực nhận</dt><dd className="payment-amount">{formatMoney(review.input.amount)}</dd></div>
+        {balance != null && <div><dt>Còn phải thu</dt><dd>{formatMoney(balance)}</dd></div>}
+        <div><dt>Người nộp</dt><dd>{review.input.payerName}</dd></div>
+        <div><dt>Phương thức</dt><dd>{paymentMethods[review.input.method]}</dd></div>
+        {review.input.note && <div><dt>Ghi chú</dt><dd>{review.input.note}</dd></div>}
+      </dl>
       <div className="management-actions">
         <button className="primary" disabled={recovery.processing} onClick={record}>
           {recovery.processing ? 'Đang ghi nhận…' : retry ? 'Gửi lại cùng mã' : 'Xác nhận ghi thu'}
         </button>
-        <button className="outline" disabled={recovery.processing || retry} onClick={() => { setReview(null); setError(''); }}>Quay lại</button>
+        <button className="outline" disabled={recovery.processing || retry} onClick={() => {
+          setReview(null);
+          setError('');
+          requestAnimationFrame(() => inputForm.current?.elements.namedItem('amount')?.focus());
+        }}>Quay lại</button>
       </div>
-      {retry && <p>Mã thao tác {review.key}</p>}
+      {retry && <p className="operation-key">Mã thao tác <code>{review.key}</code></p>}
     </div>}
-    {error && <p className="notice" role="alert">{error}</p>}
+    {error && <ErrorState>{error}</ErrorState>}
   </>;
 }
 

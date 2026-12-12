@@ -1,6 +1,7 @@
 import Management from '../components/Management';
 import { Link } from 'react-router-dom';
 import { formatMoney, paymentMethods } from './PaymentForm';
+import { StatusBadge } from '../components/Surface';
 
 const date = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 4 });
@@ -10,8 +11,9 @@ const columns = [
   ['Người ghi nhận', (row) => row.operator],
   ['Người nộp', (row) => row.payerName],
   ['Phương thức', (row) => paymentMethods[row.method]],
-  ['Số tiền', (row) => formatMoney(row.amount)],
-  ['Trạng thái', (row) => row.reversed ? 'Đã đảo' : 'Có hiệu lực'],
+  ['Số tiền', (row) => formatMoney(row.amount), 'numeric'],
+  ['Trạng thái', (row) => <StatusBadge tone={row.reversed ? 'neutral' : 'success'}>
+    {row.reversed ? 'Đã đảo' : 'Có hiệu lực'}</StatusBadge>],
 ];
 
 export default function ChargeHistory({ charge, onClose }) {
@@ -28,7 +30,7 @@ export default function ChargeHistory({ charge, onClose }) {
     <div className="management-actions">
       <button className="outline" onClick={onClose}>Đóng chi tiết</button>
     </div>
-    <Management title={'Lịch sử thu · ' + charge.apartmentCode}
+    <Management title={'Lịch sử thu · ' + charge.apartmentCode} heading="h3"
       description={charge.feeName + ' · ' + charge.month}
       endpoint={'/charges/' + charge.id + '/payments'} columns={columns} readOnly />
   </section>;

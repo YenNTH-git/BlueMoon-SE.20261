@@ -1,54 +1,111 @@
 import { PendingPaymentPanel } from '../features/PaymentRecovery';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Building2, LogIn, LogOut, Menu, Moon, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { groups, modules, overview } from '../modules';
+import { modules, navigationGroups, overview } from '../modules';
 
-function NavigationLink({ item, close }) {
-  return <NavLink to={item.path} end onClick={close}><item.icon size={19} />{item.label}</NavLink>;
+function NavigationLink({ item, close, isAdmin }) {
+  const { pathname } = useLocation();
+  const accountSection = item.path === '/ho-so' && pathname === '/doi-mat-khau';
+  const label = (!isAdmin && item.cashierNavLabel) || item.navLabel || item.label;
+  const content = <><item.icon size={18} aria-hidden="true" />{label}</>;
+  if (accountSection) return <Link to={item.path} onClick={close} className="active" aria-current="location">{content}</Link>;
+  return <NavLink to={item.path} end={item.path !== '/can-ho'} onClick={close}>{content}</NavLink>;
 }
 
-export default function Layout({ session, onLogout }) {
-  const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
-  const title = [...modules, overview].find((item) => item.path === pathname)?.label
-    || (pathname === '/dang-nhap' ? 'Đăng nhập' : 'Trang không tồn tại');
-
-  useEffect(() => {
-    if (!open) return;
-    function escape(event) { if (event.key === 'Escape') setOpen(false); }
-    document.addEventListener('keydown', escape);
-    return () => document.removeEventListener('keydown', escape);
-  }, [open]);
-
-  return <div className="shell">
-    {open && <button className="backdrop" aria-label="Đóng điều hướng" onClick={() => setOpen(false)} />}
-    <aside className={open ? 'sidebar open' : 'sidebar'} id="sidebar">
-      <NavLink className="brand" to="/" onClick={() => setOpen(false)}>
-        <span className="brand-mark"><Moon size={24} /></span>
+function SidebarContent({ session, close }) {
+  const isAdmin = session?.authorities.includes('ROLE_ADMIN');
+  return <>
+      <NavLink className="brand" to="/" onClick={close}>
+        <span className="brand-mark"><Moon size={20} aria-hidden="true" /></span>
         <span><strong>BlueMoon</strong><small>Quản lý chung cư</small></span>
       </NavLink>
       {session && <nav aria-label="Điều hướng chính">
-        <NavigationLink item={overview} close={() => setOpen(false)} />
-        {groups.map(({ title, modules }) => <div className="nav-group" key={title}>
+        <NavigationLink item={overview} close={close} />
+        {navigationGroups(isAdmin).map(({ title, modules }) => <div className="nav-group" key={title}>
           <p>{title}</p>
-          {modules.filter((item) => !item.adminOnly || session?.authorities.includes("ROLE_ADMIN")).map((item) => <NavigationLink key={item.path} item={item} close={() => setOpen(false)} />)}
+          {modules.map((item) => <NavigationLink key={item.path} item={item} isAdmin={isAdmin} close={close} />)}
         </div>)}
       </nav>}
-      <div className="sidebar-foot"><Building2 size={17} /> Ban quản trị BlueMoon</div>
-    </aside>
+      <div className="sidebar-foot"><Building2 size={17} aria-hidden="true" /> Ban quản trị BlueMoon</div>
+  </>;
+}
+
+export default function Layout({ session, onLogout, preview, Scope }) {
+  const [open, setOpen] = useState(false);
+  const [scopeRevision, setScopeRevision] = useState(0);
+  const drawer = useRef(null);
+  const menu = useRef(null);
+  const content = useRef(null);
+  const { pathname } = useLocation();
+  const previousPath = useRef(pathname);
+  const title = [...modules, overview].find((item) => item.path === pathname)?.label
+    || (preview && pathname.startsWith('/can-ho/') ? 'Hồ sơ căn hộ' :
+      pathname === '/dang-nhap' ? 'Đăng nhập' : 'Trang không tồn tại');
+  const role = session?.authorities.includes('ROLE_ADMIN') ? 'Ban quản trị' : 'Thủ quỹ';
+
+  useEffect(() => {
+    const breakpoint = window.matchMedia('(min-width: 1024px)');
+    function closeOnDesktop(event) {
+      if (event.matches) drawer.current?.close();
+    }
+    breakpoint.addEventListener('change', closeOnDesktop);
+    return () => breakpoint.removeEventListener('change', closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    drawer.current?.close();
+    content.current?.focus();
+  }, [pathname]);
+
+  function showDrawer() {
+    drawer.current.showModal();
+    setOpen(true);
+  }
+
+  const guestPreview = preview && ['/dang-ky-thu-quy', '/trang-thai-dang-ky'].includes(pathname);
+  return <div className={(pathname === '/dang-nhap' && !session) || guestPreview ? 'shell shell-login' : 'shell'}>
+    <a className="skip-link" href="#main-content">Đến nội dung chính</a>
+    <aside className="sidebar"><SidebarContent session={session} /></aside>
+    <dialog ref={drawer} id="sidebar" className="navigation-drawer" aria-label="Điều hướng BlueMoon"
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) drawer.current.close();
+      }}
+      onClose={() => {
+        setOpen(false);
+        if (document.activeElement === document.body) menu.current?.focus();
+      }}>
+      <button type="button" className="drawer-close outline" aria-label="Đóng menu" autoFocus
+        onClick={() => drawer.current.close()}><X size={20} aria-hidden="true" /></button>
+      <SidebarContent session={session} close={() => drawer.current.close()} />
+    </dialog>
     <div className="workspace">
-      <header>
+      <header className="workspace-header">
         <div className="header-title">
-          <button className="menu" aria-label={open ? 'Đóng menu' : 'Mở menu'} aria-expanded={open}
-            aria-controls="sidebar" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
-          <span className="breadcrumb">Không gian quản trị</span>
-          <span className="breadcrumb">/</span><strong>{title}</strong>
+          <button ref={menu} className="menu" type="button" aria-label="Mở menu" aria-expanded={open}
+            aria-haspopup="dialog" aria-controls="sidebar" onClick={showDrawer}><Menu size={21} aria-hidden="true" /></button>
+          <span className="breadcrumb">BlueMoon</span>
+          <span className="breadcrumb" aria-hidden="true">/</span><strong>{title}</strong>
         </div>
-        {session ? <div className="account-header-actions"><Link className="account-header-name" to="/ho-so">{session.displayName}</Link><button className="outline" onClick={onLogout}><LogOut size={17} /> Đăng xuất</button></div>
-          : <Link className="outline" to="/dang-nhap"><LogIn size={17} /> Đăng nhập</Link>}
+        {session ? <div className="account-header-actions">
+          <Link className="account-header-name" to="/ho-so">
+            <span className="account-header-avatar" aria-hidden="true">{session.displayName?.trim().charAt(0).toLocaleUpperCase('vi-VN')}</span>
+            <span><strong>{session.displayName}</strong><small>{role}</small></span>
+          </Link>
+          <button className="outline" onClick={onLogout}><LogOut size={17} aria-hidden="true" /> Đăng xuất</button>
+        </div> : pathname !== '/dang-nhap' && <Link className="outline" to="/dang-nhap"><LogIn size={17} aria-hidden="true" /> Đăng nhập</Link>}
       </header>
-      <main id="main-content"><PendingPaymentPanel /><Outlet /></main>
+      <main ref={content} id="main-content" tabIndex={-1}>
+        {preview && <p className="smart-preview-notice no-print">Smart UI Preview · Dữ liệu mô phỏng trên trình duyệt</p>}
+        {Scope && session && !guestPreview && <Scope key={session.accountId} session={session}
+          changed={() => setScopeRevision((value) => value + 1)} />}
+        <PendingPaymentPanel /><Outlet key={scopeRevision} />
+      </main>
     </div>
   </div>;
 }

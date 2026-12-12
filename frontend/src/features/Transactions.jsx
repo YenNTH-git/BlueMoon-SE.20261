@@ -1,44 +1,51 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { FileDown } from 'lucide-react';
 import useApiData from '../api/useApiData';
 import { MetricList, money } from './FinancialSummary';
+import { EmptyState, ErrorState, LoadingState, StatusBadge, TableRegion } from '../components/Surface';
+import CsvDownload from '../components/CsvDownload';
 
 const received = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 const methods = { CASH: 'Tiền mặt', TRANSFER: 'Chuyển khoản' };
 
 export function PaymentTable({ items, actions }) {
-  if (!items.length) return <p>Chưa có giao dịch.</p>;
-  return <div className="table-scroll"><table>
+  if (!items.length) return <EmptyState>Chưa có giao dịch.</EmptyState>;
+  return <TableRegion label="Danh sách giao dịch"><table>
     <thead><tr>
-      {['Mã GD', 'Căn', 'Người nộp', 'Nội dung', 'Kỳ', 'Số tiền', 'Thời điểm', 'Phương thức', 'Người thu']
+      <th scope="col">Mã GD</th><th scope="col">Căn</th><th scope="col" className="numeric">Số tiền</th>
+      {actions && <th scope="col" className="action-cell">Thao tác</th>}
+      {['Người nộp', 'Nội dung', 'Kỳ', 'Thời điểm', 'Phương thức', 'Người thu']
         .map((label) => <th key={label} scope="col">{label}</th>)}
-      {actions && <th scope="col">Thao tác</th>}
     </tr></thead>
     <tbody>{items.map((row) => <tr key={row.id}>
-      <td>{row.shortCode || row.receiptCode}{row.reversed && <small className="transaction-flag">Đã đảo trước BRS</small>}</td>
-      <td>{row.apartmentCode ?? '—'}</td><td>{row.payerName ?? '—'}</td>
-      <td>{row.content ?? '—'}</td><td>{row.month ?? '—'}</td><td>{money(row.amount)}</td>
+      <td className="identifier">{row.shortCode || row.receiptCode}{row.reversed && <span className="transaction-flag"><StatusBadge>Đã đảo trước BRS</StatusBadge></span>}</td>
+      <td className="identifier">{row.apartmentCode ?? '—'}</td><td className="numeric">{money(row.amount)}</td>
+      {actions && <td className="action-cell">{actions(row)}</td>}
+      <td>{row.payerName ?? '—'}</td><td>{row.content ?? '—'}</td><td className="identifier">{row.month ?? '—'}</td>
       <td>{received.format(new Date(row.receivedAt))}</td><td>{methods[row.method] ?? '—'}</td>
-      <td>{row.collector ?? '—'}</td>{actions && <td>{actions(row)}</td>}
+      <td>{row.collector ?? '—'}</td>
     </tr>)}</tbody>
-  </table></div>;
+  </table></TableRegion>;
 }
 
 export function Pagination({ result, change }) {
   if (result.total <= result.size) return null;
-  return <div className="management-actions pagination">
+  return <nav className="management-actions pagination" aria-label="Phân trang kết quả">
     <button className="outline" onClick={() => change(result.page - 1)} disabled={result.page === 0}>Trang trước</button>
     <span>Trang {result.page + 1} / {Math.ceil(result.total / result.size)}</span>
     <button className="outline" onClick={() => change(result.page + 1)}
       disabled={(result.page + 1) * result.size >= result.total}>Trang sau</button>
-  </div>;
+  </nav>;
 }
 
-function Receipt({ id, close }) {
+function Receipt({ id, close, preview }) {
   const { data, error } = useApiData('/transactions/' + id + '/receipt');
-  return <section className="management-form" aria-label="Phiếu thu">
-    {error ? <p className="notice" role="alert">{error}</p> : !data ? <p role="status">Đang tải phiếu thu…</p> :
-      <article className="billing-notice receipt">
+  return <section className="management-form receipt-panel" aria-label="Phiếu thu">
+    {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải phiếu thu…</LoadingState> :
+      <article className="billing-notice receipt print-document">
+        <p className="document-brand">BlueMoon · Quản lý chung cư</p>
+        {preview && <p className="notice">Phiếu mẫu · Dữ liệu mô phỏng</p>}
         <h2>{data.reversed ? 'Bản lưu phiếu đã đảo' : data.chargeId ? 'Phiếu thu phí' : 'Phiếu thu đóng góp'}</h2>
         <dl>{[
           ['Mã giao dịch', data.shortCode || data.receiptCode], ['Ngày giờ', received.format(new Date(data.receivedAt))],
@@ -55,12 +62,12 @@ function Receipt({ id, close }) {
   </section>;
 }
 
-function Detail({ id, isAdmin, close, showReceipt }) {
+function Detail({ id, isAdmin, close, showReceipt, preview }) {
   const [page, setPage] = useState(0);
   const { data, error } = useApiData(`/transactions/${id}?page=${page}`);
   return <section className="management-form" aria-label="Chi tiết giao dịch">
     <h2>Chi tiết giao dịch</h2>
-    {error ? <p className="notice" role="alert">{error}</p> : !data ? <p role="status">Đang tải chi tiết…</p> : <>
+    {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải chi tiết…</LoadingState> : <>
       <PaymentTable items={[data.payment]} />
       {data.payment.note && <p>Ghi chú {data.payment.note}</p>}
       {data.charge && <MetricList entries={[
@@ -68,6 +75,9 @@ function Detail({ id, isAdmin, close, showReceipt }) {
       ]} />}
       <div className="management-actions">
         {!isAdmin && <button className="primary" onClick={() => showReceipt(data.payment.id)}>Xem và in phiếu</button>}
+        {preview && data.payment.apartmentId && <Link className="outline" to={'/can-ho/' + data.payment.apartmentId + '?tab=history'}>
+          Mở hồ sơ căn hộ
+        </Link>}
         {data.charge && <Link className="outline" to={'/khoan-phai-thu?' + new URLSearchParams({
           apartmentCode: data.payment.apartmentCode, month: data.payment.month,
         })}>Xem khoản phải thu</Link>}
@@ -81,11 +91,13 @@ function Detail({ id, isAdmin, close, showReceipt }) {
   </section>;
 }
 
-export default function Transactions({ isAdmin }) {
+export default function Transactions({ isAdmin, preview = false }) {
   const [params, setParams] = useSearchParams();
   const [filters, setFilters] = useState({});
   const [page, setPage] = useState(0);
-  const { data, error } = useApiData('/transactions?' + new URLSearchParams({ ...filters, page }));
+  const apartmentCode = preview ? params.get('apartmentCode') : null;
+  const query = { ...filters, ...(apartmentCode && { apartmentCode }) };
+  const { data, error } = useApiData('/transactions?' + new URLSearchParams({ ...query, page }));
   const transaction = params.get('transaction');
   const receipt = isAdmin ? null : params.get('receipt');
   function search(event) {
@@ -93,16 +105,27 @@ export default function Transactions({ isAdmin }) {
     setFilters(Object.fromEntries([...new FormData(event.currentTarget)].filter(([, value]) => value)));
     setPage(0);
   }
+  function updateDetail(change) {
+    const next = new URLSearchParams(params);
+    for (const name of ['transaction', 'receipt']) {
+      if (change[name]) next.set(name, change[name]);
+      else next.delete(name);
+    }
+    setParams(next);
+  }
   function showReceipt(id) {
-    setParams(transaction ? { transaction, receipt: id } : { receipt: id });
+    updateDetail({ transaction, receipt: id });
   }
 
   return <section className="panel management">
     <div className="management-head"><div><h1>Giao dịch thu</h1><p>Lịch sử thu phí và đóng góp.</p></div>
-      <a className="outline" href={'/api/v1/transactions/export?' + new URLSearchParams(filters)}>Xuất CSV theo bộ lọc</a>
+      <CsvDownload preview={preview} path={'/transactions/export?' + new URLSearchParams(query)}>
+        <FileDown size={17} aria-hidden="true" />Xuất CSV theo bộ lọc
+      </CsvDownload>
     </div>
-    {receipt && <Receipt id={receipt} key={receipt} close={() => setParams(transaction ? { transaction } : {})} />}
-    {transaction && <Detail id={transaction} key={transaction} isAdmin={isAdmin} showReceipt={showReceipt} close={() => setParams({})} />}
+    {receipt && <Receipt id={receipt} key={receipt} preview={preview} close={() => updateDetail({ transaction })} />}
+    {transaction && <Detail id={transaction} key={transaction} preview={preview} isAdmin={isAdmin}
+      showReceipt={showReceipt} close={() => updateDetail({})} />}
     <form className="management-filters" onSubmit={search}>
       <label>Mã GD, căn, người nộp hoặc nội dung<input name="search" maxLength={150} /></label>
       <label>Loại<select name="kind"><option value="">Tất cả</option><option value="FEE">Phí</option><option value="CONTRIBUTION">Góp</option></select></label>
@@ -110,8 +133,8 @@ export default function Transactions({ isAdmin }) {
       <label>Từ ngày<input type="date" name="from" /></label><label>Đến ngày<input type="date" name="to" /></label>
       <button className="outline">Tìm kiếm</button>
     </form>
-    {error ? <p className="notice" role="alert">{error}</p> : !data ? <p role="status">Đang tải giao dịch…</p> : <>
-      <PaymentTable items={data.items} actions={(row) => <button className="outline" onClick={() => setParams({ transaction: row.id })}>Chi tiết</button>} />
+    {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải giao dịch…</LoadingState> : <>
+      <PaymentTable items={data.items} actions={(row) => <button className="outline" onClick={() => updateDetail({ transaction: row.id })}>Chi tiết</button>} />
       <Pagination result={data} change={setPage} />
     </>}
   </section>;

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Management from '../components/Management';
+import { EmptyState, ErrorState, LoadingState, StatusBadge, TableRegion } from '../components/Surface';
 import useApiData from '../api/useApiData';
 import { Link, useSearchParams } from 'react-router-dom';
 import { formatMoney } from './PaymentForm';
@@ -19,14 +20,16 @@ const dateTime = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyl
 const displayDate = (value) => value?.split('-').reverse().join('/') ?? '—';
 
 export const residentColumns = [
-  ['Mã nhân khẩu', (row) => row.code],
+  ['Mã nhân khẩu', (row) => row.code, 'identifier'],
   ['Họ và tên', (row) => row.fullName],
-  ['Mã căn', (row) => row.apartmentCode],
+  ['Mã căn', (row) => row.apartmentCode, 'identifier'],
   ['Điện thoại', (row) => row.phone],
   ['Vai trò', (row) => labelOf(roles, row.role)],
   ['Loại cư trú', (row) => labelOf(types, row.residencyType)],
-  ['Xác minh', (row) => labelOf(verifications, row.verificationStatus)],
-  ['Tình trạng', (row) => labelOf(statuses, row.currentStatus)],
+  ['Xác minh', (row) => <StatusBadge tone={{ PENDING: 'warning', VERIFIED: 'success' }[row.verificationStatus]}>
+    {labelOf(verifications, row.verificationStatus)}</StatusBadge>],
+  ['Tình trạng', (row) => <StatusBadge tone={{ ARRIVAL: 'success', TEMP_STAY: 'info', TEMP_ABSENCE: 'warning' }[row.currentStatus]}>
+    {labelOf(statuses, row.currentStatus)}</StatusBadge>],
 ];
 
 const filters = [
@@ -39,7 +42,7 @@ const filters = [
   { name: 'verificationStatus', label: 'Xác minh', options: [['', 'Tất cả'], ...verifications] },
 ];
 
-export default function Households() {
+export default function Households({ preview = false }) {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') ?? 'residents';
   const apartmentCode = params.get('apartmentCode') ?? '';
@@ -54,11 +57,11 @@ export default function Households() {
         onClick={() => switchTab('households')}>Hộ gia đình</button>
     </nav>
     {tab === 'households' ? <HouseholdList key={apartmentCode} apartmentCode={apartmentCode} />
-      : <ResidentList key={apartmentCode} apartmentCode={apartmentCode} />}
+      : <ResidentList key={apartmentCode} apartmentCode={apartmentCode} preview={preview} />}
   </>;
 }
 
-function ResidentList({ apartmentCode }) {
+function ResidentList({ apartmentCode, preview }) {
   const [apartments, setApartments] = useState([]);
   const [apartmentsError, setApartmentsError] = useState('');
   const [version, setVersion] = useState(0);
@@ -118,22 +121,23 @@ function ResidentList({ apartmentCode }) {
   return <>
     {apartmentsError && <p className="notice" role="alert">Không tải được danh sách căn hộ. {apartmentsError}</p>}
     {notice && <p className={notice.error ? 'notice' : 'success'} role={notice.error ? 'alert' : 'status'}>{notice.message}</p>}
-    <Management refreshKey={version} title="Nhân khẩu" description="Hồ sơ hiện hành, hồ sơ đã chuyển đi và lịch sử biến động."
+    <Management refreshKey={version} title="Nhân khẩu" readOnly={preview}
+      description={preview ? 'Tra cứu hồ sơ và biến động mô phỏng.' : 'Hồ sơ hiện hành, hồ sơ đã chuyển đi và lịch sử biến động.'}
       endpoint="/residents" filters={filters} initialQuery={apartmentCode ? { apartmentCode } : {}}
       columns={residentColumns} fields={fields} canEdit={(row) => !row.householdEndedOn}
       detail={[...residentColumns, ['Hộ gia đình', (row) => row.householdLabel]]}
       actions={(row) => <>
         <button className="outline" onClick={() => setTimeline(row)}>Biến động</button>
-        {!row.householdEndedOn && row.verificationStatus === 'PENDING' && <button className="outline" disabled={busy} onClick={() => change(row, true)}>Xác minh</button>}
-        {!row.householdEndedOn && <button className="outline" disabled={busy} onClick={() => change(row, false)}>Xóa mềm</button>}
+        {!preview && !row.householdEndedOn && row.verificationStatus === 'PENDING' && <button className="outline" disabled={busy} onClick={() => change(row, true)}>Xác minh</button>}
+        {!preview && !row.householdEndedOn && <button className="outline" disabled={busy} onClick={() => change(row, false)}>Xóa mềm</button>}
       </>} />
-    {timeline && <ResidencyTimeline key={timeline.id} row={timeline} onClose={() => setTimeline(null)}
+    {timeline && <ResidencyTimeline key={timeline.id} row={timeline} readOnly={preview} onClose={() => setTimeline(null)}
       onChanged={() => setVersion((value) => value + 1)} />}
-    <ResidentExport apartmentCode={apartmentCode} />
+    <ResidentExport apartmentCode={apartmentCode} preview={preview} />
   </>;
 }
 
-function ResidencyTimeline({ row, onClose, onChanged }) {
+function ResidencyTimeline({ row, onClose, onChanged, readOnly = false }) {
   const [type, setType] = useState('ARRIVAL');
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
@@ -173,7 +177,7 @@ function ResidencyTimeline({ row, onClose, onChanged }) {
       </div>
       <button className="outline" disabled={busy} onClick={onClose}>Đóng lịch sử</button>
     </div>
-    {!ended && <form className="management-form" onSubmit={record}>
+    {!readOnly && !ended && <form className="management-form" onSubmit={record}>
       <h3>Ghi biến động</h3>
       <div className="management-fields">
         <label>Loại biến động<select name="type" value={type} onChange={(e) => setType(e.target.value)}>
@@ -186,8 +190,8 @@ function ResidencyTimeline({ row, onClose, onChanged }) {
     </form>}
     {ended && <p>Hộ đã kết thúc. Bạn vẫn có thể xem lịch sử.</p>}
     {message && <p className={message.error ? 'notice' : 'success'} role={message.error ? 'alert' : 'status'}>{message.text}</p>}
-    {error ? <p className="notice" role="alert">{error}</p> : !data ? <p role="status">Đang tải lịch sử…</p>
-      : data.items.length === 0 ? <p>Chưa có biến động được ghi nhận.</p> : <div className="table-scroll">
+    {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải lịch sử…</LoadingState>
+      : data.items.length === 0 ? <EmptyState>Chưa có biến động được ghi nhận.</EmptyState> : <TableRegion label="Biến động cư trú">
         <table><thead><tr>{['Biến động', 'Bắt đầu', 'Kết thúc', 'Người ghi', 'Thời điểm ghi'].map((label) =>
           <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>{data.items.map((event) => <tr key={event.id}>
@@ -196,7 +200,7 @@ function ResidencyTimeline({ row, onClose, onChanged }) {
             <td>{dateTime.format(new Date(event.recordedAt))}</td>
           </tr>)}</tbody>
         </table>
-      </div>}
+      </TableRegion>}
     {data?.total > data?.size && <div className="management-actions pagination">
       <button className="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Trang trước</button>
       <span>Trang {page + 1} / {Math.ceil(data.total / data.size)}</span>
@@ -206,9 +210,9 @@ function ResidencyTimeline({ row, onClose, onChanged }) {
 }
 
 const householdColumns = [
-  ['Tên hộ', (row) => row.label], ['Công nợ hộ', (row) => formatMoney(row.balance)], ['Căn hộ', (row) => row.apartmentCode], ['Chủ hộ', (row) => row.headName],
+  ['Tên hộ', (row) => row.label], ['Công nợ hộ', (row) => formatMoney(row.balance), 'numeric'], ['Căn hộ', (row) => row.apartmentCode, 'identifier'], ['Chủ hộ', (row) => row.headName],
   ['Bắt đầu', (row) => displayDate(row.startedOn)], ['Kết thúc', (row) => displayDate(row.endedOn)],
-  ['Trạng thái', (row) => row.endedOn ? 'Đã kết thúc' : 'Hiện hành'],
+  ['Trạng thái', (row) => <StatusBadge tone={row.endedOn ? 'neutral' : 'success'}>{row.endedOn ? 'Đã kết thúc' : 'Hiện hành'}</StatusBadge>],
 ];
 
 function HouseholdList({ apartmentCode }) {
@@ -260,7 +264,7 @@ function HouseholdMembers({ row, close, onSaved }) {
       </form>}
       {message && <p className={message.error ? 'notice' : 'success'} role={message.error ? 'alert' : 'status'}>{message.text}</p>}
     </section>
-    <Management title="Thành viên của hộ" endpoint="/residents" readOnly columns={residentColumns}
+    <Management title="Thành viên của hộ" heading="h2" endpoint="/residents" readOnly columns={residentColumns}
       refreshKey={version} initialQuery={{ householdId: row.id, scope: 'ALL' }}
       actions={row.endedOn ? undefined : (resident) => activeResident(resident) && resident.role !== 'HEAD' &&
         <button className="outline" disabled={busy} onClick={() => save({ residentId: resident.id }, '/head',
@@ -268,7 +272,7 @@ function HouseholdMembers({ row, close, onSaved }) {
   </>;
 }
 
-function ResidentExport({ apartmentCode }) {
+function ResidentExport({ apartmentCode, preview }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   async function download(event) {
@@ -281,15 +285,22 @@ function ResidentExport({ apartmentCode }) {
     setBusy(true);
     setMessage('');
     try {
-      const response = await fetch('/api/v1/residents/export?' + params);
-      if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.message ?? 'Không thể xuất danh sách cư trú.');
+      let blob;
+      if (preview) {
+        const { csv } = await api('/residents/export?' + params);
+        blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+      } else {
+        const response = await fetch('/api/v1/residents/export?' + params);
+        if (!response.ok) {
+          const error = await response.json().catch(() => null);
+          throw new Error(error?.message ?? 'Không thể xuất danh sách cư trú.');
+        }
+        blob = await response.blob();
       }
-      const url = URL.createObjectURL(await response.blob());
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'bluemoon-cu-tru.csv';
+      link.download = preview ? 'bluemoon-preview-cu-tru.csv' : 'bluemoon-cu-tru.csv';
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (problem) {

@@ -120,7 +120,11 @@ try {
   const history = await cashierContext.request.get('/api/v1/campaigns/' + campaign.id + '/payments');
   assert.equal((await history.json()).total, 1);
   await cashier.emulateMedia({ media: 'print' });
-  assert.ok((await cashier.pdf()).length > 1000);
+  assert.equal(await receipt.getByText(payment.shortCode, { exact: true }).isVisible(), true);
+  assert.equal(await cashier.locator('.workspace-header').isVisible(), false);
+  const pdf = await cashier.pdf({ preferCSSPageSize: true });
+  assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1);
+  if (process.env.SMOKE_RECEIPT_PDF) await cashier.pdf({ path: process.env.SMOKE_RECEIPT_PDF, preferCSSPageSize: true });
   await admin.goto('/dong-gop');
   const campaignRow = admin.getByRole('row', { name: new RegExp(campaign.title) });
   admin.once('dialog', (dialog) => dialog.accept());

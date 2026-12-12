@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "smart-preview": "vite --mode smart-preview --port 15208",
     "build": "vite build",
     "preview": "vite preview"
   },

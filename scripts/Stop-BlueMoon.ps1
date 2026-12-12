@@ -10,21 +10,14 @@ param(
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'BlueMoonDev.psm1') -Force
 
-$runPath = Get-BlueMoonRunPath $Profile
-$config = Read-BlueMoonProfile $Profile
-$stopped = 0
-if (Test-Path $runPath) {
-    $run = Get-Content $runPath -Raw | ConvertFrom-Json
-    foreach ($id in @($run.backend, $run.frontend)) {
-        if ($id -and (Get-Process -Id $id -ErrorAction SilentlyContinue)) { Stop-ProcessTree $id; $stopped++ }
-    }
-    Remove-Item $runPath -Force
+$lock = Lock-BlueMoonLauncher
+try {
+    $runPath = Get-BlueMoonRunPath $Profile
+    $processes = @(Get-BlueMoonOwnedProcesses $Profile)
+    foreach ($process in $processes) { Stop-BlueMoonOwnedProcess $process }
+    if (Test-Path -LiteralPath $runPath) { Remove-Item -LiteralPath $runPath -Force }
+    if ($processes.Count) { Write-Host "Đã dừng BlueMoon ($Profile)." -ForegroundColor Green }
+    else { Write-Host "Không có tiến trình BlueMoon ($Profile) nào đang chạy." }
+} finally {
+    $lock.Dispose()
 }
-# Children (java, node) may outlive their launcher; clear our ports if they still listen.
-if ($config) {
-    foreach ($port in @($config.BackendPort, $config.FrontendPort)) {
-        $owner = Get-PortOwner $port
-        if ($owner -and $owner.ProcessName -in @('java', 'node')) { Stop-ProcessTree $owner.Id; $stopped++ }
-    }
-}
-if ($stopped) { Write-Host "Đã dừng BlueMoon ($Profile)." -ForegroundColor Green } else { Write-Host "Không có tiến trình BlueMoon ($Profile) nào đang chạy." }

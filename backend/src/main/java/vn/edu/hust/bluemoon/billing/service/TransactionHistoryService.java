@@ -84,7 +84,8 @@ public class TransactionHistoryService {
             "Phương thức", "Người thu", "Ghi chú", "Trạng thái");
         jdbc.query("SELECT *" + VIEW_FROM + criteria.sql() + ORDER, rs -> {
             PaymentRow row = map(rs, 0);
-            csv.row(row.shortCode(), row.apartmentCode(), row.payerName(), row.content(), row.month(),
+            csv.row(row.shortCode() == null || row.shortCode().isBlank() ? row.receiptCode() : row.shortCode(),
+                row.apartmentCode(), row.payerName(), row.content(), row.month(),
                 new java.math.BigDecimal(row.amount()), row.receivedAt().atZone(VIETNAM).toOffsetDateTime(),
                 row.method() == null ? null : row.method() == Method.CASH ? "Tiền mặt" : "Chuyển khoản",
                 row.collector(), row.note(), row.reversed() ? "Đã đảo trước BRS" : "Đã thu");

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import FeeRates, { formatFeePrice } from './FeeRates';
 import Management from '../components/Management';
+import { StatusBadge } from '../components/Surface';
 
 const natures = [['MANDATORY', 'Bắt buộc'], ['VOLUNTARY', 'Tự nguyện']];
 const search = { name: 'search', label: 'Tên hoặc mã loại phí', maxLength: 150 };
@@ -15,9 +16,10 @@ const columns = [
   ['Tên loại phí', (row) => row.name],
   ['Đơn vị', (row) => row.unit],
   ['Công thức', formulaLabel],
-  ['Giá hiện hành', (row) => formatFeePrice(row.unitPrice)],
-  ['Tháng hiệu lực', (row) => row.effectiveMonth],
-  ['Trạng thái', (row) => row.active ? 'Đang áp dụng' : 'Ngừng áp dụng'],
+  ['Giá hiện hành', (row) => formatFeePrice(row.unitPrice), 'numeric'],
+  ['Tháng hiệu lực', (row) => row.effectiveMonth, 'identifier'],
+  ['Trạng thái', (row) => <StatusBadge tone={row.active ? 'success' : 'neutral'}>
+    {row.active ? 'Đang áp dụng' : 'Ngừng áp dụng'}</StatusBadge>],
 ];
 const detail = [...columns, ['Mô tả', (row) => row.description],
   ['Tính chất', (row) => natures.find(([value]) => value === row.nature)?.[1]]];

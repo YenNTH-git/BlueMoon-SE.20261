@@ -12,9 +12,25 @@ function Get-BlueMoonProfilePath([string]$Name) {
     Join-Path $script:LocalDir "profile-$Name.clixml"
 }
 
-function Get-BlueMoonRunPath([string]$Name) { Join-Path $script:LocalDir "run-$Name.json" }
+function Get-BlueMoonRunPath([string]$Name) {
+    $null = Get-BlueMoonProfilePath $Name
+    Join-Path $script:LocalDir "run-$Name.json"
+}
+
+function Lock-BlueMoonLauncher {
+    New-Item -ItemType Directory -Force $script:LocalDir | Out-Null
+    $path = Join-Path $script:LocalDir 'launcher.lock'
+    try {
+        [IO.File]::Open($path, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+    } catch [IO.IOException] {
+        throw 'Một lệnh khởi động hoặc dừng BlueMoon đang thực hiện. Thử lại sau khi lệnh đó kết thúc.'
+    }
+}
 
 function Save-BlueMoonProfile([string]$Name, $Data) {
+    if ($Data.AppPassword -isnot [Security.SecureString] -or $Data.MigrationPassword -isnot [Security.SecureString]) {
+        throw 'Mật khẩu hồ sơ phải là SecureString.'
+    }
     New-Item -ItemType Directory -Force $script:LocalDir | Out-Null
     $Data | Export-Clixml -Path (Get-BlueMoonProfilePath $Name)
 }
@@ -43,6 +59,18 @@ function Find-MySqlClient {
         Where-Object { $_.DirectoryName -like '*\bin' } | Select-Object -First 1
     if ($found) { return $found.FullName }
     throw 'mysql.exe not found. Install MySQL Server 8 or add its bin folder to PATH.'
+}
+
+function Find-BlueMoonJava {
+    $javaCommand = (Get-Command java.exe -ErrorAction Stop).Source
+    # Resolve launchers such as Oracle javapath to the actual JVM process.
+    $ErrorActionPreference = 'Continue'
+    $homeLine = & $javaCommand -XshowSettings:properties -version 2>&1 |
+        ForEach-Object { "$_" } | Select-String '^\s*java\.home\s*=\s*(.+)$' | Select-Object -First 1
+    if (-not $homeLine) { throw 'Không xác định được thư mục Java runtime.' }
+    $javaExe = Join-Path ($homeLine.Matches[0].Groups[1].Value.Trim()) 'bin\java.exe'
+    if (-not (Test-Path -LiteralPath $javaExe -PathType Leaf)) { throw 'Không tìm thấy Java runtime.' }
+    $javaExe
 }
 
 function Test-TcpPort([string]$HostName, [int]$Port) {
@@ -81,10 +109,40 @@ function Invoke-MySql {
     $text
 }
 
-# Stops a process and its children (mvnw -> java, npm -> node).
-function Stop-ProcessTree([int]$ProcessId) {
-    if (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue) {
-        & taskkill.exe /T /F /PID $ProcessId 2>&1 | Out-Null
+function Get-BlueMoonProcessIdentity([Diagnostics.Process]$Process) {
+    @{
+        processId = $Process.Id
+        startedUtc = $Process.StartTime.ToUniversalTime().ToString('o')
+    }
+}
+
+function Find-BlueMoonOwnedProcess($Identity) {
+    if (-not $Identity -or -not $Identity.processId -or -not $Identity.startedUtc) { return }
+    $started = [datetime]::MinValue
+    if ($Identity.startedUtc -is [datetime]) { $started = $Identity.startedUtc }
+    elseif (-not [datetime]::TryParseExact([string]$Identity.startedUtc, 'o',
+        [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind, [ref]$started)) { return }
+    $process = Get-Process -Id $Identity.processId -ErrorAction SilentlyContinue
+    try {
+        if ($process -and $process.StartTime.ToUniversalTime().Ticks -eq $started.ToUniversalTime().Ticks) { $process }
+    } catch [InvalidOperationException] {
+        # Process exited while checking.
+    }
+}
+
+function Get-BlueMoonOwnedProcesses([string]$Profile) {
+    $path = Get-BlueMoonRunPath $Profile
+    if (Test-Path -LiteralPath $path) {
+        $run = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+        if ($run.profile -ne $Profile) { return }
+        foreach ($identity in $run.backend, $run.frontend) { Find-BlueMoonOwnedProcess $identity }
+    }
+}
+
+function Stop-BlueMoonOwnedProcess([Diagnostics.Process]$Process) {
+    if (-not $Process.HasExited) {
+        $Process.Kill()
+        if (-not $Process.WaitForExit(10000)) { throw "Tiến trình BlueMoon $($Process.Id) chưa dừng." }
     }
 }
 

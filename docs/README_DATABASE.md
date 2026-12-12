@@ -96,7 +96,7 @@ Không sửa migration đã phát hành. Thay đổi schema mới phải là fil
 
 ## 2. Cài đặt và chạy
 
-> **Cách nhanh:** `.\scripts\New-BlueMoonDemo.ps1` dựng demo hoàn chỉnh bằng một lệnh. Sau đó dùng `.\scripts\Start-BlueMoon.ps1 -Profile demo` / `Stop-BlueMoon.ps1 -Profile demo`. Với `bluemoon_db`, dùng `.\scripts\Start-BlueMoon.ps1`. Xem [README](../README.md#chạy-nhanh-một-lệnh). Các bước bên dưới là cách làm thủ công.
+> **Cách nhanh:** Dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart` cho `bluemoon_smart_demo` V17 đã có dữ liệu. Launcher xác minh V17 rồi chạy với Flyway tắt. `.\scripts\New-BlueMoonDemo.ps1` dành cho việc dựng một demo riêng. Xem [README](../README.md#chạy-nhanh-một-lệnh).
 
 ### Yêu cầu
 

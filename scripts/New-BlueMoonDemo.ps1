@@ -37,6 +37,7 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'BlueMoonDev.psm1') -Force
 $repo = Get-BlueMoonRepo
 if ($Database -notmatch 'demo') { throw "Tên schema phải chứa 'demo' (ví dụ bluemoon_demo) để không đụng vào dữ liệu thật." }
+if ($AppUser -eq $MigrationUser) { throw 'Dùng hai tài khoản MySQL riêng cho ứng dụng và migration.' }
 if (-not (Test-TcpPort $MySqlHost $MySqlPort)) { throw "Không kết nối được MySQL tại ${MySqlHost}:$MySqlPort. Hãy khởi động MySQL Server." }
 
 $rootPassword = if ($env:BLUEMOON_MYSQL_ROOT_PASSWORD) { ConvertTo-SecureString $env:BLUEMOON_MYSQL_ROOT_PASSWORD -AsPlainText -Force } `
@@ -53,6 +54,14 @@ $mysql = @{ User = $RootUser; Password = $rootPassword; HostName = $MySqlHost; P
 
 # ------------------------------------------------------------ 1. schema
 $tables = [int](Invoke-MySql @mysql -Batch -Sql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$Database';")
+$existingUsers = [int](Invoke-MySql @mysql -Batch -Sql "SELECT COUNT(*) FROM mysql.user WHERE Host='localhost' AND User IN ('$AppUser','$MigrationUser');")
+if ($existingUsers -gt 0) {
+    $previousDemo = Read-BlueMoonProfile 'demo'
+    $reuse = $Recreate -and $tables -gt 0 -and $previousDemo -and $previousDemo.Database -eq $Database -and
+        $previousDemo.MySqlHost -eq $MySqlHost -and $previousDemo.MySqlPort -eq $MySqlPort -and
+        $previousDemo.AppUser -eq $AppUser -and $previousDemo.MigrationUser -eq $MigrationUser
+    if (-not $reuse) { throw 'Tên tài khoản MySQL đã được sử dụng. Chọn hai tài khoản riêng cho demo.' }
+}
 if ($tables -gt 0) {
     $isDemo = [int](Invoke-MySql @mysql -Batch -Sql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$Database' AND table_name='audit_events';")
     if ($isDemo) { $isDemo = [int](Invoke-MySql @mysql -Batch -Sql "SELECT COUNT(*) FROM ``$Database``.audit_events WHERE action='DEMO_SEED';") }

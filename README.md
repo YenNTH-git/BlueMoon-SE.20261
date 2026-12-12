@@ -21,10 +21,10 @@ Trong Windows PowerShell 5.1, đọc tài liệu tiếng Việt bằng `Get-Cont
 
 Yêu cầu: JDK 17+, Node.js, MySQL Server 8 đang chạy ở `127.0.0.1:3306`. Chạy từ thư mục gốc repo trong PowerShell.
 
-**Demo có sẵn dữ liệu** (khuyên dùng khi thử hoặc trình bày):
+**Dựng demo mới**:
 
 ```powershell
-.\scripts\New-BlueMoonDemo.ps1      # hỏi mật khẩu root MySQL và mật khẩu demo, khoảng 30 giây
+.\scripts\New-BlueMoonDemo.ps1      # hỏi mật khẩu root MySQL và mật khẩu demo
 ```
 
 Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mật khẩu ngẫu nhiên, chạy Flyway, tạo ADMIN `admin`, nạp dữ liệu hư cấu (3 tòa, 72 căn, 341 phiếu) rồi mở trình duyệt. Mọi tài khoản web dùng mật khẩu demo vừa nhập. Script không đụng vào `bluemoon_db`. Thêm `-Recreate` để dựng lại demo từ đầu.
@@ -36,9 +36,18 @@ Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mậ
 .\scripts\Stop-BlueMoon.ps1 -Profile demo    # tắt
 ```
 
+**Schema Smart V17 đã có dữ liệu**. Chạy các lệnh sau từ thư mục gốc, chọn mặc định `127.0.0.1:3306/bluemoon_smart_demo`, `smart_app`, `smart_migrate`, backend 8080 và frontend 5173. Nhập mật khẩu của hai tài khoản MySQL qua dấu nhắc ẩn. Dùng tài khoản web ADMIN hoặc CASHIER đã có trong demo.
+
+```powershell
+.\scripts\Start-BlueMoon.ps1 -Profile smart   # lần đầu hỏi mật khẩu và lưu cấu hình bằng DPAPI
+.\scripts\Stop-BlueMoon.ps1 -Profile smart
+```
+
+Hồ sơ `smart` kiểm tra Flyway V17 đã thành công và khởi động với Flyway tắt. Launcher này dùng luôn schema và dữ liệu đang có. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
+
 **Với database của bạn** (`bluemoon_db`, đã tạo bằng mục Chuẩn bị MySQL local): chạy `.\scripts\Start-BlueMoon.ps1`. Lần đầu script hỏi schema, hai tài khoản MySQL và cổng. Lần đầu trên schema trống thì thêm `-BootstrapAdmin` để tạo ADMIN.
 
-Thông tin kết nối được lưu trong `.local\`. Thư mục này nằm ngoài Git, và mật khẩu được Windows DPAPI mã hóa theo tài khoản người dùng. Log nằm ở `.local\logs\`. Muốn nhập lại thông tin kết nối thì thêm `-Setup`. Nếu cổng 8080/5173 đang bị tiến trình cũ chiếm, chạy lệnh dừng hoặc thêm `-Force`.
+Thông tin kết nối được lưu trong `.local\`. Thư mục này nằm ngoài Git, và mật khẩu được Windows DPAPI mã hóa theo tài khoản người dùng. Log nằm ở `.local\logs\`. Muốn nhập lại thông tin kết nối thì thêm `-Setup`. `-Force` chỉ khởi động lại tiến trình do launcher ghi nhận cho cùng hồ sơ. Khi cổng thuộc tiến trình khác, chọn cổng khác hoặc dừng tiến trình đó riêng.
 
 Các mục bên dưới mô tả cách chạy từng phần thủ công.
 
