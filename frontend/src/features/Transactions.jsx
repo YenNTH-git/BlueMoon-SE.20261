@@ -20,7 +20,7 @@ export function PaymentTable({ items, actions }) {
     </tr></thead>
     <tbody>{items.map((row) => <tr key={row.id}>
       <td className="identifier">{row.shortCode || row.receiptCode}{row.reversed && <span className="transaction-flag"><StatusBadge>Đã đảo trước BRS</StatusBadge></span>}</td>
-      <td className="identifier">{row.apartmentCode ?? '—'}</td><td className="numeric">{money(row.amount)}</td>
+      <td className="identifier">{row.currentApartmentCode ?? row.apartmentCode ?? '—'}</td><td className="numeric">{money(row.amount)}</td>
       {actions && <td className="action-cell">{actions(row)}</td>}
       <td>{row.payerName ?? '—'}</td><td>{row.content ?? '—'}</td><td className="identifier">{row.month ?? '—'}</td>
       <td>{received.format(new Date(row.receivedAt))}</td><td>{methods[row.method] ?? '—'}</td>
@@ -79,7 +79,7 @@ function Detail({ id, isAdmin, close, showReceipt, preview }) {
           Mở hồ sơ căn hộ
         </Link>}
         {data.charge && <Link className="outline" to={'/khoan-phai-thu?' + new URLSearchParams({
-          apartmentCode: data.payment.apartmentCode, month: data.payment.month,
+          apartmentCode: data.payment.currentApartmentCode ?? data.payment.apartmentCode, month: data.payment.month,
         })}>Xem khoản phải thu</Link>}
       </div>
       <h3>{data.charge ? 'Lịch sử của khoản phải thu' : 'Lịch sử cùng quỹ và căn hộ'}</h3>

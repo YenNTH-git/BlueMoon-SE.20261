@@ -17,7 +17,8 @@ const columns = [
     {statusLabel(row.status)}</StatusBadge>],
 ];
 const filters = [
-  { name: 'search', label: 'Mã căn, chủ hộ hoặc tòa' },
+  { name: 'search', label: 'Mã căn hoặc chủ hộ' },
+  { name: 'floor', label: 'Tầng', options: [['', 'Tất cả'], ...Array.from({ length: 30 }, (_, index) => [String(index + 1), String(index + 1)])] },
   { name: 'status', label: 'Trạng thái', options: [['', 'Tất cả'], ...statuses] },
 ];
 
@@ -25,7 +26,7 @@ function fields(row) {
   if (row.id) return [{ name: 'status', label: 'Trạng thái căn hộ', required: true,
     options: [['', 'Chọn trạng thái'], ...statuses] }];
   return [
-    { name: 'code', label: 'Mã căn hộ (ví dụ A-1203)', required: true, maxLength: 32 },
+    { name: 'code', label: 'Mã căn hộ (ví dụ A-1203)', required: true, maxLength: 6 },
     { name: 'areaM2', label: 'Diện tích (m²)', type: 'number', min: '20', step: '0.01', required: true },
   ];
 }
@@ -46,12 +47,11 @@ function members(row) {
 export default function Apartments({ isAdmin, previewSession }) {
   const scopedFilters = previewSession ? [
     ...filters,
-    { name: 'floor', label: 'Tầng', type: 'number', min: '0' },
     { name: 'debt', label: 'Công nợ', options: [['', 'Tất cả'], ['due', 'Còn nợ'], ['clear', 'Không còn nợ']] },
     ...(isAdmin ? [{ name: 'residencyStatus', label: 'Tình trạng cư trú',
       options: [['', 'Tất cả'], ['ARRIVAL', 'Đang cư trú'], ['TEMP_ABSENCE', 'Tạm vắng'], ['TEMP_STAY', 'Tạm trú']] }] : []),
   ] : filters;
-  return <Management title="Căn hộ" description="Hồ sơ căn, nhân khẩu hiện hành và công nợ."
+  return <Management title="Căn hộ" description="Tòa A · 30 tầng"
     endpoint="/apartments" columns={columns} filters={scopedFilters} fields={fields} readOnly={!isAdmin}
     actions={previewSession ? (row) => <Link className="outline" to={'/can-ho/' + row.id}>Hồ sơ căn hộ</Link> : undefined}
     detail={previewSession ? undefined : [...columns, ['Tổng công nợ theo căn', (row) => money.format(BigInt(row.balance))], ['Nhân khẩu', members], ...(isAdmin ? [['Lịch sử hộ', (row) =>

@@ -33,7 +33,7 @@ try {
   const draft = page.getByRole('row').filter({ hasText: year + '-03' });
   await draft.getByRole('button', { name: 'Xem khoản thu' }).click();
   await page.getByRole('button', { name: 'Thông báo theo hộ' }).click();
-  await page.getByRole('row').filter({ hasText: 'DEMO-1303' }).getByRole('button', { name: 'Xem thông báo' }).click();
+  await page.getByRole('row').filter({ hasText: 'A-1303' }).getByRole('button', { name: 'Xem thông báo' }).click();
   const notice = page.getByRole('article', { name: 'Bản thông báo thu theo hộ' });
   await notice.getByText(/Bản xem trước/).waitFor();
   assert.equal(await notice.getByRole('button', { name: 'In thông báo' }).count(), 0);
@@ -51,7 +51,7 @@ try {
     page.waitForEvent('download'), page.getByRole('link', { name: /Xuất toàn bộ danh sách/ }).click(),
   ]);
   assert.equal(csv.suggestedFilename(), 'bluemoon-thong-bao-thu.csv');
-  await page.getByRole('row').filter({ hasText: 'DEMO-1303' }).getByRole('button', { name: 'Xem thông báo' }).click();
+  await page.getByRole('row').filter({ hasText: 'A-1303' }).getByRole('button', { name: 'Xem thông báo' }).click();
   await notice.getByRole('heading', { name: 'Thông báo thu tháng ' + year + '-02' }).waitFor();
   const totals = notice.getByLabel('Tổng của thông báo');
   assert.match(await totals.innerText(), /840[.\s]000/);

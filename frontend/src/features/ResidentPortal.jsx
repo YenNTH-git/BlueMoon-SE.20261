@@ -47,6 +47,8 @@ export function ResidentHome() {
     {error ? <ErrorState>{error}</ErrorState> : !data ? <LoadingState>Đang tải căn hộ…</LoadingState> : <>
       <dl className="account-facts">
         <div><dt>Mã căn</dt><dd>{data.code}</dd></div>
+        <div><dt>Tòa</dt><dd>{data.tower}</dd></div>
+        <div><dt>Tầng</dt><dd>{data.floor}</dd></div>
         <div><dt>Diện tích</dt><dd>{data.areaM2} m²</dd></div>
         <div><dt>Hộ gia đình</dt><dd>{data.householdLabel}</dd></div>
       </dl>

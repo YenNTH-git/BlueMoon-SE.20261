@@ -1,5 +1,11 @@
 # Thiết kế cơ sở dữ liệu v1
 
+## V22 · Tòa A, 30 tầng
+
+- Chỉ bản ghi `buildings.code='A'` hoạt động. Ràng buộc căn hộ kiểm tra tầng 1–30, tiền tố A và hai chữ số căn.
+- `apartment_code_history` đối chiếu mã cũ với mã mới của cùng `apartment_id`. Căn khác tòa được cấp số còn trống trên đúng tầng đang lưu. Bản ghi giao dịch, phí và snapshot đã lập giữ nguyên.
+- V22 chuyển yêu cầu đăng ký đang chờ và tạo phân công tòa A cho thủ quỹ còn phân công tại các tòa cũ. Lịch sử yêu cầu đã xử lý và phân công cũ vẫn tra cứu được.
+
 ## V21 · Mật khẩu khi đăng ký thủ quỹ
 
 - `cashier_registration_requests.pending_password_hash` lưu BCrypt của mật khẩu do ứng viên đặt khi yêu cầu còn chờ. Máy chủ dùng hash đó trong thao tác duyệt, trigger V13 tạo CASHIER và phân công tòa trong cùng giao dịch.

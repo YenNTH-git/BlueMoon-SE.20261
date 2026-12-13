@@ -1,5 +1,11 @@
 # Tiến độ BlueMoon
 
+## 14/12/2026 · Tòa A, 30 tầng
+
+- V22 chuyển căn về tòa A, giữ cùng tầng và lưu đối chiếu 48 mã đổi trong bản demo V21. Kiểm tra bản nâng cấp xác nhận giữ đủ 72 căn, 378 khoản, 341 phiếu và giá trị giao dịch. Giao dịch tra cứu theo mã mới, phiếu cũ giữ mã lúc thu.
+- Seed mới có 72 căn trên đủ 30 tầng tòa A. Form đăng ký thủ quỹ hiển thị Tòa A và máy chủ tự gán, kể cả yêu cầu chỉ có email. Edge xác nhận bộ lọc tầng 30 và luồng đăng ký, duyệt, đăng nhập.
+- Maven Wrapper package, Vite production build và Flyway V22 trên MySQL 8.4.13 cô lập đạt. Smoke cư trú, tài khoản, phí và phiếu P0.2–P0.4, US25–US27, đăng ký thủ quỹ và Smart UI Preview S2–S8 đạt. Kiểm tra chỉ đọc xác nhận schema demo local có 72 căn đủ điều kiện về tầng và sức chứa. Chưa áp dụng V22 lên schema demo của người dùng.
+
 ## 14/12/2026 · Đăng ký thủ quỹ
 
 - Nối màn đăng ký và duyệt vào API thật. Ứng viên chọn tòa và tự đặt mật khẩu. ADMIN duyệt để tạo CASHIER hoặc từ chối có lý do. V21 lưu BCrypt khi chờ, dùng V13 để tạo tài khoản và phân công tòa, rồi dọn hash khỏi yêu cầu.

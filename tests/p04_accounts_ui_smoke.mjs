@@ -95,7 +95,7 @@ try {
     if ((await response.json()).total === 0) { month = candidate; break; }
   }
   assert.ok(month);
-  const code = Array.from({ length: 7 }, () => String.fromCharCode(65 + randomInt(26))).join('') + '-1203';
+  const code = 'A-' + randomInt(1, 31) + String(randomInt(1, 100)).padStart(2, '0');
   await post('/apartments', { code, areaM2: '82' });
   await post('/residents', { apartmentCode: code, fullName: 'Cư dân thử P0.4',
     phone: '0000000001', role: 'HEAD', residencyType: 'PERMANENT' });

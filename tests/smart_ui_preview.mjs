@@ -43,7 +43,7 @@ try {
   await fill('Tên đăng nhập mong muốn', 'smart-test');
   await fill('Số điện thoại', '0900000123');
   await fill('Email', 'smart-test@example.test');
-  await page.getByLabel('Tòa nhà mong muốn phụ trách').selectOption('A');
+  await page.getByText('Tòa A', { exact: true }).waitFor();
   await fill('Ghi chú', 'Dữ liệu Playwright');
   await shot('registration-desktop');
   await button('Gửi yêu cầu').click();
@@ -73,8 +73,7 @@ try {
     await button('Chờ duyệt').click();
     await button('Chi tiết smart-test').click();
     await button('Phê duyệt').click();
-    assert.equal(await button('Xác nhận phê duyệt').isDisabled(), true);
-    await page.getByLabel('Tòa A', { exact: true }).check();
+    assert.equal(await button('Xác nhận phê duyệt').isEnabled(), true);
     await shot('approval-desktop');
     await button('Xác nhận phê duyệt').click();
     await page.getByText('Không có thủ quỹ hoặc yêu cầu phù hợp.').waitFor();
@@ -94,20 +93,20 @@ try {
     await page.getByRole('status').getByText('Đã phê duyệt').waitFor();
     const issued = await page.getByRole('status').locator('code').allTextContents();
     await login(...issued);
-    console.log('PASS UI-S3 approval requires assignment; account activates and logs in');
+    console.log('PASS UI-S3 approval defaults to building A; account activates and logs in');
     if (stage >= 4) {
       await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Tra cứu căn hộ' }).click();
       await page.getByRole('heading', { name: 'Căn hộ', exact: true, level: 1 }).waitFor();
-      await page.getByText('A-0101', { exact: true }).waitFor();
-      assert.equal(await page.getByText('B-0301', { exact: true }).count(), 0);
-      await page.getByRole('row').filter({ hasText: 'A-0101' }).getByRole('link', { name: 'Hồ sơ căn hộ' }).click();
-      await heading('Hồ sơ căn A-0101');
+      await page.getByText('A-101', { exact: true }).waitFor();
+      await page.getByText('A-301', { exact: true }).waitFor();
+      await page.getByRole('row').filter({ hasText: 'A-101' }).getByRole('link', { name: 'Hồ sơ căn hộ' }).click();
+      await heading('Hồ sơ căn A-101');
       assert.equal(await button('Hộ gia đình và nhân khẩu').count(), 0);
       await button('Khoản phí và công nợ').click();
       await heading('Khoản phí và công nợ');
       await shot('cashier-apartment');
       await page.goto(base + '/can-ho/103');
-      await page.getByRole('alert').getByText('Không tìm thấy căn hộ', { exact: false }).waitFor();
+      await heading('Hồ sơ căn A-301');
       await button('Đăng xuất').click();
       await heading('Đăng nhập');
       await login(...credentials);
@@ -145,7 +144,7 @@ try {
       await button('Đăng xuất').click();
       await heading('Đăng nhập');
       await login(...issued);
-      await page.goto(base + '/khoan-phai-thu?apartmentCode=A-0101&month=' + future);
+      await page.goto(base + '/khoan-phai-thu?apartmentCode=A-101&month=' + future);
       const feeRow = page.getByRole('row').filter({ hasText: 'Phí quản lý' });
       await feeRow.getByRole('button', { name: 'Thu tiền' }).click();
       await fill('Số tiền thực nhận (₫)', '20000');
@@ -217,13 +216,13 @@ try {
       await button('Đăng xuất').click();
       await heading('Đăng nhập');
       await login(...multi);
-      await page.getByLabel('Phạm vi tòa nhà', { exact: true }).selectOption('B');
+      await page.getByText('Phạm vi: Tòa A', { exact: true }).waitFor();
       await link('Tra cứu căn hộ').first().click();
       await page.getByRole('heading', { name: 'Căn hộ', exact: true, level: 1 }).waitFor();
-      await page.getByText('B-0301', { exact: true }).waitFor();
-      assert.equal(await page.getByText('A-0101', { exact: true }).count(), 0);
+      await page.getByText('A-301', { exact: true }).waitFor();
+      await page.getByText('A-101', { exact: true }).waitFor();
       await shot('cashier-tower-filter');
-      console.log('PASS UI-S6 pending count, personal totals and persistent tower scope');
+      console.log('PASS UI-S6 pending count, personal totals and building A scope');
     }
     if (stage >= 8) {
       const dashboardSnapshots = async (role) => {
@@ -252,7 +251,7 @@ try {
       await dashboardSnapshots('CASHIER');
       await page.goto(base + '/dong-gop');
       await button('Ghi tiền góp').click();
-      await fill('Mã căn hộ', 'B-0301');
+      await fill('Mã căn hộ', 'A-301');
       await button('Tìm căn').click();
       await fill('Số tiền thực nhận (₫)', '50000');
       await button('Xem lại').click();
@@ -273,7 +272,7 @@ try {
       await fill('Tên đăng nhập mong muốn', 'smart-rejected');
       await fill('Số điện thoại', '0900000134');
       await fill('Email', 'smart-rejected@example.test');
-      await page.getByLabel('Tòa nhà mong muốn phụ trách').selectOption('B');
+      await page.getByText('Tòa A', { exact: true }).waitFor();
       await button('Gửi yêu cầu').click();
       await page.getByRole('status').getByText('Yêu cầu đăng ký đã được gửi', { exact: false }).waitFor();
       const deniedToken = await page.getByRole('status').locator('code').innerText();

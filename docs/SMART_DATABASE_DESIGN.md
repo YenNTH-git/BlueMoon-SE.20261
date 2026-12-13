@@ -307,6 +307,8 @@ INSERT INTO cashier_building_assignments (cashier_id, building_id, starts_on, as
 
 ## 11. Dữ liệu demo
 
+Các số liệu và mã căn ở bảng dưới ghi lại bộ demo V17. Từ V22, seed mới tạo 72 căn trên 30 tầng của tòa A. Hướng dẫn sử dụng seed hiện tại nằm trong [README_DATABASE](README_DATABASE.md#bước-5-nạp-dữ-liệu-demo-tùy-chọn).
+
 [`scripts/seed-demo.sql`](../scripts/seed-demo.sql) tạo một chung cư hư cấu trên schema V17 rỗng.
 
 | Nhóm | Nội dung |

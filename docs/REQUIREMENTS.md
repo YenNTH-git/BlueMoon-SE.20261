@@ -1,5 +1,7 @@
 # Yêu cầu BlueMoon v1
 
+BlueMoon quản lý một tòa A gồm 30 tầng. Mã căn có dạng `A-<tầng><số căn hai chữ số>`, ví dụ `A-1203` cho căn 03 tầng 12. Giao diện tiếp tục hiển thị Tòa A. Đăng ký thủ quỹ tự mặc định về tòa A.
+
 US25 có phần mở rộng theo yêu cầu ngày 13/12/2026. ADMIN đăng ký xe cho chủ hộ hiện hành, biển số duy nhất, phí mỗi tháng bằng số xe mỗi loại nhân đơn giá hiệu lực. Đơn giá ban đầu là 1.200.000 đồng/ô tô và 70.000 đồng/xe máy. Bảng backlog bên dưới giữ ưu tiên gốc. Xem [quy tắc đăng ký xe](DECISIONS.md#đăng-ký-xe-theo-yêu-cầu-mở-rộng-us25).
 
 Phần mở rộng US26 giao thao tác nhập thông báo điện, nước, internet cho CASHIER tại **Khoản phải thu**. ADMIN tiếp tục quản lý kỳ và xem công nợ. Áp dụng US26-AC01 và US26-AC02 với vai trò nhập đã thống nhất, giữ ưu tiên gốc của backlog. Xem [quy tắc thu hộ](DECISIONS.md#thu-hộ-tiện-ích-us26).

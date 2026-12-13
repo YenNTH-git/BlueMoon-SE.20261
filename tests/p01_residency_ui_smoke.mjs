@@ -10,7 +10,7 @@ const baseURL = process.argv[2] || 'http://127.0.0.1:15191';
 const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, acceptDownloads: true });
 const page = await context.newPage();
 page.on('dialog', (dialog) => dialog.accept());
-const code = Array.from({ length: 7 }, () => String.fromCharCode(65 + randomInt(26))).join('') + '-1303';
+const code = 'A-' + randomInt(1, 31) + String(randomInt(1, 100)).padStart(2, '0');
 const vnDate = (days) => new Date(Date.now() + (7 + days * 24) * 3600_000).toISOString().slice(0, 10);
 
 try {

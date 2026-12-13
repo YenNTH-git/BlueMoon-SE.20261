@@ -61,7 +61,6 @@ export default function CashierManagement() {
 function CashierDialog({ row, towers, close, saved }) {
   const dialog = useRef(null);
   const [action, setAction] = useState('');
-  const [chosen, setChosen] = useState(row.towerIds ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -71,7 +70,7 @@ function CashierDialog({ row, towers, close, saved }) {
   }, []);
   async function submit(event) {
     event.preventDefault();
-    const input = { ...Object.fromEntries(new FormData(event.currentTarget)), towerIds: chosen };
+    const input = { ...Object.fromEntries(new FormData(event.currentTarget)), towerIds: ['A'] };
     setError('');
     setBusy(true);
     try {
@@ -84,8 +83,7 @@ function CashierDialog({ row, towers, close, saved }) {
     }
   }
   const options = row.status === 'PENDING' ? ['approve', 'reject'] : row.status === 'REJECTED' ? [] :
-    ['assign', 'reset', row.status === 'ACTIVE' ? 'lock' : 'unlock', 'remove'];
-  const needsTowers = action === 'approve' || action === 'assign';
+    ['reset', row.status === 'ACTIVE' ? 'lock' : 'unlock', 'remove'];
   return <dialog className="panel management smart-dialog" ref={dialog} aria-labelledby="cashier-dialog-title"
     onCancel={(event) => { event.preventDefault(); if (!busy) close(); }}>
     <div className="management-head">
@@ -100,18 +98,14 @@ function CashierDialog({ row, towers, close, saved }) {
     {options.length > 0 && <div className="management-actions smart-action-row">
       {options.map((key) => <button key={key} type="button" disabled={busy} aria-pressed={action === key}
         className={action === key ? 'primary' : 'outline'} onClick={() => { setAction(key); setError(''); }}>
-        {key === 'assign' ? 'Thay đổi phân công' : actions[key]}
+        {actions[key]}
       </button>)}
     </div>}
     {action && <form className="management-form" onSubmit={submit}>
-      {needsTowers && <fieldset><legend>Tòa nhà phụ trách</legend>{towers.map(({ id, name }) =>
-        <label key={id}><input type="checkbox" checked={chosen.includes(id)} onChange={() =>
-          setChosen((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id])} /> {name}</label>
-      )}</fieldset>}
       {action === 'reject' && <label>Lý do từ chối<textarea name="reason" required maxLength={500} rows={3} /></label>}
       {action === 'reset' && <><Field field={newPassword} /><Field field={confirmPassword} /></>}
       {error && <ErrorState>{error}</ErrorState>}
-      <button className="primary" disabled={busy || (needsTowers && !chosen.length)}>
+      <button className="primary" disabled={busy}>
         {busy ? 'Đang xử lý…' : 'Xác nhận ' + actions[action].toLocaleLowerCase('vi-VN')}
       </button>
     </form>}

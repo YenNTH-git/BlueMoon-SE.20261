@@ -1,5 +1,11 @@
 # Quyết định và câu hỏi mở
 
+## Tòa A, 30 tầng
+
+- Tòa A là tòa hoạt động duy nhất, tầng từ 1 đến 30. Hai chữ số cuối của mã căn là số căn từ 01 đến 99. Đăng ký thủ quỹ mặc định Tòa A với mọi thông tin liên hệ, kể cả khi chỉ nhập email.
+- V22 giữ ID căn, các hộ và khoản thu. Mã cần đổi lấy số còn trống trên cùng tầng và lưu đối chiếu trong `apartment_code_history`. Tra cứu lịch sử dùng được cả mã căn hiện hành và mã ghi trên phiếu cũ. Phiếu cũ giữ nguyên nội dung đã ghi nhận.
+- Yêu cầu đang chờ chuyển về tòa A. Dữ liệu tòa và quyết định cũ lưu lịch sử. Schema có căn ngoài tầng 1–30 hoặc hơn 99 căn một tầng cần rà soát trước khi chạy V22.
+
 ## Đăng ký thủ quỹ
 
 - Người đăng ký nhập họ tên, tên đăng nhập, ít nhất một cách liên hệ, tòa mong muốn và mật khẩu do mình chọn. Cấp CASHIER sau khi ADMIN duyệt. ADMIN vẫn có luồng cấp thủ quỹ trực tiếp theo P0.4.
