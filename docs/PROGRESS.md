@@ -6,7 +6,7 @@
 - Seed demo đặt 72 căn trên 24 tầng nhà ở (3 căn mỗi tầng) và một penthouse 380 m² ở tầng 30. Tầng 1–5 không có hộ cư trú. QL đổi sang 7.000 đ/m²/tháng theo diện tích, DV giữ 4.500 rồi 5.000 đ/m²/tháng.
 - Kiểm thử trên MySQL 8.0.46 cô lập, cổng 33342. Maven Wrapper package kèm unit test và Vite build đạt. Flyway V1→V23 và Hibernate validate đạt. Seed nạp 73 căn, 64 có người, 8 trống, 1 cần rà soát, 66 hộ, 195 nhân khẩu, 384 khoản phải thu và 350 phiếu (266 PT, 84 DG). Seed phương tiện thêm 3 khoản, tổng 2.680.000 đồng.
 - Trigger chặn căn 460 m², chặn thêm 200 m² vào tầng 26 và chặn sửa A-601 lên 300 m². API trả `VALIDATION_ERROR` cho 451 m², `FLOOR_AREA_EXCEEDS_SITE` kèm diện tích còn trống, và vẫn trả `DUPLICATE_APARTMENT_CODE` khi trùng mã. Trên schema sạch, smoke P0.1–P0.4, BRS billing, housing/accounts, payments/campaigns, history/reporting, US26 và US27 đạt. `tests/smart_db_smoke.py` còn khóa ở V17 nên không chạy.
-- Chưa áp dụng V23 lên schema demo của người dùng.
+- Bản V23 đầu tiên dùng `CREATE OR REPLACE VIEW`, cần quyền DROP mà tài khoản migration không có, nên dừng giữa chừng trên schema demo. Bản sửa tạo view bằng `CREATE SQL SECURITY INVOKER VIEW` như V10–V17. Đã chạy lại với đúng bộ quyền của `Setup-BlueMoonMySql.ps1`: Flyway V1→V23, health UP và seed đạt. Schema demo đã chạy dở V23 cần dựng lại bằng `New-BlueMoonDemo.ps1 -Recreate`.
 
 ## 14/12/2026 · Tòa A, 30 tầng
 

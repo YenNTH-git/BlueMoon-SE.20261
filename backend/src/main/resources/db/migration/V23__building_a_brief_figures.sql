@@ -90,7 +90,7 @@ END$$
 DELIMITER ;
 
 -- One row per floor of building A, including floors that have no apartment yet.
-CREATE OR REPLACE SQL SECURITY INVOKER VIEW building_floor_usage AS
+CREATE SQL SECURITY INVOKER VIEW building_floor_usage AS
 WITH RECURSIVE floor_number (floor) AS (
   SELECT 1 UNION ALL SELECT floor + 1 FROM floor_number WHERE floor < 30
 )
