@@ -1,5 +1,10 @@
 # Thiết kế cơ sở dữ liệu v1
 
+## V21 · Mật khẩu khi đăng ký thủ quỹ
+
+- `cashier_registration_requests.pending_password_hash` lưu BCrypt của mật khẩu do ứng viên đặt khi yêu cầu còn chờ. Máy chủ dùng hash đó trong thao tác duyệt, trigger V13 tạo CASHIER và phân công tòa trong cùng giao dịch.
+- Sau cả hai kết quả duyệt hoặc từ chối, trường hash trong yêu cầu phải NULL. Yêu cầu lịch sử giữ nguyên dữ liệu và giao diện chỉ hiển thị trạng thái có thể duyệt.
+
 ## V20 · Cổng chủ hộ US27
 
 - `accounts` chấp nhận role `USER`. `resident_portal_accounts` giới hạn một liên kết tài khoản cho mỗi căn và ghi hộ, chủ hộ đủ điều kiện lúc cấp.

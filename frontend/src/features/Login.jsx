@@ -32,7 +32,7 @@ export default function Login({ session, onLogin, extra }) {
       <div><strong>BlueMoon</strong><p>Quản lý chung cư</p></div>
     </div>
     <h1>Đăng nhập</h1>
-    <p>Sử dụng tài khoản Ban quản trị đã cấp.</p>
+    <p>Sử dụng tài khoản BlueMoon của bạn.</p>
     <form onSubmit={submit}>
       <label>Tên đăng nhập<input name="login" autoComplete="username" required maxLength={120} /></label>
       <Field field={{ name: 'password', label: 'Mật khẩu', type: 'password', required: true,

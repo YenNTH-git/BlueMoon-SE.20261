@@ -6,6 +6,8 @@ Phần mở rộng US26 giao thao tác nhập thông báo điện, nước, inte
 
 Phần mở rộng US27 cấp role USER cho chủ hộ. Hồ sơ căn, công nợ, giao dịch và yêu cầu được giới hạn theo hộ. Chủ hộ gửi yêu cầu thêm nhân khẩu và phản ánh để ADMIN xử lý, xem quỹ đang mở và đổi mật khẩu. Giữ ưu tiên gốc của US27. Xem [quy tắc cổng chủ hộ](DECISIONS.md#cổng-chủ-hộ-us27).
 
+Luồng bổ sung của US01 cho phép người xin làm thủ quỹ gửi yêu cầu và đặt trước mật khẩu. ADMIN duyệt yêu cầu để hệ thống cấp role CASHIER. Cấp tài khoản trực tiếp P0.4 và cấp tài khoản USER vẫn theo quy tắc hiện hành. Xem [đăng ký thủ quỹ](DECISIONS.md#đăng-ký-thủ-quỹ).
+
 ## Phạm vi nghiệm thu P0.4
 
 P0.4 đối chiếu US01–US04 và TS01. ADMIN cấp tài khoản CASHIER theo D03. Hồ sơ cá nhân giới hạn ở tên hiển thị và liên hệ tùy chọn. Đổi/reset mật khẩu, khóa và xóa mềm vô hiệu hóa phiên cũ. Ưu tiên backlog và trạng thái duyệt của nhóm theo bảng truy vết bên dưới. Xem [quyết định và câu hỏi mở](DECISIONS.md).

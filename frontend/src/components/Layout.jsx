@@ -48,7 +48,8 @@ export default function Layout({ session, onLogout, preview, Scope }) {
     : [...modules, ...adminPortalModules, overview];
   const title = pageModules.find((item) => item.path === pathname)?.label
     || (preview && pathname.startsWith('/can-ho/') ? 'Hồ sơ căn hộ' :
-      pathname === '/dang-nhap' ? 'Đăng nhập' : 'Trang không tồn tại');
+      pathname === '/dang-nhap' ? 'Đăng nhập' :
+      pathname === '/dang-ky-thu-quy' ? 'Đăng ký thủ quỹ' : 'Trang không tồn tại');
   const role = isResident ? 'Chủ hộ' : session?.authorities.includes('ROLE_ADMIN') ? 'Ban quản trị' : 'Thủ quỹ';
 
   useEffect(() => {
@@ -72,8 +73,8 @@ export default function Layout({ session, onLogout, preview, Scope }) {
     setOpen(true);
   }
 
-  const guestPreview = preview && ['/dang-ky-thu-quy', '/trang-thai-dang-ky'].includes(pathname);
-  return <div className={(pathname === '/dang-nhap' && !session) || guestPreview ? 'shell shell-login' : 'shell'}>
+  const guestRegistration = pathname === '/dang-ky-thu-quy' || (preview && pathname === '/trang-thai-dang-ky');
+  return <div className={(pathname === '/dang-nhap' && !session) || guestRegistration ? 'shell shell-login' : 'shell'}>
     <a className="skip-link" href="#main-content">Đến nội dung chính</a>
     <aside className="sidebar"><SidebarContent session={session} preview={preview} /></aside>
     <dialog ref={drawer} id="sidebar" className="navigation-drawer" aria-label="Điều hướng BlueMoon"
@@ -109,7 +110,7 @@ export default function Layout({ session, onLogout, preview, Scope }) {
       </header>
       <main ref={content} id="main-content" tabIndex={-1}>
         {preview && <p className="smart-preview-notice no-print">Smart UI Preview · Dữ liệu mô phỏng trên trình duyệt</p>}
-        {Scope && session && !guestPreview && <Scope key={session.accountId} session={session}
+        {Scope && session && !guestRegistration && <Scope key={session.accountId} session={session}
           changed={() => setScopeRevision((value) => value + 1)} />}
         <PendingPaymentPanel /><Outlet key={scopeRevision} />
       </main>
