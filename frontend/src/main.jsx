@@ -9,6 +9,7 @@ import AccountPassword from './features/AccountPassword';
 import Campaigns from './features/Campaigns';
 import Apartments from './features/Apartments';
 import Households from './features/Households';
+import HouseholdVehicles from './features/HouseholdVehicles';
 import FeeTypes from './features/FeeTypes';
 import BillingPeriods from './features/BillingPeriods';
 import MandatoryCollections from './features/MandatoryCollections';
@@ -78,6 +79,7 @@ function App({ preview }) {
         <Route path="/can-ho" element={protectedPage(<Apartments isAdmin={isAdmin} previewSession={preview ? session : undefined} />)} />
         {preview && <Route path="/can-ho/:id" element={protectedPage(<preview.ApartmentProfile isAdmin={isAdmin} />)} />}
         <Route path="/nhan-khau" element={protectedPage(<Households preview={Boolean(preview)} />, true)} />
+        <Route path="/dang-ky-xe" element={protectedPage(<HouseholdVehicles />, true)} />
         <Route path="/danh-muc-phi" element={protectedPage(<FeeTypes />, true)} />
         <Route path="/ky-thu" element={protectedPage(<BillingPeriods preview={Boolean(preview)} />, true)} />
         <Route path="/khoan-phai-thu" element={protectedPage(<MandatoryCollections isAdmin={isAdmin} preview={Boolean(preview)} />)} />
