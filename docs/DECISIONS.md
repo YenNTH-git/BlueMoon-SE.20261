@@ -1,5 +1,11 @@
 # Quyết định và câu hỏi mở
 
+## Thu hộ tiện ích US26
+
+- CASHIER nhập từng khoản điện, nước hoặc internet theo số tiền trên thông báo của nhà cung cấp. **Thêm khoản thu hộ** nằm trong **Khoản phải thu**. ADMIN lập và chốt kỳ, xem công nợ ở chế độ chỉ đọc.
+- Chỉ lập cho căn đang có hộ trong kỳ chưa chốt. Mỗi bộ căn, kỳ và loại dịch vụ có một khoản. Khoản gắn với hộ hiện hành, kỳ giữ nguyên hộ chịu phí nếu căn đã có khoản của hộ khác. Lập lại kỳ giữ các khoản đã nhập. Chốt kỳ khóa việc thêm khoản, phần nợ vẫn thu theo luồng chung.
+- V19 tạo ba loại phí thu hộ để phân loại khoản phải thu. Số tiền nhập tay được lưu cùng thông tin căn và hộ tại lúc lập. Thu tiền và in phiếu dùng giao dịch hiện có.
+
 ## Đăng ký xe theo yêu cầu mở rộng US25
 
 - ADMIN đăng ký ô tô và xe máy theo chủ hộ hiệu lực của căn. Hộ giữ xe khi thay chủ hộ trong cùng hộ. Xe của hộ cũ không chuyển sang hộ mới. Biển số chuẩn hóa thành chữ hoa và bỏ dấu cách, chấm, gạch ngang trước khi kiểm tra trùng trên toàn hệ thống.
@@ -29,7 +35,7 @@
 - Quan hệ nhân khẩu không suy từ họ tên. Dữ liệu cũ là `UNKNOWN`. Đổi chủ hộ không ghi đè quan hệ mà sinh `NEEDS_REVIEW` để ADMIN rà soát.
 - Mã phiếu ngắn PT/DG đánh số theo tháng Việt Nam của thời điểm nhận tiền, phần số mở rộng sau 9999 và không quay vòng. Mã ngắn chỉ để hiển thị và tra cứu. UUID và `receipt_code` vẫn là khóa phục hồi.
 - Giao dịch, bút toán đảo, phân công và yêu cầu đã duyệt không bị xóa. Kỳ đã chốt, đơn giá đã dùng và khoản phải thu của kỳ đã chốt là bất biến ở mức database.
-- Biểu phí demo DV 5.000 đ/m²/tháng và QL 100.000 đ/căn/tháng chỉ có trong seed. **Câu hỏi mở:** đối chiếu với BRS gốc trước khi xác lập. Phí xe, điện và nước chưa nằm trong phạm vi.
+- Biểu phí demo DV 5.000 đ/m²/tháng và QL 100.000 đ/căn/tháng chỉ có trong seed. **Câu hỏi mở:** đối chiếu với BRS gốc trước khi xác lập. Phí xe và thu hộ tiện ích thuộc phần mở rộng sau v1.
 - Mật khẩu demo dùng chung chỉ dành cho môi trường demo local. Mật khẩu được nhập qua biến môi trường hoặc dấu nhắc ẩn, không có trong Git, migration hay seed. **Câu hỏi mở:** chính sách mật khẩu ban đầu cho tài khoản được duyệt ở môi trường không phải demo.
 
 ## Hồ sơ và vòng đời tài khoản P0.4

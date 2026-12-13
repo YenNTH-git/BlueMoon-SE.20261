@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 public class FeeType {
     public enum Nature { MANDATORY, VOLUNTARY }
     public enum CalculationType {
-        AREA, FLAT, UNCONFIGURED, PARKING_CAR, PARKING_MOTORBIKE;
+        AREA, FLAT, UNCONFIGURED, PARKING_CAR, PARKING_MOTORBIKE, UTILITY_MANUAL;
 
         public boolean parking() {
             return this == PARKING_CAR || this == PARKING_MOTORBIKE;

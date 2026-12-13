@@ -1,5 +1,10 @@
 # Thiết kế cơ sở dữ liệu v1
 
+## V19 · Thu hộ tiện ích US26
+
+- V19 thêm ba loại phí `UTILITY_MANUAL`. Khoản nhập tay dùng bảng `charges`, có `fee_rate_id` NULL, số lượng 1 và lưu số tiền theo thông báo tại lúc lập.
+- API khóa kỳ và căn, kiểm tra hộ hiện hành, tạo khoản và ghi audit trong cùng giao dịch. Khóa duy nhất kỳ–căn–loại phí chặn khoản trùng. Các view công nợ và phiếu thu đọc khoản từ luồng chung.
+
 ## V12–V17 · Smart Database
 
 Chi tiết ở [SMART_DATABASE_DESIGN.md](SMART_DATABASE_DESIGN.md), hợp đồng dữ liệu ở [SMART_DATA_CONTRACT.md](SMART_DATA_CONTRACT.md) và kết quả kiểm thử ở [DATABASE_TEST_REPORT.md](DATABASE_TEST_REPORT.md).

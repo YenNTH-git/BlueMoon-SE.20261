@@ -10,8 +10,11 @@ const statusOptions = [['true', 'Đang áp dụng'], ['false', 'Ngừng áp dụ
 const active = { name: 'active', label: 'Trạng thái', options: statusOptions, parse: (value) => value === 'true' };
 const formulas = [['AREA', 'Theo diện tích căn'], ['FLAT', 'Cố định mỗi căn'], ['UNCONFIGURED', 'Chưa cấu hình']];
 const calculationType = { name: 'calculationType', label: 'Công thức tính', options: formulas, required: true };
-const parkingFormulas = { PARKING_CAR: 'Theo số ô tô của hộ', PARKING_MOTORBIKE: 'Theo số xe máy của hộ' };
-const formulaLabel = (row) => parkingFormulas[row.calculationType]
+const reservedFormulas = {
+  PARKING_CAR: 'Theo số ô tô của hộ', PARKING_MOTORBIKE: 'Theo số xe máy của hộ',
+  UTILITY_MANUAL: 'Nhập theo thông báo',
+};
+const formulaLabel = (row) => reservedFormulas[row.calculationType]
   ?? formulas.find(([key]) => key === row.calculationType)?.[1];
 const columns = [
   ['Mã loại phí', (row) => row.code],
@@ -45,7 +48,9 @@ export default function FeeTypes() {
   if (fee) return <FeeRates fee={fee} onClose={() => setFee(null)} />;
   return <Management title="Danh mục phí" description="Quản lý loại phí, công thức và giá theo tháng hiệu lực."
     endpoint="/fee-types" columns={columns} detail={detail} fields={fields}
-    actions={(row) => row.nature === 'MANDATORY' && <button className="outline" onClick={() => setFee(row)}>Đơn giá</button>}
+    canEdit={(row) => row.calculationType !== 'UTILITY_MANUAL'}
+    actions={(row) => row.nature === 'MANDATORY' && row.calculationType !== 'UTILITY_MANUAL'
+      && <button className="outline" onClick={() => setFee(row)}>Đơn giá</button>}
     filters={[
       search,
       { ...nature, defaultValue: '', options: [['', 'Tất cả'], ...natures] },

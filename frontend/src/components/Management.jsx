@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { api, sessionAction } from '../api/client';
 import { EmptyState, ErrorState, LoadingState, TableRegion } from './Surface';
 
-export default function Management({ title, description, heading: Heading = 'h1', endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, actionIndex = columns.length, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input }) {
+export default function Management({ title, description, heading: Heading = 'h1', endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, actionIndex = columns.length, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input, headerAction, children }) {
   const [query, setQuery] = useState(initialQuery);
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
@@ -100,7 +100,9 @@ export default function Management({ title, description, heading: Heading = 'h1'
     <div className="management-head">
       <div><Heading>{title}</Heading>{description && <p>{description}</p>}</div>
       {!readOnly && <button className="primary" onClick={(event) => openForm({}, event)}>Thêm mới</button>}
+      {headerAction}
     </div>
+    {children}
     {filters.length > 0 && <form className="management-filters" onSubmit={search}>
       {filters.map((field) => <Field key={field.name} field={field} value={initialQuery[field.name]} />)}
       <button className="outline">Tìm kiếm</button>
