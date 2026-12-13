@@ -43,7 +43,7 @@ Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mậ
 .\scripts\Stop-BlueMoon.ps1 -Profile smart
 ```
 
-Hồ sơ `smart` kiểm tra Flyway V17 đã thành công và khởi động với Flyway tắt. Launcher này dùng luôn schema và dữ liệu đang có. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
+Hồ sơ `smart` kiểm tra Flyway V18 đã thành công và khởi động với Flyway tắt. Launcher này dùng luôn schema và dữ liệu đang có. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
 
 **Với database của bạn** (`bluemoon_db`, đã tạo bằng mục Chuẩn bị MySQL local): chạy `.\scripts\Start-BlueMoon.ps1`. Lần đầu script hỏi schema, hai tài khoản MySQL và cổng. Lần đầu trên schema trống thì thêm `-BootstrapAdmin` để tạo ADMIN.
 
@@ -149,6 +149,8 @@ Smoke P0.3 dùng schema thử riêng. Chạy `python tests/p03_payment_smoke.py 
 Smoke P0.4 dùng một schema thử mới có tiền tố `p04_`. Chạy `python tests/p04_accounts_smoke.py --base http://127.0.0.1:5173` rồi `node tests/p04_accounts_ui_smoke.mjs http://127.0.0.1:5173`. Có thể truyền nhóm tùy chọn MySQL như P0.3 để đối chiếu audit.
 
 ## Thu phí và sao lưu
+
+ADMIN dùng mục **Đăng ký xe** để thêm xe cho căn đang có chủ hộ. Sau migration V18, **Danh mục và biểu phí** có phí ô tô 1.200.000 đồng/xe/tháng và phí xe máy 70.000 đồng/xe/tháng. Kỳ thu mới tính từng loại theo số xe đã đăng ký của hộ. Để chạy smoke US25 trên schema riêng, dùng `python tests/vehicle_parking_smoke.py http://127.0.0.1:18218` với biến môi trường kiểm thử như trên.
 
 Thủ quỹ dùng **Khoản phải thu** để ghi nhận đúng một khoản và **Đóng góp** để ghi nhận đúng một quỹ mỗi lần. Hai vai trò xem **Giao dịch thu** và xuất CSV. Thủ quỹ xem/in lại từng phiếu tại chi tiết giao dịch. Kỳ đã chốt giữ nguyên các khoản và vẫn nhận tiền nợ.
 

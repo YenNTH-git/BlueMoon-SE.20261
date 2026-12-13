@@ -1,5 +1,12 @@
 # Tiến độ BlueMoon
 
+## 13/12/2026 · Đăng ký xe và phí gửi xe US25
+
+- Nhánh `codex/vehicle-parking-fees` bổ sung chức năng ADMIN đăng ký biển số duy nhất theo chủ hộ hiện hành. V18 thêm phí ô tô 1.200.000 đồng/xe/tháng và phí xe máy 70.000 đồng/xe/tháng. Phát sinh theo số xe của đúng hộ và lưu số lượng, đơn giá trong snapshot kỳ.
+- Maven Wrapper package và Vite build đạt. Flyway áp dụng V1–V18 trên MySQL 8.4.13 cô lập. Smoke P0.2 đạt cho các luồng diện tích, giá cố định, thông báo, chốt kỳ và công nợ có sẵn.
+- Smoke US25 đạt cho phân quyền, biển số trùng sau chuẩn hóa, căn không có chủ hộ, giá ban đầu và số lượng. Hai ô tô ra 2.400.000 đồng và ba xe máy ra 210.000 đồng; thêm xe chỉ ảnh hưởng khoản của kỳ sau. Hộ mới tại cùng căn không nhận phí xe của hộ cũ. Edge headless kiểm tra ADMIN đăng ký xe và thấy cả hai đơn giá.
+- Chưa triển khai V18 trên database dùng chung. Chưa có thao tác ngừng đăng ký hoặc chuyển xe sang hộ khác trong đợt này.
+
 ## 08/12/2026 · Tích hợp PR #5 vào Smart UI
 
 - Giữ bảng, trạng thái và phiếu A4 của Smart UI. `shortCode` được ưu tiên ở giao dịch, Dashboard, phiếu, lịch sử khoản/quỹ, kết quả thu và phục hồi; `receiptCode` vẫn phục vụ tra cứu và tương thích. CSV dùng mã ngắn khi có. Smart UI Preview mô phỏng mã hiển thị và mã thao tác riêng.
