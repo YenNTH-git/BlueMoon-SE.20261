@@ -41,13 +41,16 @@ class Client:
         return self.call("/auth/login", expect, "POST", {"login": login, "password": password})
 
 
-def free_apartment_codes(admin, count=1, floor=None):
+def free_apartment_codes(admin, count=1, floor=None, area_each=100):
+    """Pick codes on a floor that still has room: V23 caps each floor at the 450 m² site."""
     floors = [floor] if floor is not None else secrets.SystemRandom().sample(range(1, 31), 30)
     for candidate in floors:
-        used = {row["code"] for row in admin.call(f"/apartments?floor={candidate}&size=100")["items"]}
+        rows = admin.call(f"/apartments?floor={candidate}&size=100")["items"]
+        used = {row["code"] for row in rows}
+        used_area = sum(float(row["areaM2"]) for row in rows)
         available = [f"A-{candidate}{unit:02d}" for unit in range(1, 100)
                      if f"A-{candidate}{unit:02d}" not in used]
-        if len(available) >= count:
+        if len(available) >= count and used_area + count * area_each <= 450:
             return secrets.SystemRandom().sample(available, count)
     raise AssertionError("The test schema has no suitable apartment codes left.")
 
