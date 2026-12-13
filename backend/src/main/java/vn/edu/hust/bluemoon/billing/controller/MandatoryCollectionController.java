@@ -11,6 +11,7 @@ import vn.edu.hust.bluemoon.billing.dto.PaymentInput;
 import vn.edu.hust.bluemoon.billing.service.PaymentOperationService;
 import vn.edu.hust.bluemoon.billing.service.MandatoryCollectionService;
 import vn.edu.hust.bluemoon.billing.service.MandatoryCollectionService.*;
+import vn.edu.hust.bluemoon.billing.service.UtilityChargeService;
 import vn.edu.hust.bluemoon.common.dto.PageResult;
 import vn.edu.hust.bluemoon.identity.service.AccountDetailsService.AccountPrincipal;
 
@@ -19,7 +20,19 @@ import vn.edu.hust.bluemoon.identity.service.AccountDetailsService.AccountPrinci
 public class MandatoryCollectionController {
     private final MandatoryCollectionService collection;
 
-    public MandatoryCollectionController(MandatoryCollectionService collection) { this.collection = collection; }
+    private final UtilityChargeService utilities;
+
+    public MandatoryCollectionController(MandatoryCollectionService collection, UtilityChargeService utilities) {
+        this.collection = collection;
+        this.utilities = utilities;
+    }
+
+    @PostMapping("/utilities")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Charge createUtility(@Valid @RequestBody UtilityChargeService.Input input,
+            @AuthenticationPrincipal AccountPrincipal actor) {
+        return utilities.create(input, actor.id());
+    }
 
     @GetMapping
     public ChargePage list(@RequestParam(required=false) String apartmentCode,

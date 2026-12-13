@@ -4,6 +4,7 @@ import Management from '../components/Management';
 import { api } from '../api/client';
 import ChargeHistory from './ChargeHistory';
 import PaymentForm, { formatMoney, PaymentResult } from './PaymentForm';
+import UtilityChargeForm from './UtilityChargeForm';
 import { StatusBadge } from '../components/Surface';
 
 const states = [['', 'Tất cả'], ['UNPAID', 'Chưa thu'], ['PARTIAL', 'Thu một phần'], ['PAID', 'Đã thanh toán']];
@@ -18,13 +19,16 @@ const columns = [
 ];
 
 export default function MandatoryCollections({ isAdmin, preview = false }) {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [selected, setSelected] = useState(null);
   const [history, setHistory] = useState(null);
   const [payment, setPayment] = useState(null);
   const [version, setVersion] = useState(0);
   const [fees, setFees] = useState([]);
   const [error, setError] = useState('');
+  const [utilityOpen, setUtilityOpen] = useState(false);
+  const [utilitySaved, setUtilitySaved] = useState(null);
+  const utilityTrigger = useRef(null);
   const paymentHeading = useRef(null);
   const paymentTrigger = useRef(null);
 
@@ -37,7 +41,7 @@ export default function MandatoryCollections({ isAdmin, preview = false }) {
     api('/charges/fee-options', { signal: controller.signal }).then(setFees)
       .catch((problem) => { if (problem.name !== 'AbortError') setError(problem.message); });
     return () => controller.abort();
-  }, []);
+  }, [version]);
 
   useEffect(() => {
     const chargeId = params.get('chargeId');
@@ -64,6 +68,9 @@ export default function MandatoryCollections({ isAdmin, preview = false }) {
   return <>
     {error && <p className="notice" role="alert">{error}</p>}
     {payment && <PaymentResult payment={payment} />}
+    {utilitySaved && <p className="success" role="status">
+      Đã thêm {utilitySaved.feeName.toLowerCase()} cho căn {utilitySaved.apartmentCode} kỳ {utilitySaved.month}.
+    </p>}
     {selected && <section className="panel management payment-panel" aria-labelledby="payment-title">
       <p className="page-context">Ghi nhận thu phí</p>
       <h2 id="payment-title" ref={paymentHeading} tabIndex={-1}>{selected.apartmentCode} · {selected.feeName} · {selected.month}</h2>
@@ -81,6 +88,10 @@ export default function MandatoryCollections({ isAdmin, preview = false }) {
         }} onSaved={saved} />
     </section>}
     <Management key={params.toString()} refreshKey={version} initialQuery={initialQuery} title="Khoản phải thu"
+      headerAction={!isAdmin && !preview && <button ref={utilityTrigger} className="primary"
+        disabled={utilityOpen || !!selected} onClick={() => {
+          setHistory(null); setPayment(null); setUtilitySaved(null); setUtilityOpen(true);
+        }}>Thêm khoản thu hộ</button>}
       description={params.get("householdId") ? "Đang lọc công nợ theo hộ được chọn." : "Tra cứu công nợ theo căn, tháng và loại phí."}
       fixedQuery={params.get("householdId") ? { householdId: params.get("householdId") } : {}} endpoint="/charges" readOnly columns={columns} actionIndex={2}
       filters={[{ name: 'apartmentCode', label: 'Mã căn' }, { name: 'month', label: 'Tháng', type: 'month' },
@@ -93,13 +104,24 @@ export default function MandatoryCollections({ isAdmin, preview = false }) {
       </dl>}
       actions={(row) => <>
         {preview && row.apartmentId && <Link className="outline" to={'/can-ho/' + row.apartmentId + '?tab=fees'}>Hồ sơ căn</Link>}
-        <button className="outline" disabled={!!selected} onClick={() => setHistory(row)}>Chi tiết khoản</button>
+        <button className="outline" disabled={!!selected || utilityOpen} onClick={() => setHistory(row)}>Chi tiết khoản</button>
         {!isAdmin && row.paymentStatus !== 'PAID' &&
-          <button className="primary" disabled={!!selected} onClick={(event) => {
+          <button className="primary" disabled={!!selected || utilityOpen} onClick={(event) => {
             paymentTrigger.current = event.currentTarget;
             setSelected(row); setHistory(null); setPayment(null);
           }}>Thu tiền</button>}
-      </>} />
+      </>}>
+      {utilityOpen && <UtilityChargeForm defaults={initialQuery} onCancel={() => {
+        setUtilityOpen(false);
+        requestAnimationFrame(() => utilityTrigger.current?.focus());
+      }} onSaved={(charge) => {
+        setUtilityOpen(false);
+        setUtilitySaved(charge);
+        setParams({ apartmentCode: charge.apartmentCode, month: charge.month });
+        setVersion((value) => value + 1);
+        requestAnimationFrame(() => utilityTrigger.current?.focus());
+      }} />}
+    </Management>
     {history && <ChargeHistory key={history.id} charge={history} onClose={() => setHistory(null)} />}
   </>;
 }

@@ -8,7 +8,7 @@ Tài liệu này tóm tắt database của BlueMoon và hướng dẫn chạy My
 | --- | --- |
 | Hệ quản trị | MySQL 8, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci` |
 | Schema mặc định | `bluemoon_db` |
-| Quản lý schema | Flyway, migration `V1`–`V17` trong [`backend/src/main/resources/db/migration`](../backend/src/main/resources/db/migration) |
+| Quản lý schema | Flyway, migration `V1`–`V19` trong [`backend/src/main/resources/db/migration`](../backend/src/main/resources/db/migration) |
 | Kiểm tra schema | Hibernate `ddl-auto=validate`, không tự tạo bảng |
 | Tài khoản ứng dụng | `bluemoon_app`: `SELECT, INSERT, UPDATE, DELETE` |
 | Tài khoản migration | `bluemoon_migrate`: thêm `CREATE, ALTER, INDEX, REFERENCES, CREATE VIEW, SHOW VIEW, TRIGGER`. Server cần `log_bin_trust_function_creators = 1` để tài khoản không có SUPER tạo được trigger |
@@ -33,7 +33,7 @@ Quy ước kiểu dữ liệu:
 | | `residents` | Nhân khẩu: mã, vai trò trong hộ, loại cư trú, trạng thái xác minh, quan hệ với chủ hộ (V14) |
 | | `residency_events` | Đến, đi, tạm trú, tạm vắng có khoảng hiệu lực |
 | | `resident_effective_status` (view) | Trạng thái cư trú hiệu lực theo ngày Việt Nam |
-| Phí và kỳ thu | `fee_types` | Loại phí `MANDATORY/VOLUNTARY`, cách tính `AREA/FLAT/UNCONFIGURED` |
+| Phí và kỳ thu | `fee_types` | Loại phí `MANDATORY/VOLUNTARY`, cách tính `AREA/FLAT/UNCONFIGURED/PARKING_CAR/PARKING_MOTORBIKE/UTILITY_MANUAL` |
 | | `fee_rates` | Đơn giá theo tháng hiệu lực, có lý do đổi giá |
 | | `billing_periods` | Kỳ thu theo tháng, `DRAFT` (đang thu) hoặc `FINALIZED` (đã chốt), có `revision` |
 | | `charges` | Khoản phải thu theo kỳ–căn–loại phí, giữ snapshot diện tích, đơn giá, tên hộ, đơn vị |
@@ -91,12 +91,14 @@ erDiagram
 | V15 | Mã phiếu ngắn PT/DG, chặn sửa/xóa giao dịch |
 | V16 | Bảo toàn đơn giá đã dùng, kỳ đã chốt và khoản phải thu |
 | V17 | View hồ sơ căn, công nợ, sổ giao dịch, phạm vi thủ quỹ |
+| V18 | Đăng ký xe theo hộ và hai biểu phí gửi xe |
+| V19 | Ba loại phí thu hộ tiện ích và khoản nhập tay có `fee_rate_id` NULL |
 
-Không sửa migration đã phát hành. Thay đổi schema mới phải là file `V18__...sql` trở đi. Thiết kế V12–V17: [SMART_DATABASE_DESIGN.md](SMART_DATABASE_DESIGN.md), hợp đồng dữ liệu: [SMART_DATA_CONTRACT.md](SMART_DATA_CONTRACT.md), kiểm thử: [DATABASE_TEST_REPORT.md](DATABASE_TEST_REPORT.md).
+Không sửa migration đã phát hành. Thay đổi schema mới dùng số phiên bản tiếp theo. Xem [thiết kế V12–V17](SMART_DATABASE_DESIGN.md), [hợp đồng dữ liệu](SMART_DATA_CONTRACT.md) và [báo cáo kiểm thử](DATABASE_TEST_REPORT.md).
 
 ## 2. Cài đặt và chạy
 
-> **Cách nhanh:** Dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart` cho `bluemoon_smart_demo` V17 đã có dữ liệu. Launcher xác minh V17 rồi chạy với Flyway tắt. `.\scripts\New-BlueMoonDemo.ps1` dành cho việc dựng một demo riêng. Xem [README](../README.md#chạy-nhanh-một-lệnh).
+> **Cách nhanh:** Dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart` cho `bluemoon_smart_demo` V19 đã có dữ liệu. Launcher xác minh V19 rồi chạy với Flyway tắt. `.\scripts\New-BlueMoonDemo.ps1` dành cho việc dựng một demo riêng. Xem [README](../README.md#chạy-nhanh-một-lệnh).
 
 ### Yêu cầu
 
@@ -150,7 +152,7 @@ $env:BLUEMOON_ADMIN_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Mậ
 .\mvnw.cmd spring-boot:run
 ```
 
-Khi khởi động, Flyway áp dụng V1–V17 bằng `bluemoon_migrate`, sau đó Hibernate kiểm tra schema và ứng dụng tạo ADMIN. Khi log báo backend đã chạy, dừng bằng Ctrl+C, xóa biến bootstrap và chạy lại bình thường:
+Khi khởi động, Flyway áp dụng V1–V19 bằng `bluemoon_migrate`, sau đó Hibernate kiểm tra schema và ứng dụng tạo ADMIN. Khi log báo backend đã chạy, dừng bằng Ctrl+C, xóa biến bootstrap và chạy lại bình thường:
 
 ```powershell
 Remove-Item Env:BLUEMOON_BOOTSTRAP_ADMIN, Env:BLUEMOON_ADMIN_LOGIN, Env:BLUEMOON_ADMIN_PASSWORD
@@ -182,14 +184,14 @@ Mở [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite chuyển `/api` tới 
 ### Bước 4. Kiểm tra kết nối
 
 - [http://127.0.0.1:5173/api/v1/health](http://127.0.0.1:5173/api/v1/health) qua proxy frontend, hoặc [http://127.0.0.1:8080/api/v1/health](http://127.0.0.1:8080/api/v1/health) trực tiếp. Kết quả đúng là HTTP 200 với `{"status":"UP","database":"UP"}`.
-- Trong MySQL: `SELECT version, success FROM bluemoon_db.flyway_schema_history ORDER BY installed_rank;` phải có V1–V17 với `success = 1`.
+- Trong MySQL, `SELECT version, success FROM bluemoon_db.flyway_schema_history ORDER BY installed_rank;` phải có V1–V19 với `success = 1`.
 - Đăng nhập bằng ADMIN vừa tạo và mở Dashboard.
 
 ### Bước 5. Nạp dữ liệu demo (tùy chọn)
 
 [`scripts/seed-demo.sql`](../scripts/seed-demo.sql) dựng một chung cư hư cấu: 3 tòa A/B/C, 72 căn (có người ở, trống, cần rà soát, đã đổi hộ), 190 nhân khẩu có quan hệ với chủ hộ, thường trú/tạm trú/tạm vắng, 2 ADMIN và 5 thủ quỹ phân công theo tòa (một người phụ trách hai tòa, một người đã khóa), yêu cầu đăng ký chờ duyệt/đã duyệt/bị từ chối, phí DV (5.000 đ/m²) và QL (100.000 đ/căn), kỳ 10–11/2026 đã chốt, kỳ 12/2026 đang thu, căn chưa thu/thu một phần/thu đủ, 341 phiếu có mã ngắn và ba quỹ góp. Chi tiết ở [thiết kế](SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo).
 
-Chỉ dùng schema demo riêng, ví dụ `bluemoon_demo`, tạo bằng `.\scripts\Setup-BlueMoonMySql.ps1 -Database bluemoon_demo -AppUser bluemoon_demo_app -MigrationUser bluemoon_demo_migrate`. Chạy backend một lần với bootstrap ADMIN để Flyway lên V17.
+Chỉ dùng schema demo riêng, ví dụ `bluemoon_demo`, tạo bằng `.\scripts\Setup-BlueMoonMySql.ps1 -Database bluemoon_demo -AppUser bluemoon_demo_app -MigrationUser bluemoon_demo_migrate`. Chạy backend một lần với bootstrap ADMIN để Flyway lên V19.
 
 1. Sinh hash mật khẩu demo. Script đọc `$env:BLUEMOON_DEMO_PASSWORD` hoặc hỏi ẩn, không ghi mật khẩu ra file:
 

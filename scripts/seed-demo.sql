@@ -74,7 +74,8 @@ BEGIN
       SET MESSAGE_TEXT = 'Seed aborted: no active ADMIN. Start the backend once with BLUEMOON_BOOTSTRAP_ADMIN=true.';
   END IF;
   IF EXISTS (SELECT 1 FROM buildings) OR EXISTS (SELECT 1 FROM apartments)
-      OR EXISTS (SELECT 1 FROM fee_types WHERE code NOT IN ('PARKING-CAR', 'PARKING-MOTORBIKE'))
+      OR EXISTS (SELECT 1 FROM fee_types WHERE code NOT IN ('PARKING-CAR', 'PARKING-MOTORBIKE',
+        'UTILITY-ELECTRICITY', 'UTILITY-WATER', 'UTILITY-INTERNET'))
       OR EXISTS (SELECT 1 FROM billing_periods) OR EXISTS (SELECT 1 FROM campaigns)
       OR EXISTS (SELECT 1 FROM payments) OR EXISTS (SELECT 1 FROM cashier_registration_requests) THEN
     SIGNAL SQLSTATE '45000'

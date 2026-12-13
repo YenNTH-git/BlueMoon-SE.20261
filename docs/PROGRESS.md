@@ -1,5 +1,11 @@
 # Tiến độ BlueMoon
 
+## 13/12/2026 · Thu hộ điện, nước, internet US26
+
+- CASHIER thêm khoản theo căn, kỳ và dịch vụ từ màn **Khoản phải thu**. V19 bổ sung ba loại phí nhập tay. ADMIN xem công nợ và quản lý kỳ. Khoản thu hộ theo luồng thu tiền và phiếu hiện có.
+- Maven Wrapper package trong thư mục build cô lập và Vite production build đạt. Flyway áp dụng V1–V19 trên MySQL 8.4.13 cô lập. Smoke US26 đạt AC01/AC02 với vai trò CASHIER, kiểm tra khoản trùng, căn trống, kỳ chưa lập hoặc đã chốt, giữ khoản khi lập lại kỳ, thanh toán và phiếu thu.
+- Edge kiểm tra ADMIN chỉ đọc, CASHIER thêm tiền nước và mở form thu tiền ngay trên khoản vừa lưu. Smoke US25, P0.2 và P0.3 đạt. Chưa áp dụng migration lên database dùng chung.
+
 ## 13/12/2026 · Đăng ký xe và phí gửi xe US25
 
 - Bổ sung `scripts/seed-vehicle-demo.sql` cho schema đã nạp dữ liệu demo và chạy V18. Thử nạp và chạy lại trên MySQL cô lập. Xác nhận 6 xe, 3 khoản phải thu tổng 2.680.000 đồng và giữ nguyên 341 giao dịch có sẵn. API đọc đúng số xe và khoản phải thu của hai căn mẫu.

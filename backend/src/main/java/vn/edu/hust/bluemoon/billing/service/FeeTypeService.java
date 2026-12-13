@@ -65,7 +65,7 @@ public class FeeTypeService {
 
     @Transactional
     public View create(Create input, long actor) {
-        rejectNewParkingFormula(input.calculationType());
+        rejectReservedFormula(input.calculationType());
         LocalDate month = BillingPeriodService.firstDay(input.effectiveMonth());
         String code = "F-" + UUID.randomUUID().toString().replace("-", "").substring(0, 30);
         FeeType fee = types.saveAndFlush(new FeeType(code, input.name().strip(), input.description().strip(),
@@ -81,7 +81,9 @@ public class FeeTypeService {
             throw new ApiException(HttpStatus.CONFLICT, "FEE_NATURE_FIXED", "Không thể thay đổi loại bắt buộc hoặc tự nguyện.");
         }
         var formula = input.calculationType() == null ? fee.calculationType() : input.calculationType();
-        if (formula != fee.calculationType()) rejectNewParkingFormula(formula);
+        if (fee.calculationType() == CalculationType.UTILITY_MANUAL || formula != fee.calculationType()) {
+            rejectReservedFormula(formula);
+        }
         if (fee.calculationType() != CalculationType.UNCONFIGURED && fee.calculationType() != formula) {
             throw new ApiException(HttpStatus.CONFLICT, "FEE_FORMULA_FIXED", "Không thể thay đổi công thức đã thiết lập.");
         }
@@ -94,7 +96,11 @@ public class FeeTypeService {
         return detailView(fee);
     }
 
-    private void rejectNewParkingFormula(CalculationType formula) {
+    private void rejectReservedFormula(CalculationType formula) {
+        if (formula == CalculationType.UTILITY_MANUAL) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "UTILITY_FEE_RESERVED",
+                "Loại phí thu hộ được thiết lập sẵn. Thủ quỹ nhập số tiền tại Khoản phải thu.");
+        }
         if (formula.parking()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "PARKING_FEE_RESERVED",
                 "Dùng loại phí gửi xe đã có trong danh mục để tránh tính phí hai lần.");
@@ -126,7 +132,7 @@ public class FeeTypeService {
     @Transactional
     public Map<String, Object> addRate(long typeId, RateInput input, long actor) {
         var fee = get(typeId, true);
-        if (fee.nature() != Nature.MANDATORY || !fee.active()) {
+        if (fee.nature() != Nature.MANDATORY || !fee.active() || fee.calculationType() == CalculationType.UTILITY_MANUAL) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "RATE_NOT_APPLICABLE",
                 "Chỉ lập đơn giá cho loại phí bắt buộc đang áp dụng.");
         }

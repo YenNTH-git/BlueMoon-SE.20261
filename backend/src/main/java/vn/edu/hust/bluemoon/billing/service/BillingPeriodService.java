@@ -198,7 +198,7 @@ public class BillingPeriodService {
             SELECT f.id,f.name,f.unit,f.calculation_type,r.id AS rate_id,r.unit_price FROM fee_types f LEFT JOIN fee_rates r ON r.id=
               (SELECT fr.id FROM fee_rates fr WHERE fr.fee_type_id=f.id AND fr.effective_month<=?
                ORDER BY fr.effective_month DESC LIMIT 1)
-            WHERE f.active=TRUE AND f.nature='MANDATORY' ORDER BY f.id
+            WHERE f.active=TRUE AND f.nature='MANDATORY' AND f.calculation_type<>'UTILITY_MANUAL' ORDER BY f.id
             """, month);
         var issues = new ArrayList<GenerationIssue>();
         if (fees.isEmpty()) issues.add(new GenerationIssue(null, null, "NO_MANDATORY_FEES", "Chưa có loại phí bắt buộc đang áp dụng.", true));
