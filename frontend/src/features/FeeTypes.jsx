@@ -10,7 +10,9 @@ const statusOptions = [['true', 'Đang áp dụng'], ['false', 'Ngừng áp dụ
 const active = { name: 'active', label: 'Trạng thái', options: statusOptions, parse: (value) => value === 'true' };
 const formulas = [['AREA', 'Theo diện tích căn'], ['FLAT', 'Cố định mỗi căn'], ['UNCONFIGURED', 'Chưa cấu hình']];
 const calculationType = { name: 'calculationType', label: 'Công thức tính', options: formulas, required: true };
-const formulaLabel = (row) => formulas.find(([key]) => key === row.calculationType)?.[1];
+const parkingFormulas = { PARKING_CAR: 'Theo số ô tô của hộ', PARKING_MOTORBIKE: 'Theo số xe máy của hộ' };
+const formulaLabel = (row) => parkingFormulas[row.calculationType]
+  ?? formulas.find(([key]) => key === row.calculationType)?.[1];
 const columns = [
   ['Mã loại phí', (row) => row.code],
   ['Tên loại phí', (row) => row.name],

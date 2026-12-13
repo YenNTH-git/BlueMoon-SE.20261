@@ -43,7 +43,7 @@ Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mậ
 .\scripts\Stop-BlueMoon.ps1 -Profile smart
 ```
 
-Hồ sơ `smart` kiểm tra Flyway V17 đã thành công và khởi động với Flyway tắt. Launcher này dùng luôn schema và dữ liệu đang có. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
+Hồ sơ `smart` kiểm tra Flyway V18 đã thành công và khởi động với Flyway tắt. Launcher này dùng luôn schema và dữ liệu đang có. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
 
 **Với database của bạn** (`bluemoon_db`, đã tạo bằng mục Chuẩn bị MySQL local): chạy `.\scripts\Start-BlueMoon.ps1`. Lần đầu script hỏi schema, hai tài khoản MySQL và cổng. Lần đầu trên schema trống thì thêm `-BootstrapAdmin` để tạo ADMIN.
 
@@ -122,6 +122,15 @@ Spring Boot chạy Flyway khi khởi động trước khi kiểm tra schema Hibe
 
 Cách nhanh nhất là `.\scripts\New-BlueMoonDemo.ps1` ở mục [Chạy nhanh](#chạy-nhanh-một-lệnh). Muốn nạp thủ công vào một schema demo V17 rỗng đã có ADMIN, làm theo [README_DATABASE](docs/README_DATABASE.md#bước-5-nạp-dữ-liệu-demo-tùy-chọn). Nội dung dữ liệu và các lớp bảo vệ chống chạy nhầm được mô tả ở [thiết kế database](docs/SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo). Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
 
+**Dữ liệu mẫu gửi xe.** Sau khi demo đã có dữ liệu nền và backend đã áp dụng V18, mở MySQL từ thư mục gốc repo bằng `mysql --default-character-set=utf8mb4 -h 127.0.0.1 -u root -p bluemoon_demo`. Trong dấu nhắc MySQL chạy:
+
+```sql
+SET @bluemoon_vehicle_demo_confirm = 'bluemoon_demo';
+SOURCE scripts/seed-vehicle-demo.sql;
+```
+
+Với tên schema demo khác, thay tên ở cả hai chỗ chọn và xác nhận schema. Script thêm 6 xe cho hai hộ và tạo một kỳ nháp mới, ban đầu gồm các khoản phí xe. Dùng cột `demo_month` và `apartment_code` trong kết quả để lọc trên web. Có thể dùng **Phát sinh khoản còn thiếu** để bổ sung các phí khác. Chạy lại script không tạo bản ghi trùng.
+
 ## Nâng cấp dữ liệu BRS
 
 Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên V1–V5 và chạy tiếp V6–V11. Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
@@ -149,6 +158,8 @@ Smoke P0.3 dùng schema thử riêng. Chạy `python tests/p03_payment_smoke.py 
 Smoke P0.4 dùng một schema thử mới có tiền tố `p04_`. Chạy `python tests/p04_accounts_smoke.py --base http://127.0.0.1:5173` rồi `node tests/p04_accounts_ui_smoke.mjs http://127.0.0.1:5173`. Có thể truyền nhóm tùy chọn MySQL như P0.3 để đối chiếu audit.
 
 ## Thu phí và sao lưu
+
+ADMIN dùng mục **Đăng ký xe** để thêm xe cho căn đang có chủ hộ. Sau migration V18, **Danh mục và biểu phí** có phí ô tô 1.200.000 đồng/xe/tháng và phí xe máy 70.000 đồng/xe/tháng. Kỳ thu mới tính từng loại theo số xe đã đăng ký của hộ. Để chạy smoke US25 trên schema riêng, dùng `python tests/vehicle_parking_smoke.py http://127.0.0.1:18218` với biến môi trường kiểm thử như trên.
 
 Thủ quỹ dùng **Khoản phải thu** để ghi nhận đúng một khoản và **Đóng góp** để ghi nhận đúng một quỹ mỗi lần. Hai vai trò xem **Giao dịch thu** và xuất CSV. Thủ quỹ xem/in lại từng phiếu tại chi tiết giao dịch. Kỳ đã chốt giữ nguyên các khoản và vẫn nhận tiền nợ.
 

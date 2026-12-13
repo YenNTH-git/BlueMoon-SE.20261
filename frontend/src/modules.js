@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Building2, UsersRound, ReceiptText, CalendarDays,
-  HandCoins, HeartHandshake, ChartNoAxesColumnIncreasing, ShieldCheck, ListChecks, UserRound, KeyRound,
+  HandCoins, HeartHandshake, ChartNoAxesColumnIncreasing, ShieldCheck, ListChecks, UserRound, KeyRound, Car,
 } from 'lucide-react';
 
 export const overview = { path: '/', label: 'Tổng quan', icon: LayoutDashboard };
@@ -10,6 +10,7 @@ const groups = [
   { title: 'QUẢN LÝ CƯ TRÚ', modules: [
     { path: '/can-ho', ready: true, label: 'Căn hộ', cashierNavLabel: 'Tra cứu căn hộ', icon: Building2, sprint: 1, detail: 'Hồ sơ căn hộ, diện tích và hộ gia đình.' },
     { path: '/nhan-khau', ready: true, adminOnly: true, label: 'Nhân khẩu', navLabel: 'Hộ gia đình và nhân khẩu', icon: UsersRound, sprint: 1, detail: 'Hồ sơ và xác minh nhân khẩu.' },
+    { path: '/dang-ky-xe', ready: true, adminOnly: true, label: 'Đăng ký xe', icon: Car, detail: 'Đăng ký ô tô và xe máy theo chủ hộ.' },
   ] },
   { title: billingTitle, modules: [
     { path: '/danh-muc-phi', ready: true, adminOnly: true, label: 'Danh mục phí', navLabel: 'Danh mục và biểu phí', icon: ReceiptText, sprint: 1, detail: 'Danh mục khoản thu và đơn giá theo diện tích.' },

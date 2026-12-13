@@ -1,5 +1,11 @@
 # Quyết định và câu hỏi mở
 
+## Đăng ký xe theo yêu cầu mở rộng US25
+
+- ADMIN đăng ký ô tô và xe máy theo chủ hộ hiệu lực của căn. Hộ giữ xe khi thay chủ hộ trong cùng hộ. Xe của hộ cũ không chuyển sang hộ mới. Biển số chuẩn hóa thành chữ hoa và bỏ dấu cách, chấm, gạch ngang trước khi kiểm tra trùng trên toàn hệ thống.
+- V18 thêm hai biểu phí bắt buộc từ tháng áp dụng migration theo giờ Việt Nam. Ô tô 1.200.000 đồng/xe/tháng, xe máy 70.000 đồng/xe/tháng. Mỗi loại lấy số xe của hộ lúc phát sinh khoản. Kỳ đã có khoản giữ số lượng và giá đã lưu. Hộ không có xe ở loại nào thì không sinh khoản loại đó.
+- Backlog gốc vẫn giữ ưu tiên của US25 sau v1. Đợt này bổ sung đăng ký và tính phí xe theo yêu cầu ngày 13/12/2026. Quy trình ngừng đăng ký, chuyển xe giữa các hộ và tính theo số ngày chưa thuộc đợt này.
+
 ## Smart UI · Câu hỏi mở để chốt hợp đồng
 
 - D03 và P0.4 hiện ghi tài khoản CASHIER do ADMIN cấp. Cần nhóm thống nhất yêu cầu tự gửi, giới hạn dữ liệu công khai, kênh nhận thông tin đăng nhập demo và cách xác minh cho phản hồi trùng username/yêu cầu.

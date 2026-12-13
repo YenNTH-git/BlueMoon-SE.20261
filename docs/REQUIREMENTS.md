@@ -1,5 +1,7 @@
 # Yêu cầu BlueMoon v1
 
+US25 có phần mở rộng theo yêu cầu ngày 13/12/2026. ADMIN đăng ký xe cho chủ hộ hiện hành, biển số duy nhất, phí mỗi tháng bằng số xe mỗi loại nhân đơn giá hiệu lực. Đơn giá ban đầu là 1.200.000 đồng/ô tô và 70.000 đồng/xe máy. Bảng backlog bên dưới giữ ưu tiên gốc. Xem [quy tắc đăng ký xe](DECISIONS.md#đăng-ký-xe-theo-yêu-cầu-mở-rộng-us25).
+
 ## Phạm vi nghiệm thu P0.4
 
 P0.4 đối chiếu US01–US04 và TS01. ADMIN cấp tài khoản CASHIER theo D03. Hồ sơ cá nhân giới hạn ở tên hiển thị và liên hệ tùy chọn. Đổi/reset mật khẩu, khóa và xóa mềm vô hiệu hóa phiên cũ. Ưu tiên backlog và trạng thái duyệt của nhóm theo bảng truy vết bên dưới. Xem [quyết định và câu hỏi mở](DECISIONS.md).

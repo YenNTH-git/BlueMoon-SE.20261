@@ -81,6 +81,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/me").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/me").hasAnyRole("ADMIN", "CASHIER")
                 .requestMatchers(HttpMethod.POST, "/api/v1/me/password", "/api/v1/auth/logout").hasAnyRole("ADMIN", "CASHIER")
+                .requestMatchers("/api/v1/household-vehicles").hasRole("ADMIN")
                 .anyRequest().denyAll())
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((req, res, ex) ->

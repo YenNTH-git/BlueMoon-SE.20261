@@ -213,6 +213,14 @@ public class BillingPeriodService {
               AND EXISTS (SELECT 1 FROM resident_effective_status hs WHERE hs.resident_id=head.id AND hs.effective_status <> 'DEPARTURE')
             ORDER BY a.id
             """);
+        Map<Long, Map<String, Long>> vehicleCounts = new HashMap<>();
+        jdbc.query("""
+            SELECT household_id, vehicle_type, COUNT(*) AS quantity
+            FROM household_vehicles GROUP BY household_id, vehicle_type
+            """, rs -> {
+                vehicleCounts.computeIfAbsent(rs.getLong("household_id"), ignored -> new HashMap<>())
+                    .put(rs.getString("vehicle_type"), rs.getLong("quantity"));
+            });
         Set<ChargeKey> existing = new HashSet<>();
         Map<Long,Set<Long>> billedHouseholds = new HashMap<>();
         jdbc.query("SELECT apartment_id,fee_type_id,household_id FROM charges WHERE period_id=?", rs -> {
@@ -245,7 +253,14 @@ public class BillingPeriodService {
             for (var fee : eligibleFees) {
                 var key = new ChargeKey(apartment, ((Number) fee.get("id")).longValue());
                 if (existing.contains(key)) continue;
-                var quantity = "FLAT".equals(fee.get("calculation_type")) ? BigDecimal.ONE : area;
+                var counts = vehicleCounts.getOrDefault(household.longValue(), Map.of());
+                var quantity = switch ((String) fee.get("calculation_type")) {
+                    case "FLAT" -> BigDecimal.ONE;
+                    case "PARKING_CAR" -> BigDecimal.valueOf(counts.getOrDefault("CAR", 0L));
+                    case "PARKING_MOTORBIKE" -> BigDecimal.valueOf(counts.getOrDefault("MOTORBIKE", 0L));
+                    default -> area;
+                };
+                if (quantity.signum() == 0) continue;
                 var rate = (BigDecimal) fee.get("unit_price");
                 var amount = quantity.multiply(rate).setScale(0, RoundingMode.HALF_UP);
                 if (amount.precision() > 18) throw conflict("AMOUNT_TOO_LARGE", "Số tiền vượt giới hạn lưu trữ.");
@@ -276,6 +291,9 @@ public class BillingPeriodService {
     }
 
     private boolean usableFee(Map<String, Object> fee, List<GenerationIssue> issues) {
+        if (((String) fee.get("calculation_type")).startsWith("PARKING_") && fee.get("rate_id") == null) {
+            return false;
+        }
         if ("UNCONFIGURED".equals(fee.get("calculation_type")) || fee.get("unit") == null
                 || ((String) fee.get("unit")).isBlank()) {
             issues.add(new GenerationIssue(null, (String) fee.get("name"), "FEE_NOT_CONFIGURED", "Chưa cấu hình công thức hoặc đơn vị.", true));

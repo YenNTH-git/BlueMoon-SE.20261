@@ -73,7 +73,8 @@ BEGIN
     SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = 'Seed aborted: no active ADMIN. Start the backend once with BLUEMOON_BOOTSTRAP_ADMIN=true.';
   END IF;
-  IF EXISTS (SELECT 1 FROM buildings) OR EXISTS (SELECT 1 FROM apartments) OR EXISTS (SELECT 1 FROM fee_types)
+  IF EXISTS (SELECT 1 FROM buildings) OR EXISTS (SELECT 1 FROM apartments)
+      OR EXISTS (SELECT 1 FROM fee_types WHERE code NOT IN ('PARKING-CAR', 'PARKING-MOTORBIKE'))
       OR EXISTS (SELECT 1 FROM billing_periods) OR EXISTS (SELECT 1 FROM campaigns)
       OR EXISTS (SELECT 1 FROM payments) OR EXISTS (SELECT 1 FROM cashier_registration_requests) THEN
     SIGNAL SQLSTATE '45000'
@@ -346,7 +347,7 @@ BEGIN
   FROM billing_periods p
   JOIN households h ON h.started_on <= p.billing_month AND (h.ended_on IS NULL OR h.ended_on >= p.billing_month)
   JOIN apartments a ON a.id = h.apartment_id
-  JOIN fee_types f ON f.nature = 'MANDATORY'
+  JOIN fee_types f ON f.nature = 'MANDATORY' AND f.calculation_type IN ('AREA', 'FLAT')
   JOIN fee_rates fr ON fr.fee_type_id = f.id AND fr.effective_month =
        (SELECT MAX(x.effective_month) FROM fee_rates x WHERE x.fee_type_id = f.id AND x.effective_month <= p.billing_month)
   JOIN LATERAL (SELECT CASE WHEN f.calculation_type = 'FLAT' THEN 1.00 ELSE a.area_m2 END AS quantity) q

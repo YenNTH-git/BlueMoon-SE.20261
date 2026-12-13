@@ -65,6 +65,7 @@ public class FeeTypeService {
 
     @Transactional
     public View create(Create input, long actor) {
+        rejectNewParkingFormula(input.calculationType());
         LocalDate month = BillingPeriodService.firstDay(input.effectiveMonth());
         String code = "F-" + UUID.randomUUID().toString().replace("-", "").substring(0, 30);
         FeeType fee = types.saveAndFlush(new FeeType(code, input.name().strip(), input.description().strip(),
@@ -80,6 +81,7 @@ public class FeeTypeService {
             throw new ApiException(HttpStatus.CONFLICT, "FEE_NATURE_FIXED", "Không thể thay đổi loại bắt buộc hoặc tự nguyện.");
         }
         var formula = input.calculationType() == null ? fee.calculationType() : input.calculationType();
+        if (formula != fee.calculationType()) rejectNewParkingFormula(formula);
         if (fee.calculationType() != CalculationType.UNCONFIGURED && fee.calculationType() != formula) {
             throw new ApiException(HttpStatus.CONFLICT, "FEE_FORMULA_FIXED", "Không thể thay đổi công thức đã thiết lập.");
         }
@@ -90,6 +92,13 @@ public class FeeTypeService {
         }
         fee.update(input.name().strip(), description, unit, formula, input.active());
         return detailView(fee);
+    }
+
+    private void rejectNewParkingFormula(CalculationType formula) {
+        if (formula.parking()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "PARKING_FEE_RESERVED",
+                "Dùng loại phí gửi xe đã có trong danh mục để tránh tính phí hai lần.");
+        }
     }
 
     @Transactional(readOnly = true)

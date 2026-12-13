@@ -18,7 +18,7 @@
 .PARAMETER Force            Restart only processes previously recorded for this profile.
 .PARAMETER ConfigureOnly    Save the profile through secure prompts without launching.
 .PARAMETER SkipBuild        Run an already packaged backend JAR.
-.PARAMETER UseExistingSchema Verify Flyway V17 and launch without applying migrations.
+.PARAMETER UseExistingSchema Verify Flyway V18 and launch without applying migrations.
 #>
 [CmdletBinding()]
 param(
@@ -38,7 +38,7 @@ Import-Module (Join-Path $PSScriptRoot 'BlueMoonDev.psm1') -Force
 $repo = Get-BlueMoonRepo
 $smart = $Profile -eq 'smart'
 $existingSchema = $smart -or $UseExistingSchema
-if ($existingSchema -and $BootstrapAdmin) { throw 'Hồ sơ dùng schema V17 hiện có không tạo tài khoản ADMIN.' }
+if ($existingSchema -and $BootstrapAdmin) { throw 'Hồ sơ dùng schema hiện có không tạo tài khoản ADMIN.' }
 $lock = Lock-BlueMoonLauncher
 try {
     # ---------------------------------------------------------------- profile
@@ -84,8 +84,8 @@ try {
     if ($existingSchema) {
         $version = Invoke-MySql -User $config.MigrationUser -Password $config.MigrationPassword -HostName $config.MySqlHost `
             -Port $config.MySqlPort -Database $config.Database -Batch `
-            -Sql "SELECT version FROM flyway_schema_history WHERE version='17' AND success=1;"
-        if (($version -split '\r?\n') -notcontains '17') { throw 'Schema chưa ghi nhận Flyway V17 thành công.' }
+            -Sql "SELECT version FROM flyway_schema_history WHERE version='18' AND success=1;"
+        if (($version -split '\r?\n') -notcontains '18') { throw 'Schema chưa ghi nhận Flyway V18 thành công. Sao lưu và chạy migration bằng hồ sơ thường trước.' }
     }
     foreach ($tool in 'java', 'npm.cmd', 'node') {
         if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "Thiếu $tool trong PATH (cần JDK 17+ và Node.js)." }
