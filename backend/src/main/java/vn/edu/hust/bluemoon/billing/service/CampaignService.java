@@ -46,6 +46,17 @@ public class CampaignService {
         return new PageResult<>(rows, page, size, jdbc.queryForObject("SELECT COUNT(*) FROM campaigns", Long.class));
     }
 
+    @Transactional(readOnly = true)
+    public PageResult<Map<String,Object>> openForResidents(int page, int size) {
+        var paging = PageResult.request(page, size);
+        String active = " WHERE c.status='OPEN' AND c.start_on<=? AND c.end_on>=?";
+        var today = LocalDate.now(BUSINESS_ZONE);
+        var rows = jdbc.queryForList(VIEW + active + " ORDER BY c.id DESC LIMIT ? OFFSET ?",
+            today, today, size, paging.getOffset());
+        long total = jdbc.queryForObject("SELECT COUNT(*) FROM campaigns c" + active, Long.class, today, today);
+        return new PageResult<>(rows, page, size, total);
+    }
+
     @Transactional
     public Map<String,Object> detail(long id) {
         expireCampaigns();

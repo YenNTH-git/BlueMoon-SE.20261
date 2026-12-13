@@ -6,7 +6,7 @@ import java.time.Instant;
 @Entity
 @Table(name = "accounts")
 public class Account {
-    public enum Role { ADMIN, CASHIER }
+    public enum Role { ADMIN, CASHIER, USER }
     public enum Status { ACTIVE, LOCKED, DELETED }
 
     @Id

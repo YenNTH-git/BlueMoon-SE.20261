@@ -52,15 +52,37 @@ public class AccountService {
     @Transactional
     public View create(Create input, AccountPrincipal actor) {
         cashierRole(input.role());
+        return createAccount(input, Account.Role.CASHIER, "CREATE_CASHIER", actor);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public View createHouseholdAccount(Create input, AccountPrincipal actor) {
+        return createAccount(input, Account.Role.USER, "CREATE_USER", actor);
+    }
+
+    private View createAccount(Create input, Account.Role role, String action, AccountPrincipal actor) {
         if (accounts.existsByLogin(input.login())) throw duplicateLogin();
         String hash = encode(input.initialPassword());
         try {
             Account account = accounts.saveAndFlush(new Account(input.login(), displayName(input.displayName()),
-                hash, Account.Role.CASHIER, actor.id()));
-            audit(actor.id(), "CREATE_CASHIER", account.id());
+                hash, role, actor.id()));
+            audit(actor.id(), action, account.id());
             return View.from(account);
         } catch (DataIntegrityViolationException exception) {
             throw duplicateLogin();
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public void setHouseholdAccountStatus(long id, boolean locked, AccountPrincipal actor) {
+        Account account = findLocked(id);
+        if (account.role() != Account.Role.USER || account.status() == Account.Status.DELETED) throw missing();
+        var status = locked ? Account.Status.LOCKED : Account.Status.ACTIVE;
+        if (account.status() != status) {
+            account.setStatus(status);
+            audit(actor.id(), locked ? "LOCK_USER" : "UNLOCK_USER", id);
         }
     }
 
