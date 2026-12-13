@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Management, { Field } from '../components/Management';
 import { sessionAction } from '../api/client';
 import { confirmNewPassword, newPassword, confirmPassword } from './AccountPassword';
 import { StatusBadge } from '../components/Surface';
+import { CashierRegistrationQueue } from './CashierRegistration';
 
 const statuses = [['ACTIVE', 'Hoạt động'], ['LOCKED', 'Đã khóa'], ['DELETED', 'Đã xóa']];
 const accountStatusLabel = (status) => statuses.find(([key]) => key === status)?.[1] ?? status;
@@ -26,6 +28,20 @@ const accountDetail = [...columns, ['Vai trò', () => 'Thủ quỹ'],
   ['ID người cấp tài khoản', (row) => row.createdBy]];
 
 export default function Accounts() {
+  const [params, setParams] = useSearchParams();
+  const requests = params.get('tab') === 'requests';
+  return <>
+    <nav className="management-actions residency-tabs" aria-label="Quản lý thủ quỹ">
+      <button className={requests ? 'outline' : 'primary'} aria-pressed={!requests}
+        onClick={() => setParams({})}>Tài khoản</button>
+      <button className={requests ? 'primary' : 'outline'} aria-pressed={requests}
+        onClick={() => setParams({ tab: 'requests' })}>Yêu cầu đăng ký</button>
+    </nav>
+    {requests ? <CashierRegistrationQueue /> : <AccountList />}
+  </>;
+}
+
+function AccountList() {
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
   const [reset, setReset] = useState(null);

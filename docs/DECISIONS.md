@@ -1,5 +1,11 @@
 # Quyết định và câu hỏi mở
 
+## Đăng ký thủ quỹ
+
+- Người đăng ký nhập họ tên, tên đăng nhập, ít nhất một cách liên hệ, tòa mong muốn và mật khẩu do mình chọn. Cấp CASHIER sau khi ADMIN duyệt. ADMIN vẫn có luồng cấp thủ quỹ trực tiếp theo P0.4.
+- V21 lưu hash mật khẩu trong yêu cầu chờ duyệt. Khi chấp thuận, trigger V13 tạo tài khoản và phân công tòa từ yêu cầu. Hash được dọn khỏi yêu cầu sau khi duyệt hoặc từ chối. Yêu cầu cũ thiếu mật khẩu cần từ chối để người đăng ký gửi lại.
+- Danh sách yêu cầu và nội dung liên hệ dành cho ADMIN. Từ chối bắt buộc có lý do. Tài khoản USER vẫn do ADMIN cấp theo căn hiện hành.
+
 ## Cổng chủ hộ US27
 
 - ADMIN cấp một tài khoản USER cho mỗi căn đang có chủ hộ và có thể khóa hoặc mở khóa. Máy chủ lấy phạm vi từ liên kết tài khoản, căn, hộ và chủ hộ. Liên kết chỉ có hiệu lực khi hồ sơ vẫn là chủ hộ hiện hành của căn.
@@ -21,7 +27,7 @@
 
 ## Smart UI · Câu hỏi mở để chốt hợp đồng
 
-- D03 và P0.4 hiện ghi tài khoản CASHIER do ADMIN cấp. Cần nhóm thống nhất yêu cầu tự gửi, giới hạn dữ liệu công khai, kênh nhận thông tin đăng nhập demo và cách xác minh cho phản hồi trùng username/yêu cầu.
+- Luồng tự gửi của CASHIER đã chốt ở [Đăng ký thủ quỹ](#đăng-ký-thủ-quỹ). Màn công khai đọc danh mục tòa đang hoạt động và nhận yêu cầu mới. Tra cứu kết quả từ bên ngoài vẫn là câu hỏi mở cho Smart UI.
 - Cần chốt định danh tòa, danh mục tòa công khai tối thiểu, hiệu lực phân công, chính sách khi phiên đổi quyền và quyền truy xuất phiếu hoặc phục hồi thao tác trước đây sau thu hồi phân công.
 - Cần chốt tập trường CASHIER đọc được trong hồ sơ căn, từ điển quan hệ với chủ hộ, dữ liệu được phép tìm theo họ tên và cách xử lý quan hệ khi chủ hộ đổi.
 - Cần chốt nguồn số tổng theo tòa, quy tắc chọn kỳ/giờ Việt Nam, phạm vi số liệu cá nhân và cách hiển thị giao dịch không gắn tòa. Cần thống nhất mã phiếu ngắn, tính duy nhất và tương thích mã lịch sử.
@@ -35,7 +41,7 @@
 - Trên Khoản phải thu, hiển thị căn, dư nợ và thao tác ở đầu bảng. Giữ các cột đầy đủ trong vùng cuộn ngang có tên và nhận focus. Đặt form thu trước danh sách sau khi chọn và chuyển focus đến bước xem lại. Chủ dự án sẽ nghiệm thu cách thao tác trên thiết bị thực. [Tiêu chí UI](UI_ACCEPTANCE_CRITERIA.md)
 ## Smart Database V12–V17 (đề xuất 08/12/2026, chờ nhóm duyệt)
 
-- Hệ thống chỉ có hai vai trò ADMIN và CASHIER, không có tài khoản cư dân. Thủ quỹ có thể gửi yêu cầu đăng ký. Tài khoản chỉ được tạo khi ADMIN duyệt, qua trigger V13. Luồng ADMIN tạo CASHIER trực tiếp (P0.4) vẫn còn. **Câu hỏi mở:** giữ cả hai luồng hay bắt buộc phân công tòa khi tạo trực tiếp?
+- Phạm vi Smart Database ban đầu dùng ADMIN và CASHIER. V20 bổ sung USER cho cổng chủ hộ. Với đăng ký thủ quỹ, tài khoản được tạo qua trigger V13 khi ADMIN duyệt. V21 giữ cả đăng ký qua duyệt và cấp CASHIER trực tiếp theo P0.4.
 - Trigger chịu trách nhiệm toàn vẹn và tính nguyên tử khi duyệt. Backend chịu trách nhiệm phân quyền, CSRF, sinh hash bằng `PasswordEncoder` và ánh xạ lỗi. Backend không ghi audit `CREATE_CASHIER` lần hai cho luồng duyệt.
 - Phạm vi thủ quỹ theo tòa lấy từ `cashier_active_buildings`. Backend phải kiểm tra trên từng API (chưa triển khai). Thủ quỹ không có phân công thì không có phạm vi (deny by default). Đối tượng ngoài phạm vi trả 404.
 - `apartments.building_id` là nguồn chuẩn; `tower` chỉ để hiển thị. Trigger tạm tự tạo tòa khi gặp mã tòa mới để không đổi luồng thêm căn hiện tại. **Câu hỏi mở:** có bỏ hành vi này khi có API quản lý tòa không?

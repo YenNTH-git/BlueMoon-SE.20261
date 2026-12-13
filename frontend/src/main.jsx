@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Login from './features/Login';
+import CashierRegistration from './features/CashierRegistration';
 import Accounts from './features/Accounts';
 import AccountProfile from './features/AccountProfile';
 import AccountPassword from './features/AccountPassword';
@@ -75,8 +76,12 @@ function App({ preview }) {
       <Route element={<Layout session={session} onLogout={logout} preview={Boolean(preview)} Scope={preview?.TowerScope} />}>
         <Route index element={protectedPage(isResident ? <Navigate to="/can-ho" replace />
           : <Overview isAdmin={isAdmin} preview={Boolean(preview)} />)} />
-        <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} extra={preview && <preview.LoginLinks />} />} />
-        {preview && <Route path="/dang-ky-thu-quy" element={<preview.Registration />} />}
+        <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession}
+          extra={preview ? <preview.LoginLinks /> : <div className="smart-login-links">
+            <Link to="/dang-ky-thu-quy">Đăng ký thủ quỹ</Link>
+          </div>} />} />
+        <Route path="/dang-ky-thu-quy" element={preview ? <preview.Registration />
+          : session ? <Navigate to="/" replace /> : <CashierRegistration />} />
         {preview && <Route path="/trang-thai-dang-ky" element={<preview.RegistrationStatus />} />}
         <Route path="/dong-gop" element={protectedPage(isResident ? <ResidentCampaigns /> : <Campaigns isAdmin={isAdmin} />)} />
         <Route path="/ho-so" element={protectedPage(<AccountProfile readOnly={isResident} onProfileUpdated={(profile) =>

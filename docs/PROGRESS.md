@@ -1,5 +1,11 @@
 # Tiến độ BlueMoon
 
+## 14/12/2026 · Đăng ký thủ quỹ
+
+- Nối màn đăng ký và duyệt vào API thật. Ứng viên chọn tòa và tự đặt mật khẩu. ADMIN duyệt để tạo CASHIER hoặc từ chối có lý do. V21 lưu BCrypt khi chờ, dùng V13 để tạo tài khoản và phân công tòa, rồi dọn hash khỏi yêu cầu.
+- Maven Wrapper package và Vite production build đạt. Flyway áp dụng V1–V21 trên MySQL 8.4.13 cô lập. Smoke đăng ký đạt cho CSRF, phân quyền, dữ liệu trùng và không hợp lệ, chặn đăng nhập trước khi duyệt, đăng nhập sau khi duyệt, đổi mật khẩu và từ chối. Kiểm tra MySQL xác nhận đúng liên kết tòa và không còn hash ở các yêu cầu đã xử lý.
+- Edge kiểm tra gửi yêu cầu từ trang đăng nhập, ADMIN duyệt và CASHIER đăng nhập bằng mật khẩu đã chọn. Smoke P0.4 và US27 đạt. Yêu cầu cũ thiếu mật khẩu có thể từ chối để gửi lại. Chưa áp dụng V21 lên database dùng chung.
+
 ## 13/12/2026 · Cổng chủ hộ US27
 
 - V20 thêm role USER và liên kết một tài khoản chủ hộ mỗi căn. Chủ hộ xem căn và thành viên, khoản phải đóng, giao dịch, quỹ đang mở và tài khoản cá nhân. ADMIN cấp hoặc khóa tài khoản, duyệt nhân khẩu ở tab Chờ xác minh và xử lý phản ánh.
