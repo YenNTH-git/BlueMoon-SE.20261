@@ -5,6 +5,7 @@
 - V20 thêm role USER và liên kết một tài khoản chủ hộ mỗi căn. Chủ hộ xem căn và thành viên, khoản phải đóng, giao dịch, quỹ đang mở và tài khoản cá nhân. ADMIN cấp hoặc khóa tài khoản, duyệt nhân khẩu ở tab Chờ xác minh và xử lý phản ánh.
 - Maven Wrapper package, Vite production build và Flyway V1–V20 trên MySQL 8.4.13 cô lập đạt. Smoke US27 đạt AC01/AC02, phạm vi hai căn, hạn chế chọn Chủ hộ, duyệt một lần, công nợ và giao dịch của đúng hộ, khóa tài khoản và đổi mật khẩu.
 - Edge kiểm tra cấp tài khoản bằng giao diện, đăng nhập chủ hộ, gửi và duyệt nhân khẩu, gửi và từ chối phản ánh, điều hướng các màn của USER. Smoke hồi quy US25, US26, P0.2, P0.3 và P0.4 đạt. Chưa chạy V20 trên database dùng chung.
+- Màn Nhân khẩu của ADMIN hiển thị số yêu cầu chờ duyệt và lối mở danh sách. Danh sách có nút tải lại. Edge với phản hồi API mô phỏng kiểm tra lối vào, tải lại và thông báo sau khi USER gửi thành công. Vite production build đạt.
 
 ## 13/12/2026 · Thu hộ điện, nước, internet US26
 

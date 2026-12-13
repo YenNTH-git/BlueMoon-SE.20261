@@ -67,7 +67,8 @@ export function ResidentHome() {
 
 export function ResidentMembers() {
   return <Management title="Hộ gia đình" description="Gửi yêu cầu thêm nhân khẩu và theo dõi kết quả xác minh."
-    endpoint={base + '/members'} columns={memberColumns} fields={() => memberFields} createOnly createLabel="Thêm nhân khẩu" />;
+    endpoint={base + '/members'} columns={memberColumns} fields={() => memberFields} createOnly createLabel="Thêm nhân khẩu"
+    createdMessage="Đã gửi yêu cầu thêm nhân khẩu. Yêu cầu đang chờ Admin xác minh." />;
 }
 
 const chargeColumns = [
@@ -129,7 +130,7 @@ function useWriteAction() {
   }
   const feedback = notice && <p role={notice.error ? 'alert' : 'status'}
     className={notice.error ? 'notice' : 'success'}>{notice.message}</p>;
-  return { busy, version, run, feedback };
+  return { busy, version, run, feedback, reload: () => setVersion((current) => current + 1) };
 }
 
 export function ResidentFeedback() {
@@ -168,6 +169,8 @@ export function ResidentReview({ member = false }) {
     ...(member ? memberColumns : [feedbackContent, requestStatus(false), submitted]),
   ];
   return <Management title={member ? 'Yêu cầu thêm nhân khẩu' : 'Phản ánh'} endpoint={endpoint} readOnly
+    description={member ? 'Duyệt yêu cầu do chủ hộ gửi để thêm người vào danh sách Nhân khẩu.' : undefined}
+    headerAction={member && <button className="outline" disabled={action.busy} onClick={action.reload}>Tải lại yêu cầu</button>}
     refreshKey={action.version} columns={columns} filters={[{ name: 'status', label: 'Trạng thái', options: [
       ['', 'Tất cả'], ['PENDING', member ? 'Chờ xác minh' : 'Đang xử lý'], ['APPROVED', 'Đã duyệt'], ['REJECTED', 'Từ chối'],
     ] }]} actions={(row) => row.status === 'PENDING' && <>
