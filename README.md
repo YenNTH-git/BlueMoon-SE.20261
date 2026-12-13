@@ -122,6 +122,15 @@ Spring Boot chạy Flyway khi khởi động trước khi kiểm tra schema Hibe
 
 Cách nhanh nhất là `.\scripts\New-BlueMoonDemo.ps1` ở mục [Chạy nhanh](#chạy-nhanh-một-lệnh). Muốn nạp thủ công vào một schema demo V17 rỗng đã có ADMIN, làm theo [README_DATABASE](docs/README_DATABASE.md#bước-5-nạp-dữ-liệu-demo-tùy-chọn). Nội dung dữ liệu và các lớp bảo vệ chống chạy nhầm được mô tả ở [thiết kế database](docs/SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo). Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
 
+**Dữ liệu mẫu gửi xe.** Sau khi demo đã có dữ liệu nền và backend đã áp dụng V18, mở MySQL từ thư mục gốc repo bằng `mysql --default-character-set=utf8mb4 -h 127.0.0.1 -u root -p bluemoon_demo`. Trong dấu nhắc MySQL chạy:
+
+```sql
+SET @bluemoon_vehicle_demo_confirm = 'bluemoon_demo';
+SOURCE scripts/seed-vehicle-demo.sql;
+```
+
+Với tên schema demo khác, thay tên ở cả hai chỗ chọn và xác nhận schema. Script thêm 6 xe cho hai hộ và tạo một kỳ nháp mới, ban đầu gồm các khoản phí xe. Dùng cột `demo_month` và `apartment_code` trong kết quả để lọc trên web. Có thể dùng **Phát sinh khoản còn thiếu** để bổ sung các phí khác. Chạy lại script không tạo bản ghi trùng.
+
 ## Nâng cấp dữ liệu BRS
 
 Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên V1–V5 và chạy tiếp V6–V11. Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
