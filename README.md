@@ -36,14 +36,14 @@ Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mậ
 .\scripts\Stop-BlueMoon.ps1 -Profile demo    # tắt
 ```
 
-**Schema Smart V19 đã có dữ liệu**. Chạy các lệnh sau từ thư mục gốc, chọn mặc định `127.0.0.1:3306/bluemoon_smart_demo`, `smart_app`, `smart_migrate`, backend 8080 và frontend 5173. Nhập mật khẩu của hai tài khoản MySQL qua dấu nhắc ẩn. Dùng tài khoản web ADMIN hoặc CASHIER đã có trong demo.
+**Schema Smart V20 đã có dữ liệu**. Chạy các lệnh sau từ thư mục gốc, chọn mặc định `127.0.0.1:3306/bluemoon_smart_demo`, `smart_app`, `smart_migrate`, backend 8080 và frontend 5173. Nhập mật khẩu của hai tài khoản MySQL qua dấu nhắc ẩn. Dùng tài khoản web ADMIN hoặc CASHIER đã có trong demo.
 
 ```powershell
 .\scripts\Start-BlueMoon.ps1 -Profile smart   # lần đầu hỏi mật khẩu và lưu cấu hình bằng DPAPI
 .\scripts\Stop-BlueMoon.ps1 -Profile smart
 ```
 
-Hồ sơ `smart` kiểm tra Flyway V19 đã thành công và khởi động với Flyway tắt. Với schema cũ hơn V19, sao lưu và khởi động backend một lần với Flyway bật trước khi chạy hồ sơ `smart`. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
+Hồ sơ `smart` kiểm tra Flyway V20 đã thành công và khởi động với Flyway tắt. Với schema cũ hơn V20, sao lưu và khởi động backend một lần với Flyway bật trước khi chạy hồ sơ `smart`. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
 
 **Với database của bạn** (`bluemoon_db`, đã tạo bằng mục Chuẩn bị MySQL local): chạy `.\scripts\Start-BlueMoon.ps1`. Lần đầu script hỏi schema, hai tài khoản MySQL và cổng. Lần đầu trên schema trống thì thêm `-BootstrapAdmin` để tạo ADMIN.
 
@@ -120,7 +120,7 @@ Spring Boot chạy Flyway khi khởi động trước khi kiểm tra schema Hibe
 
 ## Dữ liệu giả lập cho demo
 
-Cách nhanh nhất là `.\scripts\New-BlueMoonDemo.ps1` ở mục [Chạy nhanh](#chạy-nhanh-một-lệnh). Muốn nạp thủ công vào một schema demo V19 rỗng đã có ADMIN, làm theo [README_DATABASE](docs/README_DATABASE.md#bước-5-nạp-dữ-liệu-demo-tùy-chọn). Nội dung dữ liệu và các lớp bảo vệ chống chạy nhầm được mô tả ở [thiết kế database](docs/SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo). Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
+Cách nhanh nhất là `.\scripts\New-BlueMoonDemo.ps1` ở mục [Chạy nhanh](#chạy-nhanh-một-lệnh). Muốn nạp thủ công vào một schema demo V20 rỗng đã có ADMIN, làm theo [README_DATABASE](docs/README_DATABASE.md#bước-5-nạp-dữ-liệu-demo-tùy-chọn). Nội dung dữ liệu và các lớp bảo vệ chống chạy nhầm được mô tả ở [thiết kế database](docs/SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo). Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
 
 **Dữ liệu mẫu gửi xe.** Sau khi demo đã có dữ liệu nền và backend đã áp dụng V18, mở MySQL từ thư mục gốc repo bằng `mysql --default-character-set=utf8mb4 -h 127.0.0.1 -u root -p bluemoon_demo`. Trong dấu nhắc MySQL chạy:
 
@@ -166,6 +166,12 @@ ADMIN dùng mục **Đăng ký xe** để thêm xe cho căn đang có chủ hộ
 Sau khi backend áp dụng V19, ADMIN lập kỳ thu như thường lệ. CASHIER vào **Khoản phải thu → Thêm khoản thu hộ**, nhập mã căn đang có hộ, tháng của kỳ chưa chốt, loại dịch vụ và số tiền nguyên đồng trên thông báo của nhà cung cấp. Mỗi căn có tối đa một khoản mỗi loại trong kỳ. Khi lưu, khoản xuất hiện trong danh sách để thủ quỹ **Thu tiền** và in phiếu theo luồng hiện có. Khoản còn nợ vẫn thu được sau khi chốt kỳ. ADMIN xem khoản thu hộ trong công nợ.
 
 V19 tạo ba loại phí, chỉ phát sinh khoản phải thu khi CASHIER nhập thông báo. Chạy smoke US26 trên schema riêng bằng `python tests/utility_collections_smoke.py http://127.0.0.1:18221` với biến môi trường kiểm thử như trên.
+
+### Cổng chủ hộ
+
+Sau khi backend áp dụng V20, vào **Tài khoản chủ hộ → Cấp tài khoản** bằng ADMIN. Nhập mã căn đang có chủ hộ, tên đăng nhập, tên hiển thị và mật khẩu ban đầu. Mỗi căn có một tài khoản USER. Tài khoản này vào **Căn hộ**, **Hộ gia đình**, **Khoản phải đóng**, **Giao dịch**, **Đóng góp**, **Phản ánh** và **Tài khoản cá nhân**.
+
+ADMIN duyệt yêu cầu thêm người ở **Hộ gia đình và nhân khẩu → Chờ xác minh**, và xử lý phản ánh trong mục **Phản ánh**. Thử hai tài khoản trên schema riêng bằng `python tests/resident_portal_smoke.py http://127.0.0.1:18224` với biến môi trường kiểm thử như trên.
 
 Thủ quỹ dùng **Khoản phải thu** để ghi nhận đúng một khoản và **Đóng góp** để ghi nhận đúng một quỹ mỗi lần. Hai vai trò xem **Giao dịch thu** và xuất CSV. Thủ quỹ xem/in lại từng phiếu tại chi tiết giao dịch. Kỳ đã chốt giữ nguyên các khoản và vẫn nhận tiền nợ.
 

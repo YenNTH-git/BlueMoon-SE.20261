@@ -5,7 +5,7 @@ import { sessionAction } from '../api/client';
 import useApiData from '../api/useApiData';
 import { ErrorState, LoadingState, StatusBadge } from '../components/Surface';
 
-const roles = { ADMIN: 'Quản trị viên', CASHIER: 'Thủ quỹ' };
+const roles = { ADMIN: 'Quản trị viên', CASHIER: 'Thủ quỹ', USER: 'Chủ hộ' };
 const statuses = { ACTIVE: 'Hoạt động', LOCKED: 'Đã khóa', DELETED: 'Đã xóa' };
 
 function validContact(value) {
@@ -13,7 +13,7 @@ function validContact(value) {
     || (/^\+?[0-9][0-9 ().-]*[0-9]$/.test(value) && /^[0-9]{8,15}$/.test(value.replace(/[^0-9]/g, '')));
 }
 
-export default function AccountProfile({ onProfileUpdated }) {
+export default function AccountProfile({ onProfileUpdated, readOnly = false }) {
   const [revision, setRevision] = useState(0);
   const { data, error } = useApiData('/me?version=' + revision);
   const [saved, setSaved] = useState(null);
@@ -63,8 +63,9 @@ export default function AccountProfile({ onProfileUpdated }) {
 
   return <section className="panel management account-profile">
     <div className="management-head">
-      <div><h1>Hồ sơ cá nhân</h1><p>Xem thông tin tài khoản và cập nhật thông tin liên hệ của bạn.</p></div>
-      {profile && !editing && <button ref={editButton} className="primary" onClick={() => { setEditing(true); setFeedback(null); }}>Sửa hồ sơ</button>}
+      <div><h1>{readOnly ? 'Tài khoản cá nhân' : 'Hồ sơ cá nhân'}</h1>
+        {!readOnly && <p>Xem thông tin tài khoản và cập nhật thông tin liên hệ của bạn.</p>}</div>
+      {profile && !readOnly && !editing && <button ref={editButton} className="primary" onClick={() => { setEditing(true); setFeedback(null); }}>Sửa hồ sơ</button>}
     </div>
     {error && !profile ? <ErrorState onRetry={() => setRevision((value) => value + 1)}>{error}</ErrorState>
       : !profile ? <LoadingState>Đang tải hồ sơ…</LoadingState> : <>

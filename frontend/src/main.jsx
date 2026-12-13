@@ -16,6 +16,10 @@ import MandatoryCollections from './features/MandatoryCollections';
 import Overview from './features/Overview';
 import Transactions from './features/Transactions';
 import Reports from './features/Reports';
+import {
+  ResidentAccounts, ResidentCampaigns, ResidentCharges, ResidentFeedback, ResidentHome,
+  ResidentMembers, ResidentReview, ResidentTransactions,
+} from './features/ResidentPortal';
 import { PaymentRecoveryProvider } from './features/PaymentRecovery';
 import { api, sessionAction } from './api/client';
 import './styles.css';
@@ -31,11 +35,14 @@ function App({ preview }) {
   }, []);
 
   const isAdmin = session?.authorities.includes('ROLE_ADMIN');
+  const isResident = session?.authorities.includes('ROLE_USER');
 
-  function protectedPage(element, adminOnly = false) {
+  function protectedPage(element, adminOnly = false, residentOnly = false) {
     if (session === undefined) return <p role="status">Đang kiểm tra phiên…</p>;
     if (!session) return <Navigate to="/dang-nhap" replace />;
-    if (adminOnly && !isAdmin) return <p role="alert" className="notice">Bạn không có quyền truy cập phân hệ này.</p>;
+    if ((adminOnly && !isAdmin) || (residentOnly && !isResident)) {
+      return <p role="alert" className="notice">Bạn không có quyền truy cập phân hệ này.</p>;
+    }
     return element;
   }
 
@@ -66,24 +73,33 @@ function App({ preview }) {
     </div>}
     <Routes>
       <Route element={<Layout session={session} onLogout={logout} preview={Boolean(preview)} Scope={preview?.TowerScope} />}>
-        <Route index element={protectedPage(<Overview isAdmin={isAdmin} preview={Boolean(preview)} />)} />
+        <Route index element={protectedPage(isResident ? <Navigate to="/can-ho" replace />
+          : <Overview isAdmin={isAdmin} preview={Boolean(preview)} />)} />
         <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession} extra={preview && <preview.LoginLinks />} />} />
         {preview && <Route path="/dang-ky-thu-quy" element={<preview.Registration />} />}
         {preview && <Route path="/trang-thai-dang-ky" element={<preview.RegistrationStatus />} />}
-        <Route path="/dong-gop" element={protectedPage(<Campaigns isAdmin={isAdmin} />)} />
-        <Route path="/ho-so" element={protectedPage(<AccountProfile onProfileUpdated={(profile) =>
+        <Route path="/dong-gop" element={protectedPage(isResident ? <ResidentCampaigns /> : <Campaigns isAdmin={isAdmin} />)} />
+        <Route path="/ho-so" element={protectedPage(<AccountProfile readOnly={isResident} onProfileUpdated={(profile) =>
           setSession((current) => current?.accountId === profile.accountId ? profile : current)} />)} />
         <Route path="/doi-mat-khau" element={protectedPage(<AccountPassword onPasswordChanged={passwordChanged} />)} />
         <Route path="/tai-khoan" element={protectedPage(isAdmin ?
           (preview ? <preview.CashierManagement /> : <Accounts />) : <Navigate to="/ho-so" replace />)} />
-        <Route path="/can-ho" element={protectedPage(<Apartments isAdmin={isAdmin} previewSession={preview ? session : undefined} />)} />
+        <Route path="/can-ho" element={protectedPage(isResident ? <ResidentHome />
+          : <Apartments isAdmin={isAdmin} previewSession={preview ? session : undefined} />)} />
         {preview && <Route path="/can-ho/:id" element={protectedPage(<preview.ApartmentProfile isAdmin={isAdmin} />)} />}
         <Route path="/nhan-khau" element={protectedPage(<Households preview={Boolean(preview)} />, true)} />
         <Route path="/dang-ky-xe" element={protectedPage(<HouseholdVehicles />, true)} />
         <Route path="/danh-muc-phi" element={protectedPage(<FeeTypes />, true)} />
         <Route path="/ky-thu" element={protectedPage(<BillingPeriods preview={Boolean(preview)} />, true)} />
-        <Route path="/khoan-phai-thu" element={protectedPage(<MandatoryCollections isAdmin={isAdmin} preview={Boolean(preview)} />)} />
-        <Route path="/giao-dich" element={protectedPage(<Transactions isAdmin={isAdmin} preview={Boolean(preview)} />)} />
+        <Route path="/khoan-phai-thu" element={protectedPage(isResident ? <Navigate to="/khoan-phai-dong" replace />
+          : <MandatoryCollections isAdmin={isAdmin} preview={Boolean(preview)} />)} />
+        <Route path="/giao-dich" element={protectedPage(isResident ? <ResidentTransactions />
+          : <Transactions isAdmin={isAdmin} preview={Boolean(preview)} />)} />
+        <Route path="/ho-gia-dinh" element={protectedPage(<ResidentMembers />, false, true)} />
+        <Route path="/khoan-phai-dong" element={protectedPage(<ResidentCharges />, false, true)} />
+        <Route path="/phan-anh" element={protectedPage(<ResidentFeedback />, false, true)} />
+        <Route path="/quan-ly-phan-anh" element={protectedPage(<ResidentReview />, true)} />
+        <Route path="/tai-khoan-chu-ho" element={protectedPage(<ResidentAccounts />, true)} />
         <Route path="/bao-cao" element={protectedPage(<Reports preview={Boolean(preview)} />, true)} />
         <Route path="*" element={<section className="panel placeholder"><h1>Không tìm thấy trang</h1><Link to="/">Về tổng quan</Link></section>} />
       </Route>

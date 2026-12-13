@@ -4,6 +4,8 @@ US25 có phần mở rộng theo yêu cầu ngày 13/12/2026. ADMIN đăng ký x
 
 Phần mở rộng US26 giao thao tác nhập thông báo điện, nước, internet cho CASHIER tại **Khoản phải thu**. ADMIN tiếp tục quản lý kỳ và xem công nợ. Áp dụng US26-AC01 và US26-AC02 với vai trò nhập đã thống nhất, giữ ưu tiên gốc của backlog. Xem [quy tắc thu hộ](DECISIONS.md#thu-hộ-tiện-ích-us26).
 
+Phần mở rộng US27 cấp role USER cho chủ hộ. Hồ sơ căn, công nợ, giao dịch và yêu cầu được giới hạn theo hộ. Chủ hộ gửi yêu cầu thêm nhân khẩu và phản ánh để ADMIN xử lý, xem quỹ đang mở và đổi mật khẩu. Giữ ưu tiên gốc của US27. Xem [quy tắc cổng chủ hộ](DECISIONS.md#cổng-chủ-hộ-us27).
+
 ## Phạm vi nghiệm thu P0.4
 
 P0.4 đối chiếu US01–US04 và TS01. ADMIN cấp tài khoản CASHIER theo D03. Hồ sơ cá nhân giới hạn ở tên hiển thị và liên hệ tùy chọn. Đổi/reset mật khẩu, khóa và xóa mềm vô hiệu hóa phiên cũ. Ưu tiên backlog và trạng thái duyệt của nhóm theo bảng truy vết bên dưới. Xem [quyết định và câu hỏi mở](DECISIONS.md).

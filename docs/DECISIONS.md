@@ -1,5 +1,12 @@
 # Quyết định và câu hỏi mở
 
+## Cổng chủ hộ US27
+
+- ADMIN cấp một tài khoản USER cho mỗi căn đang có chủ hộ và có thể khóa hoặc mở khóa. Máy chủ lấy phạm vi từ liên kết tài khoản, căn, hộ và chủ hộ. Liên kết chỉ có hiệu lực khi hồ sơ vẫn là chủ hộ hiện hành của căn.
+- Hộ gia đình gửi yêu cầu thêm Thành viên hoặc Người thuê. Yêu cầu lưu riêng ở trạng thái Chờ xác minh, hiển thị ở tab cùng tên của ADMIN. Khi duyệt, hệ thống thêm và xác minh nhân khẩu trong cùng giao dịch. Yêu cầu bị từ chối chỉ giữ trong lịch sử.
+- Phản ánh bắt đầu ở Đang xử lý. ADMIN duyệt hoặc từ chối trong mục Phản ánh. Chủ hộ xem kết quả với tài khoản đã gửi.
+- Khoản phải đóng và giao dịch dùng dữ liệu hiện có của đúng hộ. Đóng góp hiển thị quỹ đang mở và tiến độ tổng. Tài khoản cá nhân cho chủ hộ xem thông tin và đổi mật khẩu.
+
 ## Thu hộ tiện ích US26
 
 - CASHIER nhập từng khoản điện, nước hoặc internet theo số tiền trên thông báo của nhà cung cấp. **Thêm khoản thu hộ** nằm trong **Khoản phải thu**. ADMIN lập và chốt kỳ, xem công nợ ở chế độ chỉ đọc.

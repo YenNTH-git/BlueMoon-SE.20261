@@ -5,6 +5,7 @@ import useApiData from '../api/useApiData';
 import { Link, useSearchParams } from 'react-router-dom';
 import { formatMoney } from './PaymentForm';
 import { api, sessionAction } from '../api/client';
+import { ResidentReview } from './ResidentPortal';
 
 const roles = [['HEAD', 'Chủ hộ'], ['MEMBER', 'Thành viên'], ['TENANT', 'Người thuê']];
 const types = [['PERMANENT', 'Thường trú'], ['TEMPORARY', 'Tạm trú']];
@@ -55,8 +56,11 @@ export default function Households({ preview = false }) {
         onClick={() => switchTab('residents')}>Nhân khẩu</button>
       <button className={tab === 'households' ? 'primary' : 'outline'} aria-pressed={tab === 'households'}
         onClick={() => switchTab('households')}>Hộ gia đình</button>
+      {!preview && <button className={tab === 'requests' ? 'primary' : 'outline'} aria-pressed={tab === 'requests'}
+        onClick={() => switchTab('requests')}>Chờ xác minh</button>}
     </nav>
-    {tab === 'households' ? <HouseholdList key={apartmentCode} apartmentCode={apartmentCode} />
+    {tab === 'requests' && !preview ? <ResidentReview member />
+      : tab === 'households' ? <HouseholdList key={apartmentCode} apartmentCode={apartmentCode} />
       : <ResidentList key={apartmentCode} apartmentCode={apartmentCode} preview={preview} />}
   </>;
 }
