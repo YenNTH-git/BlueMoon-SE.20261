@@ -41,6 +41,17 @@ class Client:
         return self.call("/auth/login", expect, "POST", {"login": login, "password": password})
 
 
+def free_apartment_codes(admin, count=1, floor=None):
+    floors = [floor] if floor is not None else secrets.SystemRandom().sample(range(1, 31), 30)
+    for candidate in floors:
+        used = {row["code"] for row in admin.call(f"/apartments?floor={candidate}&size=100")["items"]}
+        available = [f"A-{candidate}{unit:02d}" for unit in range(1, 100)
+                     if f"A-{candidate}{unit:02d}" not in used]
+        if len(available) >= count:
+            return secrets.SystemRandom().sample(available, count)
+    raise AssertionError("The test schema has no suitable apartment codes left.")
+
+
 def accounts(base, admin):
     assert admin.call("/health")["database"] == "UP"
     cashier = Client(base)

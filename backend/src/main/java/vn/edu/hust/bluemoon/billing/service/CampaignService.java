@@ -70,7 +70,7 @@ public class CampaignService {
         var rows = jdbc.queryForList("""
             SELECT CAST(p.id AS CHAR) AS id,p.receipt_code AS receiptCode,p.short_code AS shortCode,CAST(p.amount AS CHAR) AS amount,
               p.received_at AS receivedAt,p.payer_name AS payerName,p.method,
-              COALESCE(p.apartment_code_snapshot,a.code) AS apartmentCode,
+              COALESCE(a.code,p.apartment_code_snapshot) AS apartmentCode,
               COALESCE(p.collector_snapshot,u.display_name) AS operator,
               EXISTS(SELECT 1 FROM payment_reversals r WHERE r.payment_id=p.id) AS reversed
             FROM payments p LEFT JOIN households h ON h.id=p.contribution_household_id

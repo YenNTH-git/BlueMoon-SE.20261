@@ -1,14 +1,12 @@
 """US26 extension. Run against a disposable MySQL schema migrated to V19."""
 
 import os
-import secrets
-import string
 import sys
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import uuid4
 
-from sprint1_smoke import Client
+from sprint1_smoke import Client, free_apartment_codes
 
 
 def run(base):
@@ -20,8 +18,7 @@ def run(base):
     })
     cashier.login(login, password)
 
-    tower = "TH" + "".join(secrets.choice(string.ascii_uppercase) for _ in range(5))
-    occupied, vacant = tower + "-101", tower + "-102"
+    occupied, vacant = free_apartment_codes(admin, 2)
     for code in (occupied, vacant):
         admin.call("/apartments", 201, "POST", {"code": code, "areaM2": "74"})
     admin.call("/residents", 201, "POST", {

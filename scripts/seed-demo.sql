@@ -1,10 +1,10 @@
--- BlueMoon demo seed for schema V17: a fictional 3-building apartment complex.
+-- BlueMoon demo seed for schema V22: one fictional 30-floor building.
 -- Every name, phone number, e-mail and amount is made up. Never run on real data.
 --
--- Contents: 3 buildings (A, B, C) x 8 floors x 3 units = 72 apartments, occupied, vacant,
+-- Contents: building A with 72 apartments across floors 1–30, occupied, vacant,
 -- one pending review and two with moved-out households; ~190 residents with relationships
 -- to the head, permanent / temporary stay / temporary absence; 2 ADMIN + 5 CASHIER
--- accounts assigned per building (one cashier covers B and C, one locked cashier with an
+-- accounts assigned to building A (one locked cashier with an
 -- ended assignment); cashier registration requests PENDING / APPROVED / REJECTED (the
 -- approved one is provisioned by the V13 trigger); fees DV (area) and QL (flat) with a
 -- price change; periods 2026-10 and 2026-11 finalized, 2026-12 collecting; unpaid,
@@ -13,7 +13,7 @@
 --
 -- Safety: the procedure refuses to run unless
 --   * Flyway reached V17 and an ACTIVE ADMIN exists (bootstrap the backend first),
---   * the schema has no buildings, apartments, fees, periods, campaigns or requests,
+--   * building A is present, and no apartments, custom fees, periods, campaigns or requests exist,
 --   * @bluemoon_demo_confirm equals the current schema name,
 --   * @bluemoon_demo_password_hash holds a {bcrypt} hash.
 -- Everything runs in one transaction and is rolled back on any error.
@@ -43,8 +43,6 @@ BEGIN
   DECLARE v_hoa BIGINT;
   DECLARE v_cu BIGINT;
   DECLARE v_ba BIGINT;
-  DECLARE v_bb BIGINT;
-  DECLARE v_bc BIGINT;
   DECLARE v_dv BIGINT;
   DECLARE v_ql BIGINT;
   DECLARE v_request BIGINT;
@@ -60,12 +58,9 @@ BEGIN
     SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = 'Seed aborted: run USE <demo schema>; then SET @bluemoon_demo_confirm = ''<demo schema>'';';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM information_schema.tables
-                 WHERE table_schema = DATABASE() AND table_name = 'cashier_registration_requests')
-     OR NOT EXISTS (SELECT 1 FROM information_schema.views
-                 WHERE table_schema = DATABASE() AND table_name = 'apartment_profiles') THEN
+  IF NOT EXISTS (SELECT 1 FROM flyway_schema_history WHERE version='22' AND success=1) THEN
     SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Seed aborted: schema is older than V17. Start the current backend once so Flyway migrates it.';
+      SET MESSAGE_TEXT = 'Seed aborted: start the current backend to apply Flyway V22 first.';
   END IF;
   SELECT MIN(id) INTO v_admin FROM accounts
   WHERE role = 'ADMIN' AND status = 'ACTIVE' AND deleted_at IS NULL;
@@ -73,7 +68,7 @@ BEGIN
     SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = 'Seed aborted: no active ADMIN. Start the backend once with BLUEMOON_BOOTSTRAP_ADMIN=true.';
   END IF;
-  IF EXISTS (SELECT 1 FROM buildings) OR EXISTS (SELECT 1 FROM apartments)
+  IF EXISTS (SELECT 1 FROM buildings WHERE code<>'A') OR EXISTS (SELECT 1 FROM apartments)
       OR EXISTS (SELECT 1 FROM fee_types WHERE code NOT IN ('PARKING-CAR', 'PARKING-MOTORBIKE',
         'UTILITY-ELECTRICITY', 'UTILITY-WATER', 'UTILITY-INTERNET'))
       OR EXISTS (SELECT 1 FROM billing_periods) OR EXISTS (SELECT 1 FROM campaigns)
@@ -91,7 +86,7 @@ BEGIN
   -- ------------------------------------------------------- staging tables
   DROP TEMPORARY TABLE IF EXISTS seed_units, seed_people, seed_plan, seed_payments;
   CREATE TEMPORARY TABLE seed_units (
-    i INT PRIMARY KEY, letter CHAR(1) NOT NULL, floor INT NOT NULL, unit INT NOT NULL,
+    i INT PRIMARY KEY, floor INT NOT NULL, unit INT NOT NULL,
     code VARCHAR(32) NOT NULL, area DECIMAL(10,2) NOT NULL, occupancy VARCHAR(16) NULL,
     members INT NOT NULL, tenant BOOLEAN NOT NULL, apartment_id BIGINT NULL
   );
@@ -102,7 +97,7 @@ BEGIN
     current_status VARCHAR(32) NOT NULL
   );
   CREATE TEMPORARY TABLE seed_plan (
-    charge_id BIGINT PRIMARY KEY, i INT NOT NULL, letter CHAR(1) NOT NULL, apartment_id BIGINT NOT NULL,
+    charge_id BIGINT PRIMARY KEY, i INT NOT NULL, apartment_id BIGINT NOT NULL,
     month INT NOT NULL, billing_month DATE NOT NULL, fee VARCHAR(8) NOT NULL, amount DECIMAL(18,0) NOT NULL,
     plan VARCHAR(8) NOT NULL, payer VARCHAR(150) NOT NULL, content VARCHAR(150) NOT NULL, code VARCHAR(32) NOT NULL
   );
@@ -129,34 +124,24 @@ BEGIN
   SELECT id INTO v_hoa FROM accounts WHERE login = 'thuquy.hoa';
   SELECT id INTO v_cu FROM accounts WHERE login = 'thuquy.cu';
 
-  -- ----------------------------------------------------------- buildings
-  INSERT INTO buildings (code, name, description) VALUES
-    ('A', 'Tòa A – Sao Mai',  'Tòa phía Đông, 8 tầng ở, 3 căn mỗi tầng'),
-    ('B', 'Tòa B – Bình Minh','Tòa trung tâm, có sảnh sinh hoạt cộng đồng'),
-    ('C', 'Tòa C – Hoàng Hôn','Tòa phía Tây, gần bãi đỗ xe');
   SELECT id INTO v_ba FROM buildings WHERE code = 'A';
-  SELECT id INTO v_bb FROM buildings WHERE code = 'B';
-  SELECT id INTO v_bc FROM buildings WHERE code = 'C';
 
   -- ---------------------------------------------------------- apartments
-  -- i = 1..72; floors 2..9; units 01..03. Every 9th unit is vacant, unit 50 awaits review.
+  -- Two apartments on every floor, plus a third on floors 1–12.
+  -- Every 9th unit is vacant, and unit 50 awaits review.
   -- Unit 18 is vacant after its household moved out; unit 7 changed households in November.
   -- Every 11th occupied unit is rented by a tenant household.
-  INSERT INTO seed_units (i, letter, floor, unit, code, area, occupancy, members, tenant)
+  INSERT INTO seed_units (i, floor, unit, code, area, occupancy, members, tenant)
   WITH RECURSIVE n (i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 72)
-  SELECT i,
-         ELT(1 + (i - 1) DIV 24, 'A', 'B', 'C'),
-         2 + MOD(i - 1, 24) DIV 3,
-         1 + MOD(i - 1, 3),
-         CONCAT(ELT(1 + (i - 1) DIV 24, 'A', 'B', 'C'), '-', 2 + MOD(i - 1, 24) DIV 3, LPAD(1 + MOD(i - 1, 3), 2, '0')),
+  SELECT i, floor, unit, CONCAT('A-',floor,LPAD(unit,2,'0')),
          ELT(1 + MOD(i - 1, 3), 68.50, 75.20, 96.80) + ((i - 1) DIV 24) * 2.50,
          CASE WHEN MOD(i, 9) = 0 THEN 'VACANT' WHEN i = 50 THEN NULL ELSE 'OCCUPIED' END,
          1 + MOD(i * 7 + 3, 5),
          MOD(i, 11) = 0
-  FROM n;
+  FROM (SELECT i, IF(i<=60,1+(i-1) DIV 2,i-60) AS floor, IF(i<=60,1+MOD(i-1,2),3) AS unit FROM n) sample;
 
   INSERT INTO apartments (code, building_id, floor, area_m2, active, occupancy_status)
-  SELECT u.code, ELT(1 + (u.i - 1) DIV 24, v_ba, v_bb, v_bc), u.floor, u.area,
+  SELECT u.code, v_ba, u.floor, u.area,
          u.occupancy IS NULL OR u.occupancy = 'OCCUPIED', u.occupancy
   FROM seed_units u ORDER BY u.i;
   UPDATE seed_units u JOIN apartments a ON a.code = u.code SET u.apartment_id = a.id;
@@ -297,26 +282,26 @@ BEGIN
     (v_cu,   v_ba, '2025-01-01', '2026-10-31', v_admin, '2024-12-28 09:00:00', v_admin, '2026-10-31 17:00:00',
      'Nghỉ việc, bàn giao tòa A cho thủ quỹ Lan'),
     (v_lan,  v_ba, '2026-11-01', NULL, v_admin, '2026-10-30 10:00:00', NULL, NULL, 'Nhận bàn giao tòa A'),
-    (v_minh, v_bb, '2025-06-01', NULL, v_admin, '2025-05-28 09:00:00', NULL, NULL, NULL),
-    (v_hoa,  v_bb, '2026-01-01', NULL, v_admin, '2025-12-29 09:00:00', NULL, NULL, 'Hỗ trợ tòa B giờ cao điểm'),
-    (v_hoa,  v_bc, '2026-01-01', NULL, v_admin, '2025-12-29 09:00:00', NULL, NULL, NULL);
+    (v_minh, v_ba, '2025-06-01', NULL, v_admin, '2025-05-28 09:00:00', NULL, NULL, NULL),
+    (v_hoa,  v_ba, '2026-01-01', NULL, v_admin, '2025-12-29 09:00:00', NULL, NULL, 'Hỗ trợ giờ cao điểm');
 
   -- --------------------------------------- cashier registration requests
-  INSERT INTO cashier_registration_requests (full_name, requested_login, phone, email, requested_building_id, note, submitted_at)
+  INSERT INTO cashier_registration_requests
+    (full_name, requested_login, phone, email, requested_building_id, note, submitted_at, pending_password_hash)
   VALUES
-    ('Đoàn Văn Sơn',   'thuquy.son',    '0901000004', 'thuquy.son@bluemoon.demo', v_bc, 'Đã làm thủ quỹ tòa nhà khác 2 năm', '2026-11-28 08:30:00'),
-    ('Vương Thị Mai',  'ungvien.mai',   '0901000005', NULL,                       v_ba, 'Có thể làm ca tối',                  '2026-12-05 19:10:00'),
-    ('Châu Minh Tùng', 'ungvien.tung',  NULL,         'ungvien.tung@bluemoon.demo',v_bc, NULL,                                '2026-12-07 07:45:00'),
-    ('Hứa Văn Khoa',   'ungvien.khoa',  '0901000006', NULL,                       v_bb, 'Đăng ký hộ người quen',              '2026-11-20 14:00:00');
+    ('Đoàn Văn Sơn',   'thuquy.son',    '0901000004', 'thuquy.son@bluemoon.demo', v_ba, 'Có kinh nghiệm thu phí', '2026-11-28 08:30:00', @bluemoon_demo_password_hash),
+    ('Vương Thị Mai',  'ungvien.mai',   '0901000005', NULL,                       v_ba, 'Có thể làm ca tối',     '2026-12-05 19:10:00', @bluemoon_demo_password_hash),
+    ('Châu Minh Tùng', 'ungvien.tung',  NULL,         'ungvien.tung@bluemoon.demo',v_ba, NULL,                   '2026-12-07 07:45:00', @bluemoon_demo_password_hash),
+    ('Hứa Văn Khoa',   'ungvien.khoa',  '0901000006', NULL,                       v_ba, 'Đăng ký hộ người quen', '2026-11-20 14:00:00', @bluemoon_demo_password_hash);
   -- Approval goes through the V13 trigger exactly like the backend will: one UPDATE.
   SELECT id INTO v_request FROM cashier_registration_requests WHERE requested_login = 'thuquy.son';
   UPDATE cashier_registration_requests
   SET status = 'APPROVED', reviewed_by = v_admin2, reviewed_at = '2026-12-02 09:30:00',
-      approved_password_hash = @bluemoon_demo_password_hash
+      approved_password_hash = pending_password_hash, pending_password_hash = NULL
   WHERE id = v_request;
   UPDATE cashier_registration_requests
   SET status = 'REJECTED', reviewed_by = v_admin, reviewed_at = '2026-11-21 10:00:00',
-      rejection_reason = 'Người đăng ký không thuộc danh sách nhân sự được ban quản trị đề cử.'
+      rejection_reason = 'Người đăng ký không thuộc danh sách nhân sự được ban quản trị đề cử.', pending_password_hash = NULL
   WHERE requested_login = 'ungvien.khoa';
 
   -- ---------------------------------------------------------------- fees
@@ -376,8 +361,8 @@ BEGIN
   --   Nov: i%3=0 full, i%3=1 partial, else unpaid
   --   Dec: i%4=0 full, i%4=1 partial, else unpaid
   -- partial = QL in full + half of DV.
-  INSERT INTO seed_plan (charge_id, i, letter, apartment_id, month, billing_month, fee, amount, plan, payer, content, code)
-  SELECT c.id, u.i, u.letter, a.id, MONTH(p.billing_month), p.billing_month, f.code, c.amount,
+  INSERT INTO seed_plan (charge_id, i, apartment_id, month, billing_month, fee, amount, plan, payer, content, code)
+  SELECT c.id, u.i, a.id, MONTH(p.billing_month), p.billing_month, f.code, c.amount,
          CASE MONTH(p.billing_month)
            WHEN 10 THEN CASE WHEN MOD(u.i, 6) = 0 THEN 'UNPAID' WHEN MOD(u.i, 10) = 5 THEN 'PARTIAL' ELSE 'FULL' END
            WHEN 11 THEN ELT(1 + MOD(u.i, 3), 'FULL', 'PARTIAL', 'UNPAID')
@@ -392,7 +377,7 @@ BEGIN
   -- The former household of unit 7 left owing November.
   WHERE NOT (u.i = 7 AND MONTH(p.billing_month) = 11);
 
-  -- Collector: the cashier assigned to the building in that month. MySQL cannot open a
+  -- Collector: one of the cashiers assigned to building A that month. MySQL cannot open a
   -- temporary table twice in one statement, so each payment shape is a separate INSERT.
   -- 1) Full amount: QL always, DV when FULL and not split.
   INSERT INTO seed_payments (operation_id, charge_id, apartment_id, amount, received_at, recorded_by,
@@ -400,8 +385,7 @@ BEGIN
   SELECT UUID(), s.charge_id, s.apartment_id, s.amount,
          TIMESTAMP(s.billing_month) + INTERVAL IF(s.month = 12, MOD(s.i, 6), 2 + MOD(s.i * 7, 18)) DAY
            + INTERVAL (8 + MOD(s.i, 9)) HOUR + INTERVAL IF(s.fee = 'QL', 20, 0) MINUTE,
-         CASE s.letter WHEN 'A' THEN IF(s.month <= 10, v_cu, v_lan)
-                       WHEN 'B' THEN IF(MOD(s.i, 2) = 0, v_minh, v_hoa) ELSE v_hoa END,
+         CASE WHEN s.i<=24 THEN IF(s.month<=10,v_cu,v_lan) WHEN MOD(s.i,2)=0 THEN v_minh ELSE v_hoa END,
          s.payer, IF(MOD(s.i, 2) = 0, 'TRANSFER', 'CASH'), IF(MOD(s.i, 2) = 0, 'Chuyển khoản ngân hàng', NULL),
          s.content, s.code
   FROM seed_plan s
@@ -413,8 +397,7 @@ BEGIN
   SELECT UUID(), s.charge_id, s.apartment_id, ROUND(s.amount / 2, -3),
          TIMESTAMP(s.billing_month) + INTERVAL IF(s.month = 12, MOD(s.i, 6), 2 + MOD(s.i * 7, 18)) DAY
            + INTERVAL (8 + MOD(s.i, 9)) HOUR,
-         CASE s.letter WHEN 'A' THEN IF(s.month <= 10, v_cu, v_lan)
-                       WHEN 'B' THEN IF(MOD(s.i, 2) = 0, v_minh, v_hoa) ELSE v_hoa END,
+         CASE WHEN s.i<=24 THEN IF(s.month<=10,v_cu,v_lan) WHEN MOD(s.i,2)=0 THEN v_minh ELSE v_hoa END,
          s.payer, IF(MOD(s.i, 2) = 0, 'TRANSFER', 'CASH'), IF(s.plan = 'PARTIAL', 'Nộp trước một phần', 'Đợt 1/2'),
          s.content, s.code
   FROM seed_plan s
@@ -424,8 +407,7 @@ BEGIN
                              payer_name, method, note, content_snapshot, apartment_code_snapshot)
   SELECT UUID(), s.charge_id, s.apartment_id, s.amount - ROUND(s.amount / 2, -3),
          TIMESTAMP(s.billing_month) + INTERVAL (7 + MOD(s.i * 7, 18)) DAY + INTERVAL (8 + MOD(s.i, 9)) HOUR,
-         CASE s.letter WHEN 'A' THEN IF(s.month <= 10, v_cu, v_lan)
-                       WHEN 'B' THEN IF(MOD(s.i, 2) = 0, v_minh, v_hoa) ELSE v_hoa END,
+         CASE WHEN s.i<=24 THEN IF(s.month<=10,v_cu,v_lan) WHEN MOD(s.i,2)=0 THEN v_minh ELSE v_hoa END,
          s.payer, IF(MOD(s.i, 2) = 0, 'TRANSFER', 'CASH'), 'Đợt 2/2', s.content, s.code
   FROM seed_plan s
   WHERE s.fee = 'DV' AND s.plan = 'FULL' AND s.month = 10 AND MOD(s.i, 7) = 3;
@@ -436,17 +418,16 @@ BEGIN
      15000000, '2026-08-01', '2026-09-30', 'CLOSED', '2026-07-28 09:00:00', '2026-10-01 00:05:00'),
     (NULL, 'Ủng hộ đồng bào vùng lũ miền Trung', 'Hỗ trợ nhu yếu phẩm cho các hộ bị ảnh hưởng bởi lũ',
      30000000, '2026-11-10', '2026-12-31', 'OPEN', '2026-11-09 15:00:00', NULL),
-    (NULL, 'Trang trí Tết Đinh Mùi 2027', 'Mua hoa, đèn và trang trí sảnh các tòa dịp Tết',
+    (NULL, 'Trang trí Tết Đinh Mùi 2027', 'Mua hoa, đèn và trang trí sảnh tòa A dịp Tết',
      10000000, '2026-12-01', '2027-01-20', 'OPEN', '2026-11-30 10:00:00', NULL);
 
   INSERT INTO seed_payments (operation_id, campaign_id, apartment_id, amount, received_at, recorded_by,
                              payer_name, method, note, content_snapshot, apartment_code_snapshot)
   SELECT UUID(), x.campaign_id, x.apartment_id, x.amount, x.received_at,
-         CASE x.letter WHEN 'A' THEN IF(MONTH(x.received_at) <= 10, v_cu, v_lan)
-                       WHEN 'B' THEN IF(MOD(x.i, 2) = 0, v_minh, v_hoa) ELSE v_hoa END,
+         CASE WHEN x.i<=24 THEN IF(MONTH(x.received_at)<=10,v_cu,v_lan) WHEN MOD(x.i,2)=0 THEN v_minh ELSE v_hoa END,
          x.payer, IF(MOD(x.i, 3) = 0, 'TRANSFER', 'CASH'), NULL, x.title, x.code
   FROM (
-    SELECT cp.id AS campaign_id, cp.title, u.i, u.letter, a.id AS apartment_id, a.code, head.full_name AS payer,
+    SELECT cp.id AS campaign_id, cp.title, u.i, a.id AS apartment_id, a.code, head.full_name AS payer,
            CASE cp.start_on WHEN '2026-08-01' THEN 200000 + MOD(u.i, 3) * 100000
                             WHEN '2026-11-10' THEN ELT(1 + MOD(u.i, 3), 500000, 300000, 1000000)
                             ELSE 200000 END AS amount,

@@ -1,14 +1,12 @@
 """US25 integration checks. Run only on a disposable MySQL schema with V18."""
 
 import os
-import secrets
-import string
 import sys
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import uuid4
 
-from sprint1_smoke import Client
+from sprint1_smoke import Client, free_apartment_codes
 
 
 def run(base):
@@ -19,8 +17,7 @@ def run(base):
         "login": login, "initialPassword": password, "displayName": "Thủ quỹ kiểm thử xe",
     })
     cashier.login(login, password)
-    tower = "XE" + "".join(secrets.choice(string.ascii_uppercase) for _ in range(5))
-    apartment, other, empty = (tower + suffix for suffix in ("-1101", "-1102", "-1103"))
+    apartment, other, empty = free_apartment_codes(admin, 3)
     for code in (apartment, other, empty):
         admin.call("/apartments", 201, "POST", {"code": code, "areaM2": "82"})
     def create_head(code):

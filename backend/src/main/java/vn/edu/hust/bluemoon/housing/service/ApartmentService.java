@@ -30,7 +30,7 @@ import vn.edu.hust.bluemoon.housing.repository.ResidentRepository;
 
 @Service
 public class ApartmentService {
-    private static final Pattern APARTMENT_CODE = Pattern.compile("([A-Z]{1,8})-([0-9]{3,4})");
+    private static final Pattern APARTMENT_CODE = Pattern.compile("A-([1-9][0-9]?)([0-9]{2})");
 
     private final ApartmentRepository apartments;
     private final ResidentRepository residents;
@@ -94,15 +94,18 @@ public class ApartmentService {
         String code = input.code().strip().toUpperCase(Locale.ROOT);
         var parts = APARTMENT_CODE.matcher(code);
         if (!parts.matches()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_APARTMENT_CODE", "Mã căn phải có dạng A-1203.");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_APARTMENT_CODE", "Nhập mã căn tòa A, ví dụ A-1203.");
         }
         if (input.status() == Status.OCCUPIED) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "APARTMENT_HAS_NO_RESIDENTS", "Căn mới sẽ chuyển sang đang ở khi có nhân khẩu.");
         }
-        String number = parts.group(2);
-        int floor = Integer.parseInt(number.substring(0, number.length() - 2));
+        int floor = Integer.parseInt(parts.group(1));
+        if (floor < 1 || floor > 30 || "00".equals(parts.group(2))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_APARTMENT_CODE",
+                "Tòa A có tầng 1–30. Hai số cuối của mã căn phải từ 01 đến 99.");
+        }
         try {
-            var apartment = apartments.saveAndFlush(new Apartment(code, parts.group(1), floor, input.areaM2()));
+            var apartment = apartments.saveAndFlush(new Apartment(code, "A", floor, input.areaM2()));
             audit(actor, "CREATE_APARTMENT", "APARTMENT", apartment.id());
             return new Detail(View.from(apartment, List.of()), "0", List.of());
         } catch (DataIntegrityViolationException exception) {

@@ -3,11 +3,10 @@ import argparse
 from datetime import datetime, timedelta, timezone
 import os
 import secrets
-import string
 import subprocess
 from uuid import uuid4
 
-from sprint1_smoke import Client
+from sprint1_smoke import Client, free_apartment_codes
 
 
 def run(args):
@@ -76,7 +75,7 @@ def run(args):
     month = f'{datetime.now(timezone(timedelta(hours=7))).year + 12}-08'
     while admin.call('/billing-periods?month=' + month)['total']:
         month = f'{int(month[:4]) + 1}-08'
-    apt = ''.join(secrets.choice(string.ascii_uppercase) for _ in range(7)) + '-1203'
+    apt, = free_apartment_codes(admin)
     admin.call('/apartments', 201, 'POST', {'code': apt, 'areaM2': '80'})
     admin.call('/residents', 201, 'POST', {'apartmentCode': apt, 'fullName': 'Cư dân thử P0.4',
         'phone': '0000000001', 'role': 'HEAD', 'residencyType': 'PERMANENT'})

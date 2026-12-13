@@ -32,7 +32,7 @@ def run(base):
     assert empty['chargeCount'] == 0
     admin.call(f"/billing-periods/{empty['id']}/finalize", 409, 'POST', {'revision': empty['revision'], 'acceptWarnings': True})
 
-    apt_code, other_code, empty_code = 'DEMO-1203', 'DEMO-1303', 'DEMO-1204'
+    apt_code, other_code, empty_code = 'A-1203', 'A-1303', 'A-1204'
     apt = admin.call('/apartments', 201, 'POST', {'code': apt_code, 'areaM2': '82'})
     for code in (other_code, empty_code):
         admin.call('/apartments', 201, 'POST', {'code': code, 'areaM2': '75'})
@@ -148,7 +148,7 @@ def run(base):
 
 def legacy(base):
     admin = signed_in(base)
-    charge = admin.call('/charges?apartmentCode=LEGACY-1203&month=2026-12')['items'][0]
+    charge = admin.call('/charges?apartmentCode=A-1201&month=2026-12')['items'][0]
     assert (charge['amount'], charge['paid'], charge['balance']) == ('615000', '0', '615000')
     assert charge['paymentStatus'] == 'UNPAID'
     txn = admin.call('/transactions?search=LEGACY-TXN')['items'][0]

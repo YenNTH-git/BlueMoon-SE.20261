@@ -3,13 +3,12 @@ import csv
 import io
 import os
 import secrets
-import string
 import sys
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 from uuid import uuid4
 
-from sprint1_smoke import Client
+from sprint1_smoke import Client, free_apartment_codes
 
 
 def run(base):
@@ -27,8 +26,7 @@ def run(base):
     def day(offset):
         return (today + timedelta(days=offset)).isoformat()
 
-    tower = "".join(secrets.choice(string.ascii_uppercase) for _ in range(7))
-    code = tower + "-1203"
+    code, sole_code, temp_code = free_apartment_codes(admin, 3)
     apt = admin.call("/apartments", 201, "POST", {"code": code, "areaM2": "82"})
     apt_path = "/apartments/" + apt["id"]
     admin.call("/apartments", 409, "POST", {"code": code, "areaM2": "82"})
@@ -91,7 +89,7 @@ def run(base):
                 if not months.intersection({f"{y}-01", f"{y}-02", f"{y}-03"}))
     month = f"{year}-01"
     fee = admin.call("/fee-types", 201, "POST", {
-        "name": "Phí P0.1 " + tower, "description": "Kiểm thử công nợ theo hộ",
+        "name": "Phí P0.1 " + code, "description": "Kiểm thử công nợ theo hộ",
         "unit": "m²", "calculationType": "AREA", "unitPrice": "7500", "effectiveMonth": month,
     })
     period = admin.call("/billing-periods", 201, "POST", {"month": month})
@@ -108,7 +106,6 @@ def run(base):
     event(second_history, "DEPARTURE", -4)
     event(history, "DEPARTURE", 0, expect=409)
     # The first resident is in an active bounded absence, so use a separate household to test last departure.
-    sole_code = tower + "-1204"
     sole = admin.call("/apartments", 201, "POST", {"code": sole_code, "areaM2": "82"})
     occupant = admin.call("/residents", 201, "POST", {**input_data, "apartmentCode": sole_code})
     sole_path = "/apartments/" + sole["id"]
@@ -143,7 +140,6 @@ def run(base):
     assert cashier.call(old_receipt_path) == old_receipt and cashier.call(receipt_path) == receipt
 
     admin.call(household_path + "/head", 409, "PATCH", {"residentId": new["id"]})
-    temp_code = tower + "-1205"
     admin.call("/apartments", 201, "POST", {"code": temp_code, "areaM2": "75"})
     temp = admin.call("/residents", 201, "POST", {
         **input_data, "apartmentCode": temp_code, "fullName": "Khách tạm trú kiểm thử", "residencyType": "TEMPORARY",
@@ -165,11 +161,11 @@ def run(base):
 def legacy(base):
     admin = Client(base)
     admin.login(os.environ["SMOKE_ADMIN_LOGIN"], os.environ["SMOKE_ADMIN_PASSWORD"])
-    resident = admin.call("/residents?apartmentCode=LEGACY-1203")["items"][0]
+    resident = admin.call("/residents?apartmentCode=A-1201")["items"][0]
     assert resident["currentStatus"] == "ARRIVAL" and resident["phone"] is None
     history = admin.call(f"/residents/{resident['id']}/residency-events")
     assert history["total"] == 2 and [row["type"] for row in history["items"]] == ["TEMP_ABSENCE", "ARRIVAL"]
-    prior = admin.call("/charges?apartmentCode=LEGACY-1203&month=2026-12")["items"][0]
+    prior = admin.call("/charges?apartmentCode=A-1201&month=2026-12")["items"][0]
     assert (prior["amount"], prior["paid"], prior["balance"]) == ("615000", "200000", "415000")
     assert admin.call("/transactions?search=LEGACY-TXN")["total"] == 1
     assert admin.call("/transactions?search=LEGACY-GIFT-TXN")["total"] == 1

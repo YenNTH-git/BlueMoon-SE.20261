@@ -1,8 +1,6 @@
 """Registration and approval on a disposable schema migrated to V21."""
 
 import os
-import secrets
-import string
 import sys
 from uuid import uuid4
 
@@ -12,14 +10,11 @@ from sprint1_smoke import Client
 def run(base):
     guest, admin, direct_cashier = (Client(base) for _ in range(3))
     admin.login(os.environ["SMOKE_ADMIN_LOGIN"], os.environ["SMOKE_ADMIN_PASSWORD"])
-    tower = "DK" + "".join(secrets.choice(string.ascii_uppercase) for _ in range(5))
-    admin.call("/apartments", 201, "POST", {"code": tower + "-101", "areaM2": "76"})
-
     registration = "/cashier-registration"
     queue = "/accounts/registration-requests"
     buildings = guest.call(registration + "/buildings")
-    assert all(set(row) == {"id", "code", "name"} for row in buildings)
-    building_id = next(row["id"] for row in buildings if row["code"] == tower)
+    assert len(buildings) == 1 and buildings[0]["code"] == "A" and buildings[0]["name"] == "Tòa A"
+    assert set(buildings[0]) == {"id", "code", "name"}
 
     direct_login, direct_password = "direct_" + uuid4().hex[:10], uuid4().hex
     admin.call("/accounts", 201, "POST", {
@@ -31,16 +26,15 @@ def run(base):
 
     login, password = "register_" + uuid4().hex[:10], "QA " + uuid4().hex + " "
     input_data = {
-        "fullName": "Ứng viên thủ quỹ mẫu", "login": login, "phone": "0000000001", "buildingId": building_id,
+        "fullName": "Ứng viên thủ quỹ mẫu", "login": login, "phone": "0000000001",
         "note": "Kiểm tra luồng đăng ký", "password": password, "confirmPassword": password,
     }
     guest.call(registration, 403, "POST", input_data, csrf=False)
     guest.call(registration, 400, "POST", {**input_data, "phone": None})
     guest.call(registration, 400, "POST", {**input_data, "confirmPassword": "does-not-match"})
     guest.call(registration, 400, "POST", {**input_data, "password": "ạ" * 25, "confirmPassword": "ạ" * 25})
-    guest.call(registration, 400, "POST", {**input_data, "buildingId": "999999999"})
     guest.call(registration, 409, "POST", {**input_data, "login": direct_login})
-    guest.call(registration, 204, "POST", input_data)
+    guest.call(registration, 204, "POST", {**input_data, "buildingId": "999999999"})
     guest.call(registration, 409, "POST", input_data)
     guest.login(login, password, expect=401)
 
@@ -50,6 +44,7 @@ def run(base):
 
     pending = find_request(login, "PENDING")
     assert pending["hasPassword"] and pending["phone"] == input_data["phone"]
+    assert pending["buildingName"] == "Tòa A"
     assert set(pending).isdisjoint({"password", "passwordHash", "pendingPasswordHash", "approvedPasswordHash"})
     path = f"{queue}/{pending['id']}/review"
     direct_cashier.call(path, 403, "POST", {"decision": "APPROVED"})
