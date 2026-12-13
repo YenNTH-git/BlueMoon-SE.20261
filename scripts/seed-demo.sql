@@ -1,18 +1,22 @@
--- BlueMoon demo seed for schema V22: one fictional 30-floor building.
+-- BlueMoon demo seed for schema V23: one fictional building laid out as in the brief.
 -- Every name, phone number, e-mail and amount is made up. Never run on real data.
 --
--- Contents: building A with 72 apartments across floors 1–30, occupied, vacant,
+-- Building A sits on a 450 m² site with 30 floors: floor 1 kiosks, floors 2–5 podium,
+-- floors 6–29 housing (24 floors) and floor 30 penthouse. Households live only on the
+-- housing and penthouse floors, and the apartments on one floor never exceed 450 m².
+--
+-- Contents: 73 apartments, 3 on each housing floor plus one penthouse; occupied, vacant,
 -- one pending review and two with moved-out households; ~190 residents with relationships
 -- to the head, permanent / temporary stay / temporary absence; 2 ADMIN + 5 CASHIER
 -- accounts assigned to building A (one locked cashier with an
 -- ended assignment); cashier registration requests PENDING / APPROVED / REJECTED (the
--- approved one is provisioned by the V13 trigger); fees DV (area) and QL (flat) with a
--- price change; periods 2026-10 and 2026-11 finalized, 2026-12 collecting; unpaid,
+-- approved one is provisioned by the V13 trigger); fees DV and QL, both per m² as in the
+-- brief (DV 4.500 then 5.000 within 2.500–16.500, QL 7.000), with a DV price change; periods 2026-10 and 2026-11 finalized, 2026-12 collecting; unpaid,
 -- partially and fully paid apartments, a reversed payment, split payments; one closed and
 -- two open campaigns. Payments get PT/DG short codes from the V15 trigger.
 --
 -- Safety: the procedure refuses to run unless
---   * Flyway reached V17 and an ACTIVE ADMIN exists (bootstrap the backend first),
+--   * Flyway reached V23 and an ACTIVE ADMIN exists (bootstrap the backend first),
 --   * building A is present, and no apartments, custom fees, periods, campaigns or requests exist,
 --   * @bluemoon_demo_confirm equals the current schema name,
 --   * @bluemoon_demo_password_hash holds a {bcrypt} hash.
@@ -58,9 +62,9 @@ BEGIN
     SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = 'Seed aborted: run USE <demo schema>; then SET @bluemoon_demo_confirm = ''<demo schema>'';';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM flyway_schema_history WHERE version='22' AND success=1) THEN
+  IF NOT EXISTS (SELECT 1 FROM flyway_schema_history WHERE version='23' AND success=1) THEN
     SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Seed aborted: start the current backend to apply Flyway V22 first.';
+      SET MESSAGE_TEXT = 'Seed aborted: start the current backend to apply Flyway V23 first.';
   END IF;
   SELECT MIN(id) INTO v_admin FROM accounts
   WHERE role = 'ADMIN' AND status = 'ACTIVE' AND deleted_at IS NULL;
@@ -127,18 +131,19 @@ BEGIN
   SELECT id INTO v_ba FROM buildings WHERE code = 'A';
 
   -- ---------------------------------------------------------- apartments
-  -- Two apartments on every floor, plus a third on floors 1–12.
+  -- Three apartments on each housing floor 6–29 (units 1–72, at most 255.5 m² per floor)
+  -- and one 380 m² penthouse on floor 30 (unit 73). Floors 1–5 hold no households.
   -- Every 9th unit is vacant, and unit 50 awaits review.
   -- Unit 18 is vacant after its household moved out; unit 7 changed households in November.
   -- Every 11th occupied unit is rented by a tenant household.
   INSERT INTO seed_units (i, floor, unit, code, area, occupancy, members, tenant)
-  WITH RECURSIVE n (i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 72)
+  WITH RECURSIVE n (i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 73)
   SELECT i, floor, unit, CONCAT('A-',floor,LPAD(unit,2,'0')),
-         ELT(1 + MOD(i - 1, 3), 68.50, 75.20, 96.80) + ((i - 1) DIV 24) * 2.50,
+         IF(i = 73, 380.00, ELT(1 + MOD(i - 1, 3), 68.50, 75.20, 96.80) + ((i - 1) DIV 24) * 2.50),
          CASE WHEN MOD(i, 9) = 0 THEN 'VACANT' WHEN i = 50 THEN NULL ELSE 'OCCUPIED' END,
          1 + MOD(i * 7 + 3, 5),
          MOD(i, 11) = 0
-  FROM (SELECT i, IF(i<=60,1+(i-1) DIV 2,i-60) AS floor, IF(i<=60,1+MOD(i-1,2),3) AS unit FROM n) sample;
+  FROM (SELECT i, IF(i<=72,6+(i-1) DIV 3,30) AS floor, IF(i<=72,1+MOD(i-1,3),1) AS unit FROM n) sample;
 
   INSERT INTO apartments (code, building_id, floor, area_m2, active, occupancy_status)
   SELECT u.code, v_ba, u.floor, u.area,
@@ -307,15 +312,17 @@ BEGIN
   -- ---------------------------------------------------------------- fees
   INSERT INTO fee_types (code, name, nature, active, description, unit, calculation_type) VALUES
     ('DV', 'Phí dịch vụ chung cư', 'MANDATORY', TRUE,
-     'Vệ sinh khu vực chung, an ninh, vận hành thang máy. Biểu phí demo, cần đối chiếu BRS.', 'đồng/m²/tháng', 'AREA'),
-    ('QL', 'Phí quản lý vận hành', 'MANDATORY', TRUE,
-     'Chi phí ban quản lý và bảo trì định kỳ. Biểu phí demo, cần đối chiếu BRS.', 'đồng/căn/tháng', 'FLAT');
+     'Vệ sinh, bảo dưỡng khu vực chung, cảnh quan, thu gom rác, an ninh. Tính theo diện tích căn, khung 2.500–16.500 đồng/m²/tháng.',
+     'đồng/m²/tháng', 'AREA'),
+    ('QL', 'Phí quản lý chung cư', 'MANDATORY', TRUE,
+     'Hoạt động quản lý và vận hành nhà chung cư. BlueMoon áp dụng từ 7.000 đồng/m²/tháng theo diện tích căn.',
+     'đồng/m²/tháng', 'AREA');
   SELECT id INTO v_dv FROM fee_types WHERE code = 'DV';
   SELECT id INTO v_ql FROM fee_types WHERE code = 'QL';
   INSERT INTO fee_rates (fee_type_id, effective_month, unit_price, reason, created_by) VALUES
     (v_dv, '2026-01-01',   4500, 'Giá ban đầu', v_admin),
     (v_dv, '2026-11-01',   5000, 'Điều chỉnh theo nghị quyết hội nghị nhà chung cư tháng 10/2026', v_admin),
-    (v_ql, '2026-01-01', 100000, 'Giá ban đầu', v_admin);
+    (v_ql, '2026-01-01',   7000, 'Giá ban đầu', v_admin);
 
   -- ------------------------------------------------------------- periods
   -- Charges are generated while periods are DRAFT, then October/November are finalized
@@ -472,7 +479,7 @@ BEGIN
 
   INSERT INTO audit_events (actor_id, recorded_at, action, resource_type, resource_id, metadata)
   VALUES (v_admin, CURRENT_TIMESTAMP(6), 'DEMO_SEED', 'SCHEMA', 0,
-          JSON_OBJECT('seed', 'smart-v17', 'schema', DATABASE(), 'fictional', TRUE));
+          JSON_OBJECT('seed', 'brief-v23', 'schema', DATABASE(), 'fictional', TRUE));
 
   COMMIT;
   DROP TEMPORARY TABLE IF EXISTS seed_units, seed_people, seed_plan, seed_payments;
