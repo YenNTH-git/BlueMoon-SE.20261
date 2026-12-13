@@ -2,6 +2,8 @@
 
 ## Tòa A, 30 tầng
 
+- Theo đề, chung cư BlueMoon ở ngã tư Văn Phú, khởi công năm 2021, hoàn thành năm 2023, xây trên khu đất 450 m² và có 30 tầng. Tầng 1 là kiot, tầng 2–5 là 4 tầng đế, tầng 6–29 là 24 tầng nhà ở và tầng 30 là penthouse. V23 lưu các số liệu này trong `buildings` và suy ra `apartments.floor_zone` từ tầng.
+- Tổng diện tích các căn trên một tầng không vượt 450 m², nên một căn cũng không vượt 450 m². Trigger V23 chặn khi thêm hoặc sửa diện tích căn. Dữ liệu ghi trước V23 không bị chặn hồi tố, và view `building_floor_usage` cho thấy tầng vượt mức nếu có. Hệ thống vẫn cho tạo căn ở tầng kiot và khối đế. Seed demo chỉ đặt hộ cư trú ở tầng nhà ở và penthouse.
 - Tòa A là tòa hoạt động duy nhất, tầng từ 1 đến 30. Hai chữ số cuối của mã căn là số căn từ 01 đến 99. Đăng ký thủ quỹ mặc định Tòa A với mọi thông tin liên hệ, kể cả khi chỉ nhập email.
 - V22 giữ ID căn, các hộ và khoản thu. Mã cần đổi lấy số còn trống trên cùng tầng và lưu đối chiếu trong `apartment_code_history`. Tra cứu lịch sử dùng được cả mã căn hiện hành và mã ghi trên phiếu cũ. Phiếu cũ giữ nguyên nội dung đã ghi nhận.
 - Yêu cầu đang chờ chuyển về tòa A. Dữ liệu tòa và quyết định cũ lưu lịch sử. Schema có căn ngoài tầng 1–30 hoặc hơn 99 căn một tầng cần rà soát trước khi chạy V22.
@@ -54,7 +56,7 @@
 - Quan hệ nhân khẩu không suy từ họ tên. Dữ liệu cũ là `UNKNOWN`. Đổi chủ hộ không ghi đè quan hệ mà sinh `NEEDS_REVIEW` để ADMIN rà soát.
 - Mã phiếu ngắn PT/DG đánh số theo tháng Việt Nam của thời điểm nhận tiền, phần số mở rộng sau 9999 và không quay vòng. Mã ngắn chỉ để hiển thị và tra cứu. UUID và `receipt_code` vẫn là khóa phục hồi.
 - Giao dịch, bút toán đảo, phân công và yêu cầu đã duyệt không bị xóa. Kỳ đã chốt, đơn giá đã dùng và khoản phải thu của kỳ đã chốt là bất biến ở mức database.
-- Biểu phí demo DV 5.000 đ/m²/tháng và QL 100.000 đ/căn/tháng chỉ có trong seed. **Câu hỏi mở:** đối chiếu với BRS gốc trước khi xác lập. Phí xe và thu hộ tiện ích thuộc phần mở rộng sau v1.
+- Biểu phí demo theo đề. DV tính theo diện tích, 4.500 rồi 5.000 đ/m²/tháng, nằm trong khung 2.500–16.500 đ/m²/tháng. QL tính theo diện tích, 7.000 đ/m²/tháng, là mức thấp nhất đề nêu. Đơn giá vẫn do ADMIN nhập theo kỳ. Phí xe máy 70.000 đ/xe/tháng, phí ô tô 1.200.000 đ/xe/tháng (V18) và thu hộ điện, nước, internet (V19) thuộc v2.0.
 - Mật khẩu demo dùng chung chỉ dành cho môi trường demo local. Mật khẩu được nhập qua biến môi trường hoặc dấu nhắc ẩn, không có trong Git, migration hay seed. **Câu hỏi mở:** chính sách mật khẩu ban đầu cho tài khoản được duyệt ở môi trường không phải demo.
 
 ## Hồ sơ và vòng đời tài khoản P0.4

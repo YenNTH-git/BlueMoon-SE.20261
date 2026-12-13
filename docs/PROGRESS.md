@@ -1,5 +1,13 @@
 # Tiến độ BlueMoon
 
+## 14/12/2026 · Số liệu tòa A theo đề
+
+- V23 lưu số liệu tòa A theo đề: ngã tư Văn Phú, khởi công 2021, hoàn thành 2023, khu đất 450 m², 30 tầng gồm 1 tầng kiot, 4 tầng đế, 24 tầng nhà ở và 1 tầng penthouse. `apartments.floor_zone` suy từ tầng. Trigger và API chặn căn hoặc tổng diện tích một tầng vượt 450 m². View `building_floor_usage` báo diện tích đã dùng theo tầng.
+- Seed demo đặt 72 căn trên 24 tầng nhà ở (3 căn mỗi tầng) và một penthouse 380 m² ở tầng 30. Tầng 1–5 không có hộ cư trú. QL đổi sang 7.000 đ/m²/tháng theo diện tích, DV giữ 4.500 rồi 5.000 đ/m²/tháng.
+- Kiểm thử trên MySQL 8.0.46 cô lập, cổng 33342. Maven Wrapper package kèm unit test và Vite build đạt. Flyway V1→V23 và Hibernate validate đạt. Seed nạp 73 căn, 64 có người, 8 trống, 1 cần rà soát, 66 hộ, 195 nhân khẩu, 384 khoản phải thu và 350 phiếu (266 PT, 84 DG). Seed phương tiện thêm 3 khoản, tổng 2.680.000 đồng.
+- Trigger chặn căn 460 m², chặn thêm 200 m² vào tầng 26 và chặn sửa A-601 lên 300 m². API trả `VALIDATION_ERROR` cho 451 m², `FLOOR_AREA_EXCEEDS_SITE` kèm diện tích còn trống, và vẫn trả `DUPLICATE_APARTMENT_CODE` khi trùng mã. Trên schema sạch, smoke P0.1–P0.4, BRS billing, housing/accounts, payments/campaigns, history/reporting, US26 và US27 đạt. `tests/smart_db_smoke.py` còn khóa ở V17 nên không chạy.
+- Chưa áp dụng V23 lên schema demo của người dùng.
+
 ## 14/12/2026 · Tòa A, 30 tầng
 
 - V22 chuyển căn về tòa A, giữ cùng tầng và lưu đối chiếu 48 mã đổi trong bản demo V21. Kiểm tra bản nâng cấp xác nhận giữ đủ 72 căn, 378 khoản, 341 phiếu và giá trị giao dịch. Giao dịch tra cứu theo mã mới, phiếu cũ giữ mã lúc thu.

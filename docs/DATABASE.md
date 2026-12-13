@@ -1,5 +1,13 @@
 # Thiết kế cơ sở dữ liệu v1
 
+## V23 · Số liệu tòa A theo đề
+
+- `buildings` thêm `location`, `construction_start_year`, `completion_year`, `site_area_m2`, `total_floors`, `kiosk_floors`, `podium_floors`, `residential_floors` và `penthouse_floors`. Tòa A ghi ngã tư Văn Phú, 2021–2023, khu đất 450 m², 30 tầng = 1 kiot + 4 khối đế + 24 nhà ở + 1 penthouse. Ràng buộc CHECK giữ tổng số tầng và các số liệu này.
+- `apartments.floor_zone` là cột sinh STORED: `KIOSK` cho tầng 1, `PODIUM` cho tầng 2–5, `RESIDENTIAL` cho tầng 6–29 và `PENTHOUSE` cho tầng 30. Entity Java không ánh xạ cột này.
+- Trigger `trg_apartments_floor_area_bi/bu` chạy sau trigger V12. Trigger chặn căn lớn hơn diện tích khu đất và chặn tổng diện tích một tầng vượt 450 m² khi thêm căn hoặc đổi diện tích, tầng. Dữ liệu cũ không bị chặn hồi tố. Backend khóa dòng tòa A trước khi kiểm tra, nên các yêu cầu tạo căn đồng thời được xét lần lượt, và trả `APARTMENT_AREA_EXCEEDS_SITE` hoặc `FLOOR_AREA_EXCEEDS_SITE`.
+- View `building_floor_usage` (`SQL SECURITY INVOKER`) liệt kê đủ 30 tầng, gồm loại tầng, số căn, diện tích đã dùng và còn trống.
+- `Start-BlueMoon.ps1 -UseExistingSchema` và `scripts/seed-demo.sql` yêu cầu V23.
+
 ## V22 · Tòa A, 30 tầng
 
 - Chỉ bản ghi `buildings.code='A'` hoạt động. Ràng buộc căn hộ kiểm tra tầng 1–30, tiền tố A và hai chữ số căn.

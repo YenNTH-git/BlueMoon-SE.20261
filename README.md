@@ -27,7 +27,7 @@ Yêu cầu: JDK 17+, Node.js, MySQL Server 8 đang chạy ở `127.0.0.1:3306`. 
 .\scripts\New-BlueMoonDemo.ps1      # hỏi mật khẩu root MySQL và mật khẩu demo
 ```
 
-Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mật khẩu ngẫu nhiên, chạy Flyway, tạo ADMIN `admin`, nạp dữ liệu hư cấu (tòa A, 72 căn trên 30 tầng, 341 phiếu) rồi mở trình duyệt. Mọi tài khoản web dùng mật khẩu demo vừa nhập. Script không đụng vào `bluemoon_db`. Thêm `-Recreate` để dựng lại demo từ đầu.
+Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mật khẩu ngẫu nhiên, chạy Flyway, tạo ADMIN `admin`, nạp dữ liệu hư cấu (tòa A theo đề: khu đất 450 m², 30 tầng gồm tầng 1 kiot, 4 tầng đế, 24 tầng nhà ở và 1 tầng penthouse; 73 căn có hộ trên tầng nhà ở và penthouse, 350 phiếu) rồi mở trình duyệt. Mọi tài khoản web dùng mật khẩu demo vừa nhập. Script không đụng vào `bluemoon_db`. Thêm `-Recreate` để dựng lại demo từ đầu.
 
 **Hằng ngày:**
 

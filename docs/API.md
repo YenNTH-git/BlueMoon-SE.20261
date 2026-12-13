@@ -51,7 +51,7 @@ Prefix `/api/v1`. Phiên Spring Security và CSRF bảo vệ các yêu cầu ghi
 | --- | --- | --- |
 | Phiên và cá nhân | `GET /health`, `GET /auth/csrf`, `POST /auth/login`, `POST /auth/logout`, `GET/PATCH /me`, `POST /me/password` | Role từ server. Đổi mật khẩu cá nhân với `currentPassword, newPassword, confirmPassword`. |
 | Tài khoản | `GET/POST /accounts`, `GET/PATCH/DELETE /accounts/{id}`, `POST /accounts/{id}/password` | A quản lý CASHIER. Tạo với `login, displayName, initialPassword`; đổi ACTIVE/LOCKED; reset hoặc xóa mềm. |
-| Căn | `GET/POST /apartments`, `GET/PATCH /apartments/{id}` | A,C đọc danh sách và chi tiết chung. A thêm `code, areaM2` hoặc đổi `status`. |
+| Căn | `GET/POST /apartments`, `GET/PATCH /apartments/{id}` | A,C đọc danh sách và chi tiết chung. A thêm `code, areaM2` (20–450 m²) hoặc đổi `status`. Tổng diện tích một tầng vượt 450 m² trả 400 `FLOOR_AREA_EXCEEDS_SITE`. |
 | Nhân khẩu | `GET/POST /residents`, `GET/DELETE /residents/{id}`, `POST /residents/{id}/verify`, `GET /apartments/options` | A. Thêm với `apartmentCode, fullName, phone, role, residencyType`. |
 | Phí | `GET/POST /fee-types`, `GET/PATCH /fee-types/{id}`, `GET/POST /fee-types/{id}/rates` | A. Thêm phí với `name, description, unit, calculationType, unitPrice, effectiveMonth`. Thêm giá với `unitPrice, effectiveMonth, reason`. |
 | Kỳ | `GET/POST /billing-periods`, `GET /billing-periods/{id}`, các đường dẫn `/regenerate`, `/finalize`, `/charges`, `/notices/{householdId}` theo kỳ | A. Tạo với `month`; bổ sung và chốt nhận `revision`. DRAFT/FINALIZED hiển thị Đang thu/Đã chốt. |

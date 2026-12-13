@@ -192,7 +192,7 @@ Mở [http://127.0.0.1:5173](http://127.0.0.1:5173). Vite chuyển `/api` tới 
 
 ### Bước 5. Nạp dữ liệu demo (tùy chọn)
 
-[`scripts/seed-demo.sql`](../scripts/seed-demo.sql) dựng một chung cư hư cấu: tòa A gồm 30 tầng, 72 căn (có người ở, trống, cần rà soát, đã đổi hộ), 190 nhân khẩu có quan hệ với chủ hộ, thường trú/tạm trú/tạm vắng, 2 ADMIN và 5 thủ quỹ tòa A (một người đã khóa), yêu cầu đăng ký chờ duyệt/đã duyệt/bị từ chối, phí DV (5.000 đ/m²) và QL (100.000 đ/căn), kỳ 10–11/2026 đã chốt, kỳ 12/2026 đang thu, căn chưa thu/thu một phần/thu đủ, 341 phiếu có mã ngắn và ba quỹ góp. Chi tiết ở [thiết kế](SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo).
+[`scripts/seed-demo.sql`](../scripts/seed-demo.sql) dựng một chung cư hư cấu: tòa A trên khu đất 450 m² với 30 tầng (tầng 1 kiot, tầng 2–5 khối đế, tầng 6–29 nhà ở, tầng 30 penthouse), 72 căn ở tầng nhà ở và 1 penthouse (có người ở, trống, cần rà soát, đã đổi hộ), 195 nhân khẩu có quan hệ với chủ hộ, thường trú/tạm trú/tạm vắng, 2 ADMIN và 5 thủ quỹ tòa A (một người đã khóa), yêu cầu đăng ký chờ duyệt/đã duyệt/bị từ chối, phí DV (4.500 rồi 5.000 đ/m²) và QL (7.000 đ/m²), kỳ 10–11/2026 đã chốt, kỳ 12/2026 đang thu, căn chưa thu/thu một phần/thu đủ, 350 phiếu có mã ngắn và ba quỹ góp. Chi tiết ở [thiết kế](SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo).
 
 Chỉ dùng schema demo riêng, ví dụ `bluemoon_demo`, tạo bằng `.\scripts\Setup-BlueMoonMySql.ps1 -Database bluemoon_demo -AppUser bluemoon_demo_app -MigrationUser bluemoon_demo_migrate`. Chạy backend một lần với bootstrap ADMIN để Flyway lên V22.
 
