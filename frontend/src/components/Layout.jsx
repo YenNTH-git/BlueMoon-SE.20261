@@ -2,7 +2,7 @@ import { PendingPaymentPanel } from '../features/PaymentRecovery';
 import { useEffect, useRef, useState } from 'react';
 import { Building2, LogIn, LogOut, Menu, Moon, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { modules, navigationGroups, overview } from '../modules';
+import { adminPortalModules, modules, navigationGroups, overview, residentGroups } from '../modules';
 
 function NavigationLink({ item, close, isAdmin }) {
   const { pathname } = useLocation();
@@ -13,18 +13,22 @@ function NavigationLink({ item, close, isAdmin }) {
   return <NavLink to={item.path} end={item.path !== '/can-ho'} onClick={close}>{content}</NavLink>;
 }
 
-function SidebarContent({ session, close }) {
+function SidebarContent({ session, close, preview }) {
   const isAdmin = session?.authorities.includes('ROLE_ADMIN');
+  const isResident = session?.authorities.includes('ROLE_USER');
+  const groups = isResident ? residentGroups : navigationGroups(isAdmin);
   return <>
       <NavLink className="brand" to="/" onClick={close}>
         <span className="brand-mark"><Moon size={20} aria-hidden="true" /></span>
         <span><strong>BlueMoon</strong><small>Quản lý chung cư</small></span>
       </NavLink>
       {session && <nav aria-label="Điều hướng chính">
-        <NavigationLink item={overview} close={close} />
-        {navigationGroups(isAdmin).map(({ title, modules }) => <div className="nav-group" key={title}>
+        {!isResident && <NavigationLink item={overview} close={close} />}
+        {groups.map(({ title, modules }) => <div className="nav-group" key={title}>
           <p>{title}</p>
           {modules.map((item) => <NavigationLink key={item.path} item={item} isAdmin={isAdmin} close={close} />)}
+          {title === 'HỆ THỐNG' && isAdmin && !preview && adminPortalModules.map((item) =>
+            <NavigationLink key={item.path} item={item} isAdmin close={close} />)}
         </div>)}
       </nav>}
       <div className="sidebar-foot"><Building2 size={17} aria-hidden="true" /> Ban quản trị BlueMoon</div>
@@ -39,10 +43,13 @@ export default function Layout({ session, onLogout, preview, Scope }) {
   const content = useRef(null);
   const { pathname } = useLocation();
   const previousPath = useRef(pathname);
-  const title = [...modules, overview].find((item) => item.path === pathname)?.label
+  const isResident = session?.authorities.includes('ROLE_USER');
+  const pageModules = isResident ? [...residentGroups.flatMap((group) => group.modules), ...modules]
+    : [...modules, ...adminPortalModules, overview];
+  const title = pageModules.find((item) => item.path === pathname)?.label
     || (preview && pathname.startsWith('/can-ho/') ? 'Hồ sơ căn hộ' :
       pathname === '/dang-nhap' ? 'Đăng nhập' : 'Trang không tồn tại');
-  const role = session?.authorities.includes('ROLE_ADMIN') ? 'Ban quản trị' : 'Thủ quỹ';
+  const role = isResident ? 'Chủ hộ' : session?.authorities.includes('ROLE_ADMIN') ? 'Ban quản trị' : 'Thủ quỹ';
 
   useEffect(() => {
     const breakpoint = window.matchMedia('(min-width: 1024px)');
@@ -68,7 +75,7 @@ export default function Layout({ session, onLogout, preview, Scope }) {
   const guestPreview = preview && ['/dang-ky-thu-quy', '/trang-thai-dang-ky'].includes(pathname);
   return <div className={(pathname === '/dang-nhap' && !session) || guestPreview ? 'shell shell-login' : 'shell'}>
     <a className="skip-link" href="#main-content">Đến nội dung chính</a>
-    <aside className="sidebar"><SidebarContent session={session} /></aside>
+    <aside className="sidebar"><SidebarContent session={session} preview={preview} /></aside>
     <dialog ref={drawer} id="sidebar" className="navigation-drawer" aria-label="Điều hướng BlueMoon"
       onClick={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -82,7 +89,7 @@ export default function Layout({ session, onLogout, preview, Scope }) {
       }}>
       <button type="button" className="drawer-close outline" aria-label="Đóng menu" autoFocus
         onClick={() => drawer.current.close()}><X size={20} aria-hidden="true" /></button>
-      <SidebarContent session={session} close={() => drawer.current.close()} />
+      <SidebarContent session={session} preview={preview} close={() => drawer.current.close()} />
     </dialog>
     <div className="workspace">
       <header className="workspace-header">

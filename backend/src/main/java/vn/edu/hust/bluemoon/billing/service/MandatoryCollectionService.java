@@ -104,6 +104,12 @@ public class MandatoryCollectionService {
             .stream().findFirst().orElseThrow(this::missingCharge);
     }
 
+    @Transactional(readOnly = true)
+    public Charge detailForHousehold(long chargeId, long householdId) {
+        return jdbc.query(RESULT.formatted(CHARGES + " AND c.id=? AND c.household_id=?"),
+            this::mapCharge, chargeId, householdId).stream().findFirst().orElseThrow(this::missingCharge);
+    }
+
     private Charge mapCharge(java.sql.ResultSet rs, int index) throws java.sql.SQLException {
         return new Charge(rs.getString("id"), rs.getString("apartmentCode"), rs.getString("month"),
             rs.getString("feeName"), rs.getString("amount"), rs.getString("paid"), rs.getString("balance"),

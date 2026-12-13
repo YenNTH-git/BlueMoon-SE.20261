@@ -1,9 +1,29 @@
 import {
   LayoutDashboard, Building2, UsersRound, ReceiptText, CalendarDays,
-  HandCoins, HeartHandshake, ChartNoAxesColumnIncreasing, ShieldCheck, ListChecks, UserRound, KeyRound, Car,
+  HandCoins, HeartHandshake, ChartNoAxesColumnIncreasing, ShieldCheck, ListChecks, UserRound, KeyRound, Car, MessageSquare,
 } from 'lucide-react';
 
 export const overview = { path: '/', label: 'Tổng quan', icon: LayoutDashboard };
+export const adminPortalModules = [
+  { path: '/tai-khoan-chu-ho', label: 'Tài khoản chủ hộ', icon: ShieldCheck },
+  { path: '/quan-ly-phan-anh', label: 'Phản ánh', icon: MessageSquare },
+];
+
+export const residentGroups = [
+  { title: 'CƯ TRÚ', modules: [
+    { path: '/can-ho', label: 'Căn hộ', icon: Building2 },
+    { path: '/ho-gia-dinh', label: 'Hộ gia đình', icon: UsersRound },
+  ] },
+  { title: 'THU PHÍ & ĐÓNG GÓP', modules: [
+    { path: '/khoan-phai-dong', label: 'Khoản phải đóng', icon: ListChecks },
+    { path: '/giao-dich', label: 'Giao dịch', icon: HandCoins },
+    { path: '/dong-gop', label: 'Đóng góp', icon: HeartHandshake },
+  ] },
+  { title: 'HỆ THỐNG', modules: [
+    { path: '/phan-anh', label: 'Phản ánh', icon: MessageSquare },
+    { path: '/ho-so', label: 'Tài khoản cá nhân', icon: UserRound },
+  ] },
+];
 const billingTitle = 'THU PHÍ & ĐÓNG GÓP';
 const systemTitle = 'HỆ THỐNG';
 const groups = [

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { api, sessionAction } from '../api/client';
 import { EmptyState, ErrorState, LoadingState, TableRegion } from './Surface';
 
-export default function Management({ title, description, heading: Heading = 'h1', endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, actionIndex = columns.length, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input, headerAction, children }) {
+export default function Management({ title, description, heading: Heading = 'h1', endpoint, filters = [], fields, columns, detail, readOnly = false, createOnly = false, canEdit = () => true, actions, actionIndex = columns.length, renderSummary, initialQuery = {}, fixedQuery, refreshKey, payload = (input) => input, headerAction, children, createLabel = 'Thêm mới', createdMessage = 'Đã lưu dữ liệu.' }) {
   const [query, setQuery] = useState(initialQuery);
   const [page, setPage] = useState(0);
   const [version, setVersion] = useState(0);
@@ -56,7 +56,7 @@ export default function Management({ title, description, heading: Heading = 'h1'
       await sessionAction(endpoint + (form.id ? '/' + form.id : ''), payload(values), form.id ? 'PATCH' : 'POST');
       setForm(null);
       setSelected(null);
-      setFeedback({ message: 'Đã lưu dữ liệu.' });
+      setFeedback({ message: form.id ? 'Đã lưu dữ liệu.' : createdMessage });
       setVersion((value) => value + 1);
     } catch (problem) {
       setFeedback({ message: problem.message, fields: problem.fieldErrors, error: true });
@@ -99,7 +99,7 @@ export default function Management({ title, description, heading: Heading = 'h1'
   return <section className="panel management">
     <div className="management-head">
       <div><Heading>{title}</Heading>{description && <p>{description}</p>}</div>
-      {!readOnly && <button className="primary" onClick={(event) => openForm({}, event)}>Thêm mới</button>}
+      {!readOnly && <button className="primary" onClick={(event) => openForm({}, event)}>{createLabel}</button>}
       {headerAction}
     </div>
     {children}
@@ -109,7 +109,7 @@ export default function Management({ title, description, heading: Heading = 'h1'
     </form>}
     {feedback && <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'notice' : 'success'}>{feedback.message}</p>}
     {form && <form className="management-form" key={form.id ?? 'new'} onSubmit={save}>
-      <h2 ref={formHeading} tabIndex={-1}>{form.id ? 'Cập nhật thông tin' : 'Thêm mới'}</h2>
+      <h2 ref={formHeading} tabIndex={-1}>{form.id ? 'Cập nhật thông tin' : createLabel}</h2>
       <div className="management-fields">{fields(form).map((field) =>
         <Field key={field.name} field={field} value={field.read ? field.read(form) : form[field.name]}
           error={feedback?.fields?.[field.errorKey ?? field.name]} />)}</div>

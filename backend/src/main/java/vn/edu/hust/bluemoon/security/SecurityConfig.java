@@ -56,6 +56,8 @@ public class SecurityConfig {
             .csrf(config -> config.csrfTokenRepository(csrf))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/health", "/api/v1/auth/csrf", "/api/v1/auth/login").permitAll()
+                .requestMatchers("/api/v1/resident-portal/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/resident-portal/**").hasRole("USER")
                 .requestMatchers(HttpMethod.POST, "/api/v1/payments", "/api/v1/payments/operations/{key}/close").hasRole("CASHIER")
                 .requestMatchers(HttpMethod.GET, "/api/v1/payments/operations/{key}").hasRole("CASHIER")
                 .requestMatchers(HttpMethod.GET, "/api/v1/contribution-household").hasRole("CASHIER")
@@ -79,9 +81,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/v1/fee-types").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/fee-types/{id:[0-9]+}").hasRole("ADMIN")
                 .requestMatchers("/api/v1/accounts", "/api/v1/accounts/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/v1/me").hasAnyRole("ADMIN", "CASHIER")
+                .requestMatchers(HttpMethod.GET, "/api/v1/me").hasAnyRole("ADMIN", "CASHIER", "USER")
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/me").hasAnyRole("ADMIN", "CASHIER")
-                .requestMatchers(HttpMethod.POST, "/api/v1/me/password", "/api/v1/auth/logout").hasAnyRole("ADMIN", "CASHIER")
+                .requestMatchers(HttpMethod.POST, "/api/v1/me/password", "/api/v1/auth/logout").hasAnyRole("ADMIN", "CASHIER", "USER")
                 .requestMatchers("/api/v1/household-vehicles").hasRole("ADMIN")
                 .anyRequest().denyAll())
             .exceptionHandling(errors -> errors

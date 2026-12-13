@@ -1,5 +1,10 @@
 # Thiết kế cơ sở dữ liệu v1
 
+## V20 · Cổng chủ hộ US27
+
+- `accounts` chấp nhận role `USER`. `resident_portal_accounts` giới hạn một liên kết tài khoản cho mỗi căn và ghi hộ, chủ hộ đủ điều kiện lúc cấp.
+- `resident_member_requests` và `resident_feedback` giữ nội dung, trạng thái, tài khoản gửi và thông tin ADMIN xử lý. Duyệt nhân khẩu tạo hồ sơ cư trú thật trong cùng giao dịch database. Phản ánh chỉ chuyển từ chờ xử lý sang duyệt hoặc từ chối một lần.
+
 ## V19 · Thu hộ tiện ích US26
 
 - V19 thêm ba loại phí `UTILITY_MANUAL`. Khoản nhập tay dùng bảng `charges`, có `fee_rate_id` NULL, số lượng 1 và lưu số tiền theo thông báo tại lúc lập.

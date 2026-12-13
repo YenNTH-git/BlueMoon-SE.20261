@@ -10,7 +10,7 @@
 body { margin: 0; }
 body:has(.navigation-drawer[open]) { overflow: hidden; }
 a { color: var(--action-primary); text-underline-offset: .18em; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .65; }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -170,7 +170,7 @@ main:focus { outline: none; }
 .outline:hover:not(:disabled), .menu:hover { background: var(--blue-50); border-color: var(--action-primary); }
 .primary { color: var(--text-inverse); border-color: var(--button-primary-bg); background: var(--button-primary-bg); }
 .primary:hover:not(:disabled) { background: var(--button-primary-hover); }
-input:not([type="checkbox"], [type="radio"]), select {
+input:not([type="checkbox"], [type="radio"]), select, .management-form textarea {
   width: 100%;
   min-width: 0;
   min-height: var(--control-height);
@@ -364,4 +364,16 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.resident-feedback-content {
+  display: block;
+  max-width: 44rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.management-form textarea {
+  width: 100%;
+  margin-bottom: var(--space-3);
+  resize: vertical;
 }

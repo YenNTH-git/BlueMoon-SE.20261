@@ -23,6 +23,7 @@ public class TransactionHistoryService {
         SELECT p.id, p.receipt_code, p.short_code, p.charge_id, p.campaign_id,
             COALESCE(p.apartment_id,c.apartment_id,h.apartment_id) AS apartment_id,
             COALESCE(p.apartment_code_snapshot,a.code) AS apartment_code,
+            COALESCE(c.household_id,p.contribution_household_id) AS household_id,
             p.payer_name, COALESCE(p.content_snapshot,c.fee_name_snapshot,g.title) AS content,
             DATE_FORMAT(b.billing_month,'%Y-%m') AS month, p.amount, p.received_at, p.method, p.note,
             COALESCE(p.collector_snapshot,u.display_name) AS collector,
@@ -46,6 +47,11 @@ public class TransactionHistoryService {
     @Transactional(readOnly = true)
     public PageResult<PaymentRow> list(Filter filter, int page, int size) {
         return page(criteria(filter), page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResult<PaymentRow> listForHousehold(long householdId, int page, int size) {
+        return page(new Criteria(" WHERE household_id=?", List.of(householdId)), page, size);
     }
 
     @Transactional(readOnly = true)
