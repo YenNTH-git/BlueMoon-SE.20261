@@ -104,6 +104,22 @@ public class ApartmentService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_APARTMENT_CODE",
                 "Tòa A có tầng 1–30. Hai số cuối của mã căn phải từ 01 đến 99.");
         }
+        // Serialize creates in building A so the per-floor area check sees committed rows (V23).
+        BigDecimal siteArea = jdbc.queryForObject(
+            "SELECT site_area_m2 FROM buildings WHERE code = 'A' FOR UPDATE", BigDecimal.class);
+        if (siteArea != null) {
+            if (input.areaM2().compareTo(siteArea) > 0) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "APARTMENT_AREA_EXCEEDS_SITE",
+                    "Diện tích căn không được vượt diện tích khu đất " + siteArea.stripTrailingZeros().toPlainString() + " m².");
+            }
+            BigDecimal used = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(area_m2), 0) FROM apartments WHERE tower = 'A' AND floor = ?", BigDecimal.class, floor);
+            if (used.add(input.areaM2()).compareTo(siteArea) > 0) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "FLOOR_AREA_EXCEEDS_SITE",
+                    "Tổng diện tích các căn tầng " + floor + " vượt " + siteArea.stripTrailingZeros().toPlainString()
+                        + " m². Còn trống " + siteArea.subtract(used).max(BigDecimal.ZERO).stripTrailingZeros().toPlainString() + " m².");
+            }
+        }
         try {
             var apartment = apartments.saveAndFlush(new Apartment(code, "A", floor, input.areaM2()));
             audit(actor, "CREATE_APARTMENT", "APARTMENT", apartment.id());

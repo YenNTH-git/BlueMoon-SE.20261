@@ -13,7 +13,7 @@ public final class ApartmentDtos {
 
     public record Create(
         @NotBlank @Size(max = 32) String code,
-        @NotNull @DecimalMin("20") @DecimalMax("500") @Digits(integer = 3, fraction = 2) BigDecimal areaM2,
+        @NotNull @DecimalMin("20") @DecimalMax("450") @Digits(integer = 3, fraction = 2) BigDecimal areaM2,
         Status status
     ) {}
 
