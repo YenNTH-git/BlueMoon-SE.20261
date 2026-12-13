@@ -27,7 +27,7 @@ function fields(row) {
     options: [['', 'Chọn trạng thái'], ...statuses] }];
   return [
     { name: 'code', label: 'Mã căn hộ (ví dụ A-1203)', required: true, maxLength: 6 },
-    { name: 'areaM2', label: 'Diện tích (m²)', type: 'number', min: '20', step: '0.01', required: true },
+    { name: 'areaM2', label: 'Diện tích (m²)', type: 'number', min: '20', max: '450', step: '0.01', required: true },
   ];
 }
 
