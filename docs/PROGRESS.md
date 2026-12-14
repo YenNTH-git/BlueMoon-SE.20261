@@ -1,5 +1,14 @@
 # Tiến độ BlueMoon
 
+## 14/12/2026 · Nền banner Tổng quan
+
+- Dùng ảnh nền hành tinh cho Admin và Thủ quỹ. Khung banner chỉ lấy phần ảnh bên trong lề trắng. Vite build đạt. Edge kiểm tra hiển thị ở 320, 390, 768 và 1680 px với phiên mô phỏng của ba vai trò.
+
+## 14/12/2026 · Giao diện đăng nhập
+
+- Màn đăng nhập dùng ảnh nền chung cư theo mẫu và logo trong suốt. Bổ sung hướng dẫn liên hệ Ban quản trị khi quên mật khẩu và giữ đường dẫn đăng ký thủ quỹ.
+- Vite build đạt. Edge kiểm tra bố cục ở 1672, 390 và 320 px, thao tác hiện/ẩn mật khẩu bằng bàn phím, hướng dẫn quên mật khẩu và đường dẫn đăng ký. API local trả HTTP 401 và giao diện hiện lỗi khi dùng thông tin không hợp lệ. Kiểm tra chuyển hướng ADMIN, CASHIER và USER dùng phiên mô phỏng.
+
 ## 14/12/2026 · Đồng bộ tài liệu với V23
 
 - Rà soát tài liệu so với migration V1–V23, controller và `SecurityConfig` trên `main` tại `2d5889d`. Chỉ sửa tài liệu, không đổi code.

@@ -5,7 +5,9 @@ Chủ dự án đã duyệt hệ thống **Enterprise Management** với bề m�
 ## Quy ước Smart UI
 
 - Sidebar desktop và drawer mobile dùng cùng điều hướng theo vai trò. ADMIN có nhóm cư trú, thu phí và hệ thống. CASHIER đặt tra căn cùng các thao tác thu. USER (chủ hộ) có Căn hộ, Hộ gia đình, Khoản phải đóng, Giao dịch, Đóng góp, Phản ánh và Tài khoản cá nhân. “Tài khoản cá nhân” mở hồ sơ; các chức năng bảo mật nằm trong ngữ cảnh tài khoản và giữ đường dẫn hiện hành.
-- Giữ logo, navy, banner mặt trăng, thẻ phân hệ, kiểu chữ, token và quy tắc in A4 đã duyệt. Các trang nghiệp vụ dùng lại panel, bảng cuộn có tên, thông báo trạng thái và dialog hiện hành.
+- Logo BlueMoon dùng hình tòa nhà trong vầng trăng xanh vàng ở màn đăng nhập, thanh bên và biểu tượng tab. Giao diện dùng tông navy, thẻ phân hệ, kiểu chữ, token và quy tắc in A4 đã duyệt. Các trang nghiệp vụ dùng lại panel, bảng cuộn có tên, thông báo trạng thái và dialog hiện hành.
+- Màn đăng nhập dùng ảnh nền chung cư phủ khung nhìn, thẻ biểu mẫu ở giữa và logo nền trong suốt. Nút biểu tượng mắt bật hoặc tắt hiển thị mật khẩu. Mục “Quên mật khẩu?” hướng dẫn liên hệ Ban quản trị.
+- Banner Tổng quan của Admin và Thủ quỹ dùng ảnh nền hành tinh. Trên màn hình hẹp, lớp phủ navy giúp giữ độ tương phản cho phần chữ.
 - Phạm vi tòa dùng cùng một mẫu bộ lọc trên các danh sách sau khi Backend cung cấp quyền. Một tòa hiển thị bằng văn bản; nhiều tòa dùng bộ chọn có nhãn. Từ V22 hệ thống chỉ còn tòa A, nên giao diện chính hiển thị Tòa A bằng văn bản. Bộ chọn nhiều tòa chỉ còn trong Smart UI Preview. Tên và phạm vi số tổng hiển thị gần dữ liệu.
 - Hồ sơ căn ưu tiên thông tin nhận diện, cư trú và số dư ở đầu. Các mục chi tiết có trạng thái tải, rỗng và lỗi riêng; giữ ngữ cảnh căn và tab khi mở lại đường dẫn. Đổi tab bằng bàn phím, hiển thị focus rõ và chuyển focus về đích khi đổi route.
 - Dialog cho duyệt, từ chối, đổi phân công và chốt kỳ trình bày hành động, đối tượng và hệ quả. Trạng thái thành công dựa trên phản hồi máy chủ. Dữ liệu preview có nhãn mô phỏng và nằm ngoài production.

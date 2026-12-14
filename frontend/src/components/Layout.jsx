@@ -1,8 +1,9 @@
 import { PendingPaymentPanel } from '../features/PaymentRecovery';
 import { useEffect, useRef, useState } from 'react';
-import { Building2, LogIn, LogOut, Menu, Moon, X } from 'lucide-react';
+import { Building2, LogIn, LogOut, Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { adminPortalModules, modules, navigationGroups, overview, residentGroups } from '../modules';
+import BrandMark from './BrandMark';
 
 function NavigationLink({ item, close, isAdmin }) {
   const { pathname } = useLocation();
@@ -19,7 +20,7 @@ function SidebarContent({ session, close, preview }) {
   const groups = isResident ? residentGroups : navigationGroups(isAdmin);
   return <>
       <NavLink className="brand" to="/" onClick={close}>
-        <span className="brand-mark"><Moon size={20} aria-hidden="true" /></span>
+        <BrandMark />
         <span><strong>BlueMoon</strong><small>Quản lý chung cư</small></span>
       </NavLink>
       {session && <nav aria-label="Điều hướng chính">

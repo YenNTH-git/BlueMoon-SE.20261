@@ -77,9 +77,7 @@ function App({ preview }) {
         <Route index element={protectedPage(isResident ? <Navigate to="/can-ho" replace />
           : <Overview isAdmin={isAdmin} preview={Boolean(preview)} />)} />
         <Route path="/dang-nhap" element={<Login session={session} onLogin={setSession}
-          extra={preview ? <preview.LoginLinks /> : <div className="smart-login-links">
-            <Link to="/dang-ky-thu-quy">Đăng ký thủ quỹ</Link>
-          </div>} />} />
+          extra={preview && <preview.LoginLinks />} />} />
         <Route path="/dang-ky-thu-quy" element={preview ? <preview.Registration />
           : session ? <Navigate to="/" replace /> : <CashierRegistration />} />
         {preview && <Route path="/trang-thai-dang-ky" element={<preview.RegistrationStatus />} />}

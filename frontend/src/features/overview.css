@@ -9,16 +9,16 @@
   box-shadow: var(--elevation-card);
 }
 .overview-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+  --overview-art: url('../assets/overview-background.png');
+  /* Zoom into the artwork so the original white margins stay outside the banner. */
+  --overview-art-size: auto max(240%, 35cqw);
   display: flex;
   align-items: center;
   min-height: 208px;
   padding: clamp(1.375rem, 4.5cqw, 2.75rem);
   border-radius: var(--radius-feature);
   color: var(--text-inverse);
-  background: linear-gradient(112deg, var(--navy-950), #174783 65%, var(--blue-600));
+  background: var(--navy-950) var(--overview-art) 50% 48% / var(--overview-art-size) no-repeat;
   box-shadow: var(--elevation-card);
 }
 .overview-hero-copy { max-width: min(32rem, 68%); }
@@ -35,44 +35,6 @@
   letter-spacing: .085em;
   font-size: .75rem;
   font-weight: 700;
-}
-.overview-orbit {
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  right: clamp(1rem, 8cqw, 7rem);
-  width: 236px;
-  height: 150px;
-  transform: translateY(-50%) rotate(-22deg);
-}
-.overview-orbit, .overview-orbit::before, .overview-orbit::after {
-  border: 1px solid #bfdbfe42;
-  border-radius: 50%;
-}
-.overview-orbit::before, .overview-orbit::after {
-  content: "";
-  position: absolute;
-  inset: -18px -27px;
-}
-.overview-orbit::after { inset: -37px -54px; }
-.overview-orbit span {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  width: 121px;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 33% 26%, #e1efff, var(--blue-300) 42%, #366cb7 70%, var(--navy-800));
-  box-shadow: 0 0 34px #9ec8ff55, inset -9px -10px 20px #10224436;
-}
-.overview-orbit i {
-  position: absolute;
-  top: 6px;
-  right: 51px;
-  width: 8px;
-  height: 8px;
-  background: var(--sky-200);
-  border-radius: 50%;
 }
 .overview .dashboard-fee-head { align-items: end; margin-bottom: 0; }
 .dashboard-fee-head .field { color: var(--text-secondary); font-size: .875rem; font-weight: 600; }
@@ -234,12 +196,14 @@
 }
 @container (max-width: 800px) {
   .module-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .overview-hero { background: linear-gradient(112deg, var(--navy-950), #174783); }
-  .overview-orbit { opacity: .2; }
+  .overview-hero {
+    background-image: linear-gradient(90deg, #081b38ed, #081b38b3 55%, #081b3840), var(--overview-art);
+    background-size: 100% 100%, var(--overview-art-size);
+    background-position: center, 80% 48%;
+  }
 }
 @container (max-width: 650px) {
   .dashboard-charts, .dashboard-operations { grid-template-columns: 1fr; }
-  .overview-orbit { right: -90px; }
   .overview-hero-copy { max-width: 28rem; }
   .overview .summary-dashboard,
   .overview section[aria-labelledby="cashier-summary"] .summary-dashboard {

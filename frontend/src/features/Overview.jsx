@@ -27,7 +27,6 @@ export default function Overview({ isAdmin, preview = false }) {
         <p>{isAdmin ? 'Theo dõi tình hình cư trú, thu phí và đóng góp của chung cư.' :
           'Theo dõi số thu trong ngày, công nợ và các đợt đóng góp đang mở.'}</p>
       </div>
-      <div className="overview-orbit" aria-hidden="true"><span /><i /></div>
     </header>
     {preview && isAdmin && data && <section className="panel management" aria-label="Việc cần xử lý">
       <div className="management-head">
