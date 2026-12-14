@@ -1,5 +1,7 @@
 # Báo cáo kiểm thử Smart UI
 
+> Báo cáo lịch sử cho Smart UI Preview với dữ liệu mô phỏng tòa A và B. Từ V22 hệ thống chỉ còn tòa A. Kết quả kiểm thử hiện hành nằm ở [tiến độ](PROGRESS.md).
+
 ## Mở preview
 
 Đường dẫn local `http://127.0.0.1:15208/`. Nếu cần chạy lại, từ thư mục gốc dùng `npm.cmd --prefix frontend run smart-preview -- --configLoader runner`. Chế độ này dùng dữ liệu riêng theo trình duyệt, chung giữa các màn và giữa các lần đăng xuất/đăng nhập cùng origin. Để thử xuyên vai trò, giữ cùng trình duyệt và URL.
