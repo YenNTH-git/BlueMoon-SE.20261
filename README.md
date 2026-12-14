@@ -27,7 +27,7 @@ Yêu cầu: JDK 17+, Node.js, MySQL Server 8 đang chạy ở `127.0.0.1:3306`. 
 .\scripts\New-BlueMoonDemo.ps1      # hỏi mật khẩu root MySQL và mật khẩu demo
 ```
 
-Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mật khẩu ngẫu nhiên, chạy Flyway, tạo ADMIN `admin`, nạp dữ liệu hư cấu (3 tòa, 72 căn, 341 phiếu) rồi mở trình duyệt. Mọi tài khoản web dùng mật khẩu demo vừa nhập. Script không đụng vào `bluemoon_db`. Thêm `-Recreate` để dựng lại demo từ đầu.
+Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mật khẩu ngẫu nhiên, chạy Flyway, tạo ADMIN `admin`, nạp dữ liệu hư cấu (tòa A theo đề: khu đất 450 m², 30 tầng gồm tầng 1 kiot, 4 tầng đế, 24 tầng nhà ở và 1 tầng penthouse; 73 căn có hộ trên tầng nhà ở và penthouse, 350 phiếu) rồi mở trình duyệt. Mọi tài khoản web dùng mật khẩu demo vừa nhập. Script không đụng vào `bluemoon_db`. Thêm `-Recreate` để dựng lại demo từ đầu.
 
 **Hằng ngày:**
 
@@ -36,14 +36,14 @@ Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mậ
 .\scripts\Stop-BlueMoon.ps1 -Profile demo    # tắt
 ```
 
-**Schema Smart V21 đã có dữ liệu**. Chạy các lệnh sau từ thư mục gốc, chọn mặc định `127.0.0.1:3306/bluemoon_smart_demo`, `smart_app`, `smart_migrate`, backend 8080 và frontend 5173. Nhập mật khẩu của hai tài khoản MySQL qua dấu nhắc ẩn. Dùng tài khoản web ADMIN hoặc CASHIER đã có trong demo.
+**Schema Smart V22 đã có dữ liệu**. Chạy các lệnh sau từ thư mục gốc, chọn mặc định `127.0.0.1:3306/bluemoon_smart_demo`, `smart_app`, `smart_migrate`, backend 8080 và frontend 5173. Nhập mật khẩu của hai tài khoản MySQL qua dấu nhắc ẩn. Dùng tài khoản web ADMIN hoặc CASHIER đã có trong demo.
 
 ```powershell
 .\scripts\Start-BlueMoon.ps1 -Profile smart   # lần đầu hỏi mật khẩu và lưu cấu hình bằng DPAPI
 .\scripts\Stop-BlueMoon.ps1 -Profile smart
 ```
 
-Hồ sơ `smart` kiểm tra Flyway V21 đã thành công và khởi động với Flyway tắt. Với schema cũ hơn V21, sao lưu và khởi động backend một lần với Flyway bật trước khi chạy hồ sơ `smart`. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
+Hồ sơ `smart` kiểm tra Flyway V22 đã thành công và khởi động với Flyway tắt. Với schema cũ hơn V22, sao lưu và khởi động backend một lần với Flyway bật trước khi chạy hồ sơ `smart`. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
 
 **Với database của bạn** (`bluemoon_db`, đã tạo bằng mục Chuẩn bị MySQL local): chạy `.\scripts\Start-BlueMoon.ps1`. Lần đầu script hỏi schema, hai tài khoản MySQL và cổng. Lần đầu trên schema trống thì thêm `-BootstrapAdmin` để tạo ADMIN.
 
@@ -120,7 +120,7 @@ Spring Boot chạy Flyway khi khởi động trước khi kiểm tra schema Hibe
 
 ## Dữ liệu giả lập cho demo
 
-Cách nhanh nhất là `.\scripts\New-BlueMoonDemo.ps1` ở mục [Chạy nhanh](#chạy-nhanh-một-lệnh). Muốn nạp thủ công vào một schema demo V21 rỗng đã có ADMIN, làm theo [README_DATABASE](docs/README_DATABASE.md#bước-5-nạp-dữ-liệu-demo-tùy-chọn). Nội dung dữ liệu và các lớp bảo vệ chống chạy nhầm được mô tả ở [thiết kế database](docs/SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo). Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
+Cách nhanh nhất là `.\scripts\New-BlueMoonDemo.ps1` ở mục [Chạy nhanh](#chạy-nhanh-một-lệnh). Muốn nạp thủ công vào một schema demo V22 rỗng đã có ADMIN, làm theo [README_DATABASE](docs/README_DATABASE.md#bước-5-nạp-dữ-liệu-demo-tùy-chọn). Nội dung dữ liệu và các lớp bảo vệ chống chạy nhầm được mô tả ở [thiết kế database](docs/SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo). Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
 
 **Dữ liệu mẫu gửi xe.** Sau khi demo đã có dữ liệu nền và backend đã áp dụng V18, mở MySQL từ thư mục gốc repo bằng `mysql --default-character-set=utf8mb4 -h 127.0.0.1 -u root -p bluemoon_demo`. Trong dấu nhắc MySQL chạy:
 
@@ -175,7 +175,7 @@ ADMIN duyệt yêu cầu thêm người ở **Hộ gia đình và nhân khẩu �
 
 ### Đăng ký thủ quỹ
 
-Sau khi Flyway áp dụng V21, mở **Đăng ký thủ quỹ** từ màn đăng nhập. Người đăng ký nhập họ tên, tên đăng nhập, số điện thoại hoặc email, tòa phụ trách và tự đặt mật khẩu. ADMIN mở **Quản lý thủ quỹ → Yêu cầu đăng ký** để duyệt hoặc nhập lý do từ chối. Khi được duyệt, thủ quỹ đăng nhập bằng mật khẩu đã đặt lúc gửi.
+Sau khi Flyway áp dụng V22, mở **Đăng ký thủ quỹ** từ màn đăng nhập. Người đăng ký nhập họ tên, tên đăng nhập, số điện thoại hoặc email và tự đặt mật khẩu. Tòa phụ trách tự mặc định là Tòa A. ADMIN mở **Quản lý thủ quỹ → Yêu cầu đăng ký** để duyệt hoặc nhập lý do từ chối. Khi được duyệt, thủ quỹ đăng nhập bằng mật khẩu đã đặt lúc gửi.
 
 ADMIN vẫn có thể cấp tài khoản thủ quỹ trực tiếp từ tab **Tài khoản**. Với yêu cầu cũ chưa có mật khẩu do người đăng ký nhập, ADMIN từ chối và đề nghị người đó gửi yêu cầu mới. Chạy smoke trên schema riêng bằng `python tests/cashier_registration_smoke.py http://127.0.0.1:18226` với biến môi trường kiểm thử như trên.
 

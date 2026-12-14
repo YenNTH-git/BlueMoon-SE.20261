@@ -82,7 +82,7 @@ public class ResidentPortalService {
     public Map<String,Object> home(long actor) {
         var scope = requireScope(actor);
         var apartment = jdbc.queryForMap("""
-            SELECT a.code,a.area_m2 AS areaM2,a.occupancy_status AS status,h.label AS householdLabel
+            SELECT a.code,a.tower,a.floor,a.area_m2 AS areaM2,a.occupancy_status AS status,h.label AS householdLabel
             FROM apartments a JOIN households h ON h.id=? WHERE a.id=?
             """, scope.household(), scope.apartment());
         apartment.put("members", jdbc.queryForList("""

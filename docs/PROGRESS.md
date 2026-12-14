@@ -1,5 +1,19 @@
 # Tiến độ BlueMoon
 
+## 14/12/2026 · Số liệu tòa A theo đề
+
+- V23 lưu số liệu tòa A theo đề: ngã tư Văn Phú, khởi công 2021, hoàn thành 2023, khu đất 450 m², 30 tầng gồm 1 tầng kiot, 4 tầng đế, 24 tầng nhà ở và 1 tầng penthouse. `apartments.floor_zone` suy từ tầng. Trigger và API chặn căn hoặc tổng diện tích một tầng vượt 450 m². View `building_floor_usage` báo diện tích đã dùng theo tầng.
+- Seed demo đặt 72 căn trên 24 tầng nhà ở (3 căn mỗi tầng) và một penthouse 380 m² ở tầng 30. Tầng 1–5 không có hộ cư trú. QL đổi sang 7.000 đ/m²/tháng theo diện tích, DV giữ 4.500 rồi 5.000 đ/m²/tháng.
+- Kiểm thử trên MySQL 8.0.46 cô lập, cổng 33342. Maven Wrapper package kèm unit test và Vite build đạt. Flyway V1→V23 và Hibernate validate đạt. Seed nạp 73 căn, 64 có người, 8 trống, 1 cần rà soát, 66 hộ, 195 nhân khẩu, 384 khoản phải thu và 350 phiếu (266 PT, 84 DG). Seed phương tiện thêm 3 khoản, tổng 2.680.000 đồng.
+- Trigger chặn căn 460 m², chặn thêm 200 m² vào tầng 26 và chặn sửa A-601 lên 300 m². API trả `VALIDATION_ERROR` cho 451 m², `FLOOR_AREA_EXCEEDS_SITE` kèm diện tích còn trống, và vẫn trả `DUPLICATE_APARTMENT_CODE` khi trùng mã. Trên schema sạch, smoke P0.1–P0.4, BRS billing, housing/accounts, payments/campaigns, history/reporting, US26 và US27 đạt. `tests/smart_db_smoke.py` còn khóa ở V17 nên không chạy.
+- Bản V23 đầu tiên dùng `CREATE OR REPLACE VIEW`, cần quyền DROP mà tài khoản migration không có, nên dừng giữa chừng trên schema demo. Bản sửa tạo view bằng `CREATE SQL SECURITY INVOKER VIEW` như V10–V17. Đã chạy lại với đúng bộ quyền của `Setup-BlueMoonMySql.ps1`: Flyway V1→V23, health UP và seed đạt. Schema demo đã chạy dở V23 cần dựng lại bằng `New-BlueMoonDemo.ps1 -Recreate`.
+
+## 14/12/2026 · Tòa A, 30 tầng
+
+- V22 chuyển căn về tòa A, giữ cùng tầng và lưu đối chiếu 48 mã đổi trong bản demo V21. Kiểm tra bản nâng cấp xác nhận giữ đủ 72 căn, 378 khoản, 341 phiếu và giá trị giao dịch. Giao dịch tra cứu theo mã mới, phiếu cũ giữ mã lúc thu.
+- Seed mới có 72 căn trên đủ 30 tầng tòa A. Form đăng ký thủ quỹ hiển thị Tòa A và máy chủ tự gán, kể cả yêu cầu chỉ có email. Edge xác nhận bộ lọc tầng 30 và luồng đăng ký, duyệt, đăng nhập.
+- Maven Wrapper package, Vite production build và Flyway V22 trên MySQL 8.4.13 cô lập đạt. Smoke cư trú, tài khoản, phí và phiếu P0.2–P0.4, US25–US27, đăng ký thủ quỹ và Smart UI Preview S2–S8 đạt. Kiểm tra chỉ đọc xác nhận schema demo local có 72 căn đủ điều kiện về tầng và sức chứa. Chưa áp dụng V22 lên schema demo của người dùng.
+
 ## 14/12/2026 · Đăng ký thủ quỹ
 
 - Nối màn đăng ký và duyệt vào API thật. Ứng viên chọn tòa và tự đặt mật khẩu. ADMIN duyệt để tạo CASHIER hoặc từ chối có lý do. V21 lưu BCrypt khi chờ, dùng V13 để tạo tài khoản và phân công tòa, rồi dọn hash khỏi yêu cầu.

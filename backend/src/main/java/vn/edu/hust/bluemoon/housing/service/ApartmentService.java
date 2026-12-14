@@ -30,7 +30,7 @@ import vn.edu.hust.bluemoon.housing.repository.ResidentRepository;
 
 @Service
 public class ApartmentService {
-    private static final Pattern APARTMENT_CODE = Pattern.compile("([A-Z]{1,8})-([0-9]{3,4})");
+    private static final Pattern APARTMENT_CODE = Pattern.compile("A-([1-9][0-9]?)([0-9]{2})");
 
     private final ApartmentRepository apartments;
     private final ResidentRepository residents;
@@ -94,15 +94,34 @@ public class ApartmentService {
         String code = input.code().strip().toUpperCase(Locale.ROOT);
         var parts = APARTMENT_CODE.matcher(code);
         if (!parts.matches()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_APARTMENT_CODE", "Mã căn phải có dạng A-1203.");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_APARTMENT_CODE", "Nhập mã căn tòa A, ví dụ A-1203.");
         }
         if (input.status() == Status.OCCUPIED) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "APARTMENT_HAS_NO_RESIDENTS", "Căn mới sẽ chuyển sang đang ở khi có nhân khẩu.");
         }
-        String number = parts.group(2);
-        int floor = Integer.parseInt(number.substring(0, number.length() - 2));
+        int floor = Integer.parseInt(parts.group(1));
+        if (floor < 1 || floor > 30 || "00".equals(parts.group(2))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_APARTMENT_CODE",
+                "Tòa A có tầng 1–30. Hai số cuối của mã căn phải từ 01 đến 99.");
+        }
+        // Serialize creates in building A so the per-floor area check sees committed rows (V23).
+        BigDecimal siteArea = jdbc.queryForObject(
+            "SELECT site_area_m2 FROM buildings WHERE code = 'A' FOR UPDATE", BigDecimal.class);
+        if (siteArea != null) {
+            if (input.areaM2().compareTo(siteArea) > 0) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "APARTMENT_AREA_EXCEEDS_SITE",
+                    "Diện tích căn không được vượt diện tích khu đất " + siteArea.stripTrailingZeros().toPlainString() + " m².");
+            }
+            BigDecimal used = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(area_m2), 0) FROM apartments WHERE tower = 'A' AND floor = ?", BigDecimal.class, floor);
+            if (used.add(input.areaM2()).compareTo(siteArea) > 0) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "FLOOR_AREA_EXCEEDS_SITE",
+                    "Tổng diện tích các căn tầng " + floor + " vượt " + siteArea.stripTrailingZeros().toPlainString()
+                        + " m². Còn trống " + siteArea.subtract(used).max(BigDecimal.ZERO).stripTrailingZeros().toPlainString() + " m².");
+            }
+        }
         try {
-            var apartment = apartments.saveAndFlush(new Apartment(code, parts.group(1), floor, input.areaM2()));
+            var apartment = apartments.saveAndFlush(new Apartment(code, "A", floor, input.areaM2()));
             audit(actor, "CREATE_APARTMENT", "APARTMENT", apartment.id());
             return new Detail(View.from(apartment, List.of()), "0", List.of());
         } catch (DataIntegrityViolationException exception) {

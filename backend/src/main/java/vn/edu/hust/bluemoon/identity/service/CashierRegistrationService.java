@@ -21,7 +21,7 @@ public class CashierRegistrationService {
     public record Application(@NotBlank @Size(max=150) String fullName,
         @NotBlank @Pattern(regexp="[A-Za-z0-9._-]{3,120}") String login,
         @Size(max=16) @Pattern(regexp="(?:[+]?[0-9][0-9 .()-]*[0-9])?") String phone,
-        @Email @Size(max=180) String email, @NotNull @Positive Long buildingId,
+        @Email @Size(max=180) String email,
         @Size(max=500) String note, @NotBlank @Size(min=8,max=72) String password,
         @NotBlank @Size(max=72) String confirmPassword) {}
 
@@ -39,7 +39,7 @@ public class CashierRegistrationService {
 
     @Transactional(readOnly=true)
     public List<Map<String,Object>> buildings() {
-        return jdbc.queryForList("SELECT CAST(id AS CHAR) AS id,code,name FROM buildings WHERE active=TRUE ORDER BY code");
+        return jdbc.queryForList("SELECT CAST(id AS CHAR) AS id,code,name FROM buildings WHERE code='A' AND active=TRUE");
     }
 
     @Transactional(isolation=Isolation.READ_COMMITTED)
@@ -66,17 +66,16 @@ public class CashierRegistrationService {
             """, Boolean.class, input.login(), input.login()))) {
             throw loginUnavailable();
         }
-        if (!Boolean.TRUE.equals(jdbc.queryForObject("""
-            SELECT EXISTS(SELECT 1 FROM buildings WHERE id=? AND active=TRUE)
-            """, Boolean.class, input.buildingId()))) {
-            throw bad("REGISTRATION_BUILDING_INACTIVE", "Chọn một tòa đang hoạt động.");
+        var activeBuilding = jdbc.queryForList("SELECT id FROM buildings WHERE code='A' AND active=TRUE", Long.class);
+        if (activeBuilding.isEmpty()) {
+            throw conflict("REGISTRATION_BUILDING_INACTIVE", "Tòa A chưa sẵn sàng nhận đăng ký.");
         }
         try {
             jdbc.update("""
                 INSERT INTO cashier_registration_requests
                   (full_name,requested_login,phone,email,requested_building_id,note,pending_password_hash)
                 VALUES (?,?,?,?,?,?,?)
-                """, name, input.login(), phone, email, input.buildingId(), optional(input.note()),
+                """, name, input.login(), phone, email, activeBuilding.get(0), optional(input.note()),
                 encoder.encode(input.password()));
         } catch (DataAccessException exception) {
             throw registrationFailure(exception);

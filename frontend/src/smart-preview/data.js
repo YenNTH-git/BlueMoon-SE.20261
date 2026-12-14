@@ -5,20 +5,20 @@ export const vietnamDay = (value = new Date()) =>
 export function initialHousing() {
   return {
     apartments: [
-      { id: '101', code: 'A-0101', tower: 'A', floor: 1, areaM2: '72', status: 'OCCUPIED', householdId: '201' },
-      { id: '102', code: 'A-0202', tower: 'A', floor: 2, areaM2: '65', status: 'VACANT' },
-      { id: '103', code: 'B-0301', tower: 'B', floor: 3, areaM2: '84', status: 'OCCUPIED', householdId: '203' },
-      { id: '104', code: 'B-0402', tower: 'B', floor: 4, areaM2: '62', status: 'REVIEW' },
+      { id: '101', code: 'A-101', tower: 'A', floor: 1, areaM2: '72', status: 'OCCUPIED', householdId: '201' },
+      { id: '102', code: 'A-202', tower: 'A', floor: 2, areaM2: '65', status: 'VACANT' },
+      { id: '103', code: 'A-301', tower: 'A', floor: 3, areaM2: '84', status: 'OCCUPIED', householdId: '203' },
+      { id: '104', code: 'A-402', tower: 'A', floor: 4, areaM2: '62', status: 'REVIEW' },
     ],
     households: [
-      { id: '201', label: 'Hộ mẫu A-0101', apartmentCode: 'A-0101', startedOn: '2024-01-14' },
-      { id: '203', label: 'Hộ mẫu B-0301', apartmentCode: 'B-0301', startedOn: '2025-03-08' },
+      { id: '201', label: 'Hộ mẫu A-101', apartmentCode: 'A-101', startedOn: '2024-01-14' },
+      { id: '203', label: 'Hộ mẫu A-301', apartmentCode: 'A-301', startedOn: '2025-03-08' },
     ],
     residents: [
-      { id: '301', fullName: 'Nguyễn Minh Lâm', birthYear: 1984, role: 'HEAD', relationship: 'Chủ hộ', householdId: '201', apartmentCode: 'A-0101', arrivedOn: '2024-01-14' },
-      { id: '302', fullName: 'Phạm Thanh Mai', birthYear: 1987, role: 'MEMBER', relationship: 'Vợ/chồng', householdId: '201', apartmentCode: 'A-0101', arrivedOn: '2024-01-14' },
-      { id: '303', fullName: 'Nguyễn Minh An', birthYear: 2013, role: 'MEMBER', householdId: '201', apartmentCode: 'A-0101', arrivedOn: '2024-01-14' },
-      { id: '304', fullName: 'Trần Hải Nam', birthYear: 1990, role: 'HEAD', relationship: 'Chủ hộ', householdId: '203', apartmentCode: 'B-0301', arrivedOn: '2025-03-08' },
+      { id: '301', fullName: 'Nguyễn Minh Lâm', birthYear: 1984, role: 'HEAD', relationship: 'Chủ hộ', householdId: '201', apartmentCode: 'A-101', arrivedOn: '2024-01-14' },
+      { id: '302', fullName: 'Phạm Thanh Mai', birthYear: 1987, role: 'MEMBER', relationship: 'Vợ/chồng', householdId: '201', apartmentCode: 'A-101', arrivedOn: '2024-01-14' },
+      { id: '303', fullName: 'Nguyễn Minh An', birthYear: 2013, role: 'MEMBER', householdId: '201', apartmentCode: 'A-101', arrivedOn: '2024-01-14' },
+      { id: '304', fullName: 'Trần Hải Nam', birthYear: 1990, role: 'HEAD', relationship: 'Chủ hộ', householdId: '203', apartmentCode: 'A-301', arrivedOn: '2025-03-08' },
     ].map((row) => ({ ...row, code: 'NK-' + row.id, currentStatus: 'ARRIVAL', residencyType: 'PERMANENT', verificationStatus: 'VERIFIED' })),
   };
 }

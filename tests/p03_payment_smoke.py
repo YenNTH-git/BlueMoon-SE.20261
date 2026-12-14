@@ -9,7 +9,7 @@ import subprocess
 import threading
 from uuid import uuid4
 
-from sprint1_smoke import Client
+from sprint1_smoke import Client, free_apartment_codes
 
 
 def run(args):
@@ -36,11 +36,10 @@ def run(args):
     year = next(year for year in range(today.year + 3, today.year + 30) if f'{year}-10' not in used_months)
     month = f'{year}-10'
     apartments = []
-    for unit in (1201, 1202, 1203):
-        code = f'{suffix}-{unit}'
+    for code in free_apartment_codes(admin, 3):
         apartments.append(admin.call('/apartments', 201, 'POST', {'code': code, 'areaM2': '80'}))
         admin.call('/residents', 201, 'POST', {
-            'apartmentCode': code, 'fullName': 'Chủ hộ giả lập', 'householdLabel': f'Hộ giả lập {unit}',
+            'apartmentCode': code, 'fullName': 'Chủ hộ giả lập', 'householdLabel': f'Hộ giả lập {code}',
             'phone': '0000000001', 'role': 'HEAD', 'residencyType': 'PERMANENT',
         })
     fee = admin.call('/fee-types', 201, 'POST', {

@@ -141,7 +141,7 @@ export default function Management({ title, description, heading: Heading = 'h1'
 }
 
 export function Field({ field, value, error }) {
-  const { name, label, options, type = 'text', required, min, maxLength, minLength, step, pattern, autoComplete, maxBytes } = field;
+  const { name, label, options, type = 'text', required, min, max, maxLength, minLength, step, pattern, autoComplete, maxBytes } = field;
   const inputId = useId();
   const errorId = inputId + '-error';
   const [visible, setVisible] = useState(false);
@@ -167,7 +167,7 @@ export function Field({ field, value, error }) {
   </div>;
   return <div className="field"><label htmlFor={inputId}>{label}</label>
     {options ? <select {...control}>{options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select>
-      : <input {...control} type={type} min={min} maxLength={maxLength} minLength={minLength} step={step} pattern={pattern} autoComplete={autoComplete} />}
+      : <input {...control} type={type} min={min} max={max} maxLength={maxLength} minLength={minLength} step={step} pattern={pattern} autoComplete={autoComplete} />}
     {error && <small id={errorId} role="alert">{error}</small>}
   </div>;
 }

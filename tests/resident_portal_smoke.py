@@ -1,14 +1,12 @@
 """US27 role, household scope, approvals and integration on disposable MySQL."""
 
 import os
-import secrets
-import string
 import sys
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import uuid4
 
-from sprint1_smoke import Client
+from sprint1_smoke import Client, free_apartment_codes
 
 
 def run(base):
@@ -16,8 +14,8 @@ def run(base):
     admin.login(os.environ["SMOKE_ADMIN_LOGIN"], os.environ["SMOKE_ADMIN_PASSWORD"])
     portal = "/resident-portal"
     today = datetime.now(timezone(timedelta(hours=7))).date()
-    prefix = "CN" + "".join(secrets.choice(string.ascii_uppercase) for _ in range(5))
-    first_code, second_code, vacant_code = (prefix + f"-{n}" for n in (101, 102, 103))
+    prefix = uuid4().hex[:8]
+    first_code, second_code, vacant_code = free_apartment_codes(admin, 3)
     cashier_login, cashier_password = "cashier_" + uuid4().hex[:8], uuid4().hex
     admin.call("/accounts", 201, "POST", {
         "login": cashier_login, "initialPassword": cashier_password, "displayName": "Thủ quỹ kiểm thử",
@@ -53,7 +51,8 @@ def run(base):
     assert all(row["role"] == "CASHIER" for row in admin.call("/accounts")["items"])
     for route in ("/apartments", "/residents", "/charges", "/transactions", "/accounts", portal + "/admin/members"):
         first.call(route, 403)
-    assert first.call(portal + "/home?apartmentCode=" + second_code)["code"] == first_code
+    home = first.call(portal + "/home?apartmentCode=" + second_code)
+    assert home["code"] == first_code and home["tower"] == "A"
 
     member = {"fullName": "Thành viên mẫu " + first_code, "phone": "0000000002",
               "role": "MEMBER", "residencyType": "PERMANENT"}

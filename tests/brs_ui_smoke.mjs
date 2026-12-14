@@ -83,8 +83,9 @@ try {
   await cashier.getByLabel('Số tiền thực nhận').waitFor();
   await expectAbsent(cashier, /Thu nhiều khoản/);
 
-  const tower = suffix.replace(/[0-9]/g, (digit) => 'QRSTUVWXYZ'[Number(digit)]).toUpperCase();
-  const apartment = await post(adminContext, '/apartments', { code: tower + '-1203', areaM2: '82' });
+  const unit = Number.parseInt(suffix.slice(0, 4), 16);
+  const apartmentCode = 'A-' + (1 + unit % 30) + String(1 + Math.floor(unit / 30) % 99).padStart(2, '0');
+  const apartment = await post(adminContext, '/apartments', { code: apartmentCode, areaM2: '82' });
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
   const campaign = await post(adminContext, '/campaigns', {
     title: 'Quỹ in phiếu ' + suffix, purpose: 'Kiểm thử', target: '100000', endOn: today,

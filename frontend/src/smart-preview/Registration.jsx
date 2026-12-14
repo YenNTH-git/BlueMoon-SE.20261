@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Field } from '../components/Management';
-import { ErrorState, LoadingState, StatusBadge } from '../components/Surface';
+import { ErrorState, StatusBadge } from '../components/Surface';
 import { sessionAction } from '../api/client';
-import useApiData from '../api/useApiData';
 import { read } from './store';
 
 const tokenKey = 'bluemoon.smart-preview.registration';
@@ -29,7 +28,6 @@ export function LoginLinks() {
 }
 
 export function Registration() {
-  const { data: towers, error: towersError } = useApiData('/smart/registration-towers');
   const [result, setResult] = useState(null);
   const [problem, setProblem] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -58,18 +56,15 @@ export function Registration() {
       <p>Giữ mã này để xem trạng thái yêu cầu.</p>
       <Link className="primary" to="/trang-thai-dang-ky">Tra cứu trạng thái</Link>
     </div> : <>
-      <p>Gửi thông tin để Ban quản trị xét duyệt tài khoản thu phí.</p>
-      {towersError ? <ErrorState>{towersError}</ErrorState> : !towers ? <LoadingState>Đang tải danh sách tòa…</LoadingState> :
-        <form onSubmit={submit}>
+      <p>Tòa phụ trách <strong>Tòa A</strong></p>
+      <form onSubmit={submit}>
           <div className="management-fields">
             {fields.map((field) => <Field key={field.name} field={field} error={problem?.fieldErrors?.[field.name]} />)}
-            <Field field={{ name: 'towerId', label: 'Tòa nhà mong muốn phụ trách', required: true,
-              options: [['', 'Chọn tòa'], ...towers.map(({ id, name }) => [id, name])] }} error={problem?.fieldErrors?.towerId} />
           </div>
           <label>Ghi chú<textarea name="note" maxLength={500} rows={3} /></label>
           {problem && <ErrorState>{problem.message}</ErrorState>}
           <button className="primary" disabled={busy}>{busy ? 'Đang gửi…' : 'Gửi yêu cầu'}</button>
-        </form>}
+      </form>
     </>}
     <Link to="/dang-nhap">Về đăng nhập</Link>
   </section>;

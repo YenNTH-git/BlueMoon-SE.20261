@@ -7,7 +7,7 @@ import secrets
 import subprocess
 import uuid
 
-from sprint1_smoke import Client
+from sprint1_smoke import Client, free_apartment_codes
 
 
 def create_cashier(admin, base, suffix):
@@ -40,7 +40,8 @@ def available_month(admin, today):
 
 
 def fees(admin, cashier, alternate, base, today, suite):
-    apartment = admin.call("/apartments", 201, "POST", {"code": suite + "-1201", "areaM2": "82"})
+    code, = free_apartment_codes(admin)
+    apartment = admin.call("/apartments", 201, "POST", {"code": code, "areaM2": "82"})
     resident = admin.call("/residents", 201, "POST", {
         "apartmentCode": apartment["code"], "fullName": "Chủ hộ kiểm thử", "phone": "0901234321",
         "role": "HEAD", "residencyType": "PERMANENT",
@@ -135,7 +136,8 @@ def contributions(args, admin, cashier, apartment, fee_query, today, suite):
     first = collected(cashier, "/payments", payment, 201, headers=first_key)
     assert collected(cashier, "/payments", payment, 200, headers=first_key) == first
     second = collected(cashier, "/payments", payment, 201, amount="2000000", method="TRANSFER")
-    other = admin.call("/apartments", 201, "POST", {"code": suite + "-1202", "areaM2": "45"})
+    code, = free_apartment_codes(admin)
+    other = admin.call("/apartments", 201, "POST", {"code": code, "areaM2": "45"})
     collected(cashier, "/payments", payment, 201, apartmentId=other["id"], amount="1")
     fund_path = "/campaigns/" + fund["id"]
     view = admin.call(fund_path)

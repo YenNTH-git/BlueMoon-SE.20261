@@ -5,7 +5,7 @@ import os
 import secrets
 from urllib.parse import urlencode
 
-from sprint1_smoke import Client
+from sprint1_smoke import Client, free_apartment_codes
 
 
 def run(base, admin_login, admin_password):
@@ -30,18 +30,19 @@ def run(base, admin_login, admin_password):
     cashier.call("/residents", 403)
 
     # T01, T03–T09: both roles share current residents; only ADMIN can update them.
-    tower = "T" + "".join(chr(ord("A") + int(char, 16)) for char in suffix[:6])
-    supplied_code = tower.lower() + "-1203"
-    code = supplied_code.upper()
+    code, = free_apartment_codes(admin, floor=30)
+    supplied_code = code.lower()
     apartment = admin.call("/apartments", 201, "POST", {"code": supplied_code, "areaM2": "82"})
     path = "/apartments/" + apartment["id"]
-    assert apartment["status"] == "VACANT" and apartment["floor"] == 12 and apartment["tower"] == tower
+    assert apartment["status"] == "VACANT" and apartment["floor"] == 30 and apartment["tower"] == "A"
     assert apartment["residentCount"] == 0 and code in admin.call("/apartments/options")
     cashier.call("/apartments/options", 403)
     cashier.call(path, 403, "PATCH", {"status": "VACANT"})
     admin.call(path, 409, "PATCH", {"status": "OCCUPIED"})
     admin.call("/apartments", 409, "POST", {"code": code, "areaM2": "82"})
     admin.call("/apartments", 400, "POST", {"code": "Y-1403", "areaM2": "19.99"})
+    for invalid_code in ("B-1403", "A-3101", "A-001", "A-100"):
+        admin.call("/apartments", 400, "POST", {"code": invalid_code, "areaM2": "82"})
 
     input_data = {
         "apartmentCode": code, "fullName": "Chủ hộ thử nghiệm " + suffix, "phone": "0912345678",
@@ -53,7 +54,7 @@ def run(base, admin_login, admin_password):
     member = admin.call("/residents", 201, "POST", {
         **input_data, "fullName": "Người thuê thử nghiệm", "role": "TENANT", "residencyType": "TEMPORARY",
     })
-    for search in (code, input_data["fullName"], tower):
+    for search in (code, input_data["fullName"]):
         query = "/apartments?" + urlencode({"search": search, "status": "OCCUPIED"})
         records = cashier.call(query)["items"]
         assert any(row["code"] == code and row["residentCount"] == 2 for row in records)

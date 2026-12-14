@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { sessionAction } from '../api/client';
-import useApiData from '../api/useApiData';
 import Management, { Field } from '../components/Management';
-import { ErrorState, LoadingState, StatusBadge } from '../components/Surface';
+import { ErrorState, StatusBadge } from '../components/Surface';
 import { confirmNewPassword, confirmPassword, newPassword } from './AccountPassword';
 
 const applicationPath = '/cashier-registration';
@@ -21,7 +20,6 @@ const time = new Intl.DateTimeFormat('vi-VN', {
 });
 
 export default function CashierRegistration() {
-  const { data: buildings, error: loadError } = useApiData(applicationPath + '/buildings');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
   const [sent, setSent] = useState(null);
@@ -56,15 +54,10 @@ export default function CashierRegistration() {
     {sent ? <p className="success" role="status">
       Đã gửi yêu cầu cho tài khoản <strong>{sent}</strong>. Sau khi Admin duyệt, đăng nhập bằng mật khẩu bạn vừa đặt.
     </p> : <>
-      <p>Nhập thông tin liên hệ và chọn tòa bạn muốn phụ trách.</p>
-      {loadError ? <ErrorState>{loadError}</ErrorState> : !buildings ? <LoadingState>Đang tải danh sách tòa…</LoadingState>
-        : !buildings.length ? <p className="notice">Chưa có tòa đang hoạt động để đăng ký.</p> :
-        <form onSubmit={submit}>
+      <p>Tòa phụ trách <strong>Tòa A</strong></p>
+      <form onSubmit={submit}>
           <div className="management-fields">
             {fields.map((field) => <Field key={field.name} field={field} error={problem?.fieldErrors?.[field.name]} />)}
-            <Field field={{ name: 'buildingId', label: 'Tòa muốn phụ trách', required: true,
-              options: [['', 'Chọn tòa'], ...buildings.map(({ id, name }) => [id, name])] }}
-              error={problem?.fieldErrors?.buildingId} />
             <Field field={{ ...newPassword, label: 'Mật khẩu' }} error={problem?.fieldErrors?.password} />
             <Field field={{ ...confirmPassword, label: 'Nhập lại mật khẩu' }} error={problem?.fieldErrors?.confirmPassword} />
           </div>
@@ -73,7 +66,7 @@ export default function CashierRegistration() {
           </label>
           {problem && <ErrorState>{problem.message}</ErrorState>}
           <button className="primary" disabled={busy}>{busy ? 'Đang gửi…' : 'Gửi yêu cầu'}</button>
-        </form>}
+      </form>
     </>}
     <Link to="/dang-nhap">Về đăng nhập</Link>
   </section>;

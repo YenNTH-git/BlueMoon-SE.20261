@@ -7,7 +7,7 @@ import secrets
 import string
 import sys
 
-from sprint1_smoke import Client
+from sprint1_smoke import Client, free_apartment_codes
 
 
 def run(base):
@@ -18,8 +18,7 @@ def run(base):
         if not used.intersection({f"{year}-12", f"{year + 1}-01", f"{year + 1}-03", f"{year + 1}-06"}))
     dec_month, jan, feb, mar, apr, may, jun = (f"{year}-12", *(f"{year + 1}-{month:02}" for month in range(1, 7)))
     tower = "".join(secrets.choice(string.ascii_uppercase) for _ in range(7))
-    occupied = f"{tower}-1203"
-    vacant = f"{tower}-1204"
+    occupied, vacant = free_apartment_codes(admin, 2)
 
     def add_resident(code):
         admin.call("/residents", 201, "POST", {

@@ -56,10 +56,13 @@ export function housingRequest({ state, user, method, segments, input, url }) {
     }
     if (method === 'POST') {
       const code = input.code?.trim().toUpperCase();
-      const match = /^(A|B)-(\d{2})\d{2}$/.exec(code);
-      if (!match || Number(input.areaM2) < 20) fail(400, 'Nhập mã căn thuộc tòa A/B và diện tích hợp lệ.');
+      const match = /^A-([1-9][0-9]?)(\d{2})$/.exec(code);
+      const floor = Number(match?.[1]);
+      if (!match || floor > 30 || match[2] === '00' || Number(input.areaM2) < 20) {
+        fail(400, 'Nhập mã căn thuộc tầng 1–30 của tòa A và diện tích hợp lệ.');
+      }
       if (housing.apartments.some((row) => row.code === code)) fail(409, 'Mã căn đã tồn tại.');
-      const apartment = { id: crypto.randomUUID(), code, tower: match[1], floor: Number(match[2]), areaM2: input.areaM2, status: 'VACANT' };
+      const apartment = { id: crypto.randomUUID(), code, tower: 'A', floor, areaM2: input.areaM2, status: 'VACANT' };
       housing.apartments.push(apartment);
       save(state);
       return view(state, apartment, user);

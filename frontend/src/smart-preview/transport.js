@@ -1,4 +1,4 @@
-import { activeAccount, fail, getScope, now, profile, read, save, setAccount, towers } from './store';
+import { activeAccount, fail, now, profile, read, save, setAccount, towers } from './store';
 import { manageCashiers } from './cashiers';
 import { housingRequest } from './housing';
 import { billingRequest } from './billing';
@@ -6,13 +6,12 @@ import { dashboardRequest } from './dashboard';
 import { historyRequest } from './history';
 
 function register(state, input) {
-  const { displayName, login, phone, email, towerId, note } = input;
+  const { displayName, login, phone, email, note } = input;
   const fields = {};
   if (!displayName || displayName.length < 3 || displayName.length > 150) fields.displayName = 'Nhập họ tên từ 3 đến 150 ký tự.';
   if (!/^[a-z0-9._-]{3,120}$/i.test(login)) fields.login = 'Tên đăng nhập phải có 3–120 ký tự hợp lệ.';
   if (!/^\+?[\d .()-]{8,20}$/.test(phone)) fields.phone = 'Nhập số điện thoại hợp lệ.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.email = 'Nhập email hợp lệ.';
-  if (!towers.some(({ id }) => id === towerId)) fields.towerId = 'Chọn tòa nhà.';
   if (note?.length > 500) fields.note = 'Ghi chú có tối đa 500 ký tự.';
   if (Object.keys(fields).length) fail(400, 'Kiểm tra các trường được đánh dấu.', fields);
   if (state.accounts.some((row) => row.login === login.toLowerCase())) {
@@ -24,7 +23,7 @@ function register(state, input) {
   const token = crypto.randomUUID();
   state.requests.push({
     id: crypto.randomUUID(), token, displayName, login: login.toLowerCase(), phone,
-    email: email.toLowerCase(), towerId, note, status: 'PENDING', createdAt: now(),
+    email: email.toLowerCase(), towerId: 'A', note, status: 'PENDING', createdAt: now(),
   });
   save(state);
   return { token };
@@ -99,11 +98,6 @@ function dispatch(path, options) {
     save(state);
     setAccount(null);
     return null;
-  }
-  if (method === 'GET' && ['/dashboard', '/apartments', '/charges', '/transactions', '/transactions/export',
-    '/reports/fees', '/reports/campaigns', '/reports/residency', '/reports/export'].includes(url.pathname)) {
-    const scope = getScope(user);
-    if (!url.searchParams.has('tower') && scope) url.searchParams.set('tower', scope);
   }
   return authenticatedRequest({ state, user, method, url, segments, input, headers: options.headers });
 }

@@ -5,13 +5,11 @@ from datetime import datetime, timedelta, timezone
 import io
 import os
 import re
-import secrets
-import string
 import sys
 from urllib.parse import urlencode
 import uuid
 
-from sprint1_smoke import Client
+from sprint1_smoke import Client, free_apartment_codes
 
 
 def read_csv(client, path):
@@ -36,7 +34,7 @@ def run(base):
     today = datetime.now(timezone(timedelta(hours=7))).date()
     occupied_periods = {item["month"] for item in admin.call("/billing-periods?size=100")["items"]}
     month = next(f"{year}-09" for year in range(today.year + 8, today.year + 39) if f"{year}-09" not in occupied_periods)
-    code = "".join(secrets.choice(string.ascii_uppercase) for _ in range(6)) + "-1203"
+    code, = free_apartment_codes(admin)
     apartment = admin.call("/apartments", 201, "POST", {"code": code, "areaM2": "82"})
     admin.call("/residents", 201, "POST", {
         "fullName": "Chủ hộ báo cáo", "apartmentCode": code, "phone": "0912345678", "role": "HEAD", "residencyType": "PERMANENT",

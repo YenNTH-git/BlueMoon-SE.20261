@@ -120,7 +120,7 @@ Write-Host ''
 Write-Host "Demo sẵn sàng: $url" -ForegroundColor Green
 Write-Host '  Đăng nhập bằng mật khẩu demo vừa nhập:'
 Write-Host "    $AdminLogin, bqt.thanh          Ban quản trị"
-Write-Host '    thuquy.lan (A), thuquy.minh (B), thuquy.hoa (B, C), thuquy.son (C)   Thủ quỹ'
+Write-Host '    thuquy.lan, thuquy.minh, thuquy.hoa, thuquy.son   Thủ quỹ tòa A'
 Write-Host '    thuquy.cu                     Đã khóa (bị từ chối đăng nhập)'
 Write-Host '  Lần sau: .\scripts\Start-BlueMoon.ps1 -Profile demo    Dừng: .\scripts\Stop-BlueMoon.ps1 -Profile demo'
 Start-Process $url
