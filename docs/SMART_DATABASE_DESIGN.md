@@ -1,11 +1,13 @@
-# Thiết kế Smart Database BlueMoon (V12–V17)
+# Thiết kế Smart Database BlueMoon (V12–V23)
 
-Tài liệu dành cho thành viên backend, frontend, QA và người review của nhóm 23. Phần này mô tả các migration V12–V17 trên nhánh `feat/smart-database`, gồm cơ chế hoạt động, ranh giới trách nhiệm giữa database và backend, cách nâng cấp và các giới hạn còn lại. Field, kiểu dữ liệu và payload dùng khi tích hợp nằm ở [SMART_DATA_CONTRACT.md](SMART_DATA_CONTRACT.md). Kết quả kiểm thử nằm ở [DATABASE_TEST_REPORT.md](DATABASE_TEST_REPORT.md).
+Tài liệu dành cho thành viên backend, frontend, QA và người review của nhóm 23. Phần chính mô tả các migration V12–V17 của nhánh `feat/smart-database`, gồm cơ chế hoạt động, ranh giới trách nhiệm giữa database và backend, cách nâng cấp và các giới hạn còn lại. Field, kiểu dữ liệu và payload dùng khi tích hợp nằm ở [SMART_DATA_CONTRACT.md](SMART_DATA_CONTRACT.md). Kết quả kiểm thử nằm ở [DATABASE_TEST_REPORT.md](DATABASE_TEST_REPORT.md).
+
+Các migration V18–V23 được tóm tắt ở [mục 3](#3-danh-sách-migration) và [mục 4.6](#46-bảng-và-cột-v18v23). Quyết định và hướng dẫn nâng cấp từng bản nằm ở [DATABASE.md](DATABASE.md). Từ V22, BlueMoon chỉ còn tòa A, nên các ví dụ nhiều tòa ở mục 4, 7 và 11 là thiết kế và dữ liệu của giai đoạn V12–V17.
 
 ## 1. Phạm vi và nguyên tắc
 
 - Kế thừa schema V1–V11 và giữ nguyên các migration đã phát hành. Mọi thay đổi nằm trong 6 migration mới.
-- **Không sửa backend Java hay frontend.** Backend hiện tại chạy được trên V17 mà không cần sửa code: Hibernate `validate` đạt và toàn bộ smoke P0.1–P0.4 cùng BRS đều đạt. Các cột mới hoặc có giá trị mặc định, hoặc được trigger tự điền.
+- Ở giai đoạn V12–V17, **không sửa backend Java hay frontend.** Backend lúc đó chạy được trên V17 mà không cần sửa code: Hibernate `validate` đạt và toàn bộ smoke P0.1–P0.4 cùng BRS đều đạt. Các cột mới hoặc có giá trị mặc định, hoặc được trigger tự điền.
 - Database chỉ hỗ trợ phạm vi dữ liệu và bảo vệ tính toàn vẹn. **Phân quyền theo tòa vẫn phải được kiểm tra trên từng API của backend.** Lọc ở frontend không phải là cơ chế bảo mật.
 - Chỉ dùng trigger khi cần ghi nhiều bảng một cách nguyên tử hoặc khi cần chặn thao tác phá lịch sử. Số liệu tính được như số nhân khẩu, công nợ hay trạng thái thanh toán đều lấy từ view, không lưu trùng.
 - Biểu phí DV/QL và mật khẩu demo chỉ có trong seed và công cụ demo, không nằm trong migration.
@@ -15,31 +17,51 @@ Tài liệu dành cho thành viên backend, frontend, QA và người review c�
 ```mermaid
 erDiagram
   BUILDINGS ||--o{ APARTMENTS : "building_id"
+  APARTMENTS ||--o| APARTMENT_CODE_HISTORY : "apartment_id (V22)"
+  APARTMENTS ||--o{ HOUSEHOLDS : "apartment_id"
+  HOUSEHOLDS ||--o{ RESIDENTS : "household_id"
+  HOUSEHOLDS |o--o| RESIDENTS : "head_resident_id"
+  RESIDENTS |o--o{ RESIDENTS : "relationship_head_id"
+  RESIDENTS ||--o{ RESIDENCY_EVENTS : "resident_id"
+  HOUSEHOLDS ||--o{ HOUSEHOLD_VEHICLES : "household_id (V18)"
+  RESIDENTS ||--o{ HOUSEHOLD_VEHICLES : "registered_head_id"
+  ACCOUNTS |o--o{ ACCOUNTS : "created_by"
   BUILDINGS ||--o{ CASHIER_BUILDING_ASSIGNMENTS : "building_id"
   BUILDINGS ||--o{ CASHIER_REGISTRATION_REQUESTS : "requested_building_id"
   ACCOUNTS ||--o{ CASHIER_BUILDING_ASSIGNMENTS : "cashier_id / assigned_by / ended_by"
-  ACCOUNTS |o--o| CASHIER_REGISTRATION_REQUESTS : "account_id (sinh bởi trigger)"
-  ACCOUNTS ||--o{ CASHIER_REGISTRATION_REQUESTS : "reviewed_by"
+  ACCOUNTS |o--o| CASHIER_REGISTRATION_REQUESTS : "account_id (trigger)"
+  ACCOUNTS |o--o{ CASHIER_REGISTRATION_REQUESTS : "reviewed_by"
   CASHIER_REGISTRATION_REQUESTS |o--o{ CASHIER_BUILDING_ASSIGNMENTS : "registration_request_id"
-  APARTMENTS ||--o{ HOUSEHOLDS : contains
-  HOUSEHOLDS ||--o{ RESIDENTS : includes
-  HOUSEHOLDS |o--o| RESIDENTS : "head_resident_id"
-  RESIDENTS |o--o{ RESIDENTS : "relationship_head_id"
-  RESIDENTS ||--o{ RESIDENCY_EVENTS : records
-  FEE_TYPES ||--o{ FEE_RATES : prices
-  BILLING_PERIODS ||--o{ CHARGES : generates
-  BILLING_PERIODS ||--o{ BILLING_GENERATION_ISSUES : reports
-  APARTMENTS ||--o{ CHARGES : receives
-  HOUSEHOLDS ||--o{ CHARGES : owes
-  FEE_TYPES ||--o{ CHARGES : categorizes
-  FEE_RATES ||--o{ CHARGES : prices
-  CAMPAIGNS ||--o{ PAYMENTS : receives
-  CHARGES ||--o{ PAYMENTS : receives
-  ACCOUNTS ||--o{ PAYMENT_OPERATIONS : owns
-  PAYMENT_OPERATIONS ||--o| PAYMENTS : records
+  ACCOUNTS ||--o| RESIDENT_PORTAL_ACCOUNTS : "account_id (V20)"
+  APARTMENTS ||--o| RESIDENT_PORTAL_ACCOUNTS : "apartment_id"
+  HOUSEHOLDS ||--o{ RESIDENT_PORTAL_ACCOUNTS : "household_id"
+  RESIDENTS ||--o{ RESIDENT_PORTAL_ACCOUNTS : "head_resident_id"
+  RESIDENT_PORTAL_ACCOUNTS ||--o{ RESIDENT_MEMBER_REQUESTS : "account_id"
+  RESIDENTS |o--o| RESIDENT_MEMBER_REQUESTS : "resident_id"
+  RESIDENT_PORTAL_ACCOUNTS ||--o{ RESIDENT_FEEDBACK : "account_id"
+  ACCOUNTS |o--o{ RESIDENT_MEMBER_REQUESTS : "reviewed_by"
+  ACCOUNTS |o--o{ RESIDENT_FEEDBACK : "reviewed_by"
+  FEE_TYPES ||--o{ FEE_RATES : "fee_type_id"
+  FEE_TYPES |o--o{ CAMPAIGNS : "fee_type_id"
+  ACCOUNTS |o--o{ FEE_RATES : "created_by"
+  ACCOUNTS |o--o{ BILLING_PERIODS : "finalized_by"
+  BILLING_PERIODS ||--o{ CHARGES : "period_id"
+  BILLING_PERIODS ||--o{ BILLING_GENERATION_ISSUES : "period_id"
+  APARTMENTS ||--o{ CHARGES : "apartment_id"
+  HOUSEHOLDS ||--o{ CHARGES : "household_id"
+  FEE_TYPES ||--o{ CHARGES : "fee_type_id"
+  FEE_RATES |o--o{ CHARGES : "fee_rate_id (NULL từ V19)"
+  CHARGES |o--o{ PAYMENTS : "charge_id"
+  CAMPAIGNS |o--o{ PAYMENTS : "campaign_id"
+  APARTMENTS |o--o{ PAYMENTS : "apartment_id"
+  HOUSEHOLDS |o--o{ PAYMENTS : "contribution_household_id"
+  ACCOUNTS ||--o{ PAYMENTS : "recorded_by"
+  ACCOUNTS ||--o{ PAYMENT_OPERATIONS : "owner_id"
+  PAYMENT_OPERATIONS ||--o| PAYMENTS : "operation_id, recorded_by"
   PAYMENT_CODE_COUNTERS ||..o{ PAYMENTS : "short_code (trigger)"
-  PAYMENTS ||--o| PAYMENT_REVERSALS : reverses
-  ACCOUNTS ||--o{ AUDIT_EVENTS : performs
+  PAYMENTS ||--o| PAYMENT_REVERSALS : "payment_id"
+  ACCOUNTS ||--o{ PAYMENT_REVERSALS : "reversed_by"
+  ACCOUNTS ||--o{ AUDIT_EVENTS : "actor_id"
 ```
 
 Chuỗi cư trú mới là **Buildings → Apartments → Households → Residents**. `apartments.tower` (V6) vẫn còn, là cột hiển thị được đồng bộ từ `buildings.code`.
@@ -54,6 +76,12 @@ Chuỗi cư trú mới là **Buildings → Apartments → Households → Residen
 | V15 | `V15__payment_short_codes.sql` | `payment_code_counters`, `payments.short_code`, backfill, trigger sinh mã, chặn sửa/xóa giao dịch |
 | V16 | `V16__billing_history_guards.sql` | Trigger bảo toàn đơn giá đã dùng, kỳ đã chốt và khoản phải thu |
 | V17 | `V17__smart_reporting_views.sql` | 11 view đọc cho hồ sơ căn, công nợ, sổ giao dịch, quỹ, phân công và phạm vi thủ quỹ |
+| V18 | `V18__household_vehicles_and_parking_fees.sql` | Bảng `household_vehicles`, cách tính `PARKING_CAR`/`PARKING_MOTORBIKE`, `fee_rates.created_by` cho phép NULL |
+| V19 | `V19__manual_utility_charges.sql` | Cách tính `UTILITY_MANUAL`, ba loại phí điện, nước, internet, `charges.fee_rate_id` cho phép NULL |
+| V20 | `V20__resident_portal.sql` | Role USER, `resident_portal_accounts`, `resident_member_requests`, `resident_feedback` |
+| V21 | `V21__cashier_registration_password.sql` | `cashier_registration_requests.pending_password_hash` lưu hash mật khẩu ứng viên tự đặt |
+| V22 | `V22__single_building_a.sql` | Gộp về tòa A, tầng 1–30, đổi mã căn và lưu `apartment_code_history` |
+| V23 | `V23__building_a_brief_figures.sql` | Số liệu tòa A theo đề, `apartments.floor_zone`, trigger giới hạn 450 m² mỗi tầng, view `building_floor_usage` |
 
 ## 4. Bảng mới và cột thay đổi
 
@@ -138,6 +166,20 @@ Khi nâng cấp, chỉ hai loại dữ liệu đã ghi rõ được chuyển đ�
 - Backfill đánh số giao dịch cũ theo `(prefix, tháng)`, sắp theo `received_at, id`, rồi khởi tạo bộ đếm bằng số lớn nhất đã cấp.
 - Thêm index `(recorded_by, received_at)` cho truy vấn giao dịch theo thủ quỹ.
 
+### 4.6. Bảng và cột V18–V23
+
+| Bảng hoặc cột | Bản | Ghi chú |
+| --- | --- | --- |
+| `household_vehicles` | V18 | Xe theo hộ: loại CAR/MOTORBIKE, biển số duy nhất, chủ hộ đăng ký (`registered_head_id`, `household_id`) và ADMIN ghi nhận |
+| `charges.fee_rate_id` | V19 | NULL với khoản thu hộ nhập tay. Số tiền lấy từ thông báo nhà cung cấp |
+| `resident_portal_accounts` | V20 | PK `account_id`. Mỗi căn tối đa một tài khoản USER, gắn với hộ và chủ hộ hiện hành |
+| `resident_member_requests` | V20 | Yêu cầu thêm nhân khẩu (MEMBER/TENANT) do chủ hộ gửi. `resident_id` được gán khi ADMIN duyệt |
+| `resident_feedback` | V20 | Nội dung phản ánh, trạng thái và ADMIN xử lý |
+| `cashier_registration_requests.pending_password_hash` | V21 | Hash BCrypt khi chờ duyệt, được dọn sau khi duyệt hoặc từ chối |
+| `apartment_code_history` | V22 | PK `apartment_id`, `previous_code` và `new_code` duy nhất |
+| `buildings` (vị trí, năm, `site_area_m2`, số tầng theo khối) | V23 | CHECK chỉ tòa A hoạt động và cơ cấu 1 kiot + 4 đế + 24 nhà ở + 1 penthouse |
+| `apartments.floor_zone` | V23 | Cột sinh từ tầng: `KIOSK` (1), `PODIUM` (2–5), `RESIDENTIAL` (6–29), `PENTHOUSE` (30) |
+
 ## 5. Trigger
 
 | Trigger | Bảng / sự kiện | Trách nhiệm |
@@ -200,7 +242,7 @@ Các bảo đảm:
 | Từ chối thao tác lặp hoặc sai trạng thái | Ánh xạ mã lỗi trigger sang 409/400, chạy UPDATE trong `@Transactional` |
 | | Quyết định cách chuyển mật khẩu ban đầu: mật khẩu demo ở môi trường demo, kênh nội bộ ở môi trường khác |
 
-## 6. View (V14, V17)
+## 6. View (V14, V17, V23)
 
 Mọi view dùng `SQL SECURITY INVOKER`. "Hôm nay" tính bằng `DATE(UTC_TIMESTAMP() + INTERVAL 7 HOUR)`, giống V9.
 
@@ -218,6 +260,7 @@ Mọi view dùng `SQL SECURITY INVOKER`. "Hôm nay" tính bằng `DATE(UTC_TIMES
 | `cashier_assignment_overview` | Một phân công | Lịch sử phân công, `is_active` theo ngày hôm nay |
 | `cashier_active_buildings` | (cashier, building) đang hiệu lực | **Nguồn kiểm tra phạm vi thủ quỹ** (chỉ CASHIER ACTIVE và tòa đang hoạt động) |
 | `cashier_registration_overview` | Một yêu cầu | Hàng chờ duyệt và lịch sử duyệt |
+| `building_floor_usage` (V23) | Một tòa × một tầng | Số căn, diện tích đã dùng và còn trống (`free_area_m2`) so với khu đất 450 m² |
 
 Định nghĩa đếm trong `household_residency_summary`:
 
@@ -229,6 +272,8 @@ Mọi view dùng `SQL SECURITY INVOKER`. "Hôm nay" tính bằng `DATE(UTC_TIMES
 Mọi số tiền bắt buộc đều lấy từ `mandatory_charge_debt` (V10), nên các view thống nhất với màn hình hiện có. Đóng góp tự nguyện không bao giờ cộng vào công nợ bắt buộc.
 
 ## 7. Phân quyền theo tòa
+
+Từ V22 chỉ tòa A hoạt động. Thủ quỹ còn phân công được chuyển sang tòa A và yêu cầu đang chờ cũng chuyển về tòa A. Quy tắc dưới đây vẫn được trigger V13 áp dụng.
 
 Quy tắc phân công:
 
@@ -349,10 +394,10 @@ Muốn tạo môi trường demo mới, tạo schema rỗng (ví dụ `bluemoon_
 
 ## 13. Giới hạn và câu hỏi mở
 
-- **Backend chưa dùng các cấu trúc mới.** Đăng ký thủ quỹ, phân công, kiểm tra phạm vi theo tòa, sửa quan hệ và hiển thị mã ngắn cần API mới. Xem [hợp đồng dữ liệu](SMART_DATA_CONTRACT.md#5-api-backend-cần-bổ-sung-hoặc-thay-đổi). Trước khi có các API này, CASHIER vẫn thấy dữ liệu toàn chung cư như hiện tại.
+- Backend đã dùng luồng đăng ký và duyệt thủ quỹ (V13, V21) và mã phiếu ngắn (V15). **Kiểm tra phạm vi theo tòa và sửa quan hệ nhân khẩu vẫn chưa có API.** Xem [hợp đồng dữ liệu](SMART_DATA_CONTRACT.md#5-api-backend-cần-bổ-sung-hoặc-thay-đổi). Trước khi có các API này, CASHIER vẫn thấy dữ liệu toàn chung cư như hiện tại.
 - `AccountService.create` vẫn cho ADMIN tạo CASHIER trực tiếp mà không kèm phân công. Nhóm cần quyết định giữ luồng này song song với luồng đăng ký hay bắt buộc phân công khi tạo.
 - Kiểm tra tự duyệt chỉ đối chiếu liên hệ của người duyệt với người đăng ký. Luồng đăng ký công khai cần thêm giới hạn tần suất và CAPTCHA ở backend.
 - Trigger căn hộ tự tạo tòa khi gặp mã `tower` mới, để giữ luồng thêm căn hiện tại và các smoke test. Khi có API quản lý tòa, backend nên gửi `building_id` và nhóm có thể bỏ việc tự tạo tòa trong một migration sau.
 - `payments.received_at` là `TIMESTAMP` (V3), nên chỉ lưu được đến 2038-01-19. Đây là giới hạn có sẵn từ trước, chưa xử lý trong đợt này.
-- Biểu phí DV 5.000 đồng/m² và QL 100.000 đồng/căn là số liệu demo, cần đối chiếu BRS gốc. Phí gửi xe, điện và nước chưa được đưa vào.
-- Kết quả đã kiểm thử trên MySQL 8.0.46. Các bản ghi trước ghi nhận MySQL 26.10 trên một số máy, cần chạy lại `tests/smart_db_smoke.py` trên bản đó.
+- Biểu phí DV 5.000 đồng/m² và QL 100.000 đồng/căn là số liệu demo, cần đối chiếu BRS gốc. Phí gửi xe (V18) và thu hộ điện, nước, internet (V19) đã có, xem DATABASE.md.
+- Kết quả đã kiểm thử trên MySQL 8.0.46. Các bản ghi trước ghi nhận MySQL 26.10 trên một số máy, cần chạy lại `tests/smart_db_smoke.py` trên bản đó. Script này còn khóa ở V17 và cần cập nhật trước khi chạy trên V23.

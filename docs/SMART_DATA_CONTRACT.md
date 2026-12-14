@@ -1,6 +1,8 @@
 # Hợp đồng dữ liệu Smart Database (V12–V17)
 
-Tài liệu dành cho thành viên frontend và backend khi tích hợp các cấu trúc dữ liệu mới. Mục 1–4 mô tả dữ liệu đã có trong database ở V17. Mục 5 mô tả các API **đề xuất**, chưa triển khai trong backend; nhóm cần duyệt trước khi làm. Thiết kế và lý do nằm ở [SMART_DATABASE_DESIGN.md](SMART_DATABASE_DESIGN.md).
+Tài liệu dành cho thành viên frontend và backend khi tích hợp các cấu trúc dữ liệu mới. Mục 1–4 mô tả dữ liệu đã có trong database ở V17. Mục 5 mô tả các API **đề xuất** ở giai đoạn V17; nhóm cần duyệt trước khi làm. Thiết kế và lý do nằm ở [SMART_DATABASE_DESIGN.md](SMART_DATABASE_DESIGN.md).
+
+> **Tình trạng tới V23.** Đăng ký và duyệt thủ quỹ đã triển khai với đường dẫn khác đề xuất ở mục 5.2: `POST /cashier-registration` và `/accounts/registration-requests`, ứng viên tự đặt mật khẩu (V21). Mã phiếu ngắn ở mục 5.6 đã có. API tòa nhà, phân công, kiểm tra phạm vi CASHIER và quan hệ nhân khẩu (mục 5.1, 5.3–5.5) chưa triển khai. Từ V22 chỉ còn tòa A, nên các ví dụ tòa B trong tài liệu là dữ liệu minh họa của V17. Hợp đồng đang áp dụng nằm ở [API.md](API.md).
 
 ## 1. Quy ước chung
 
@@ -144,6 +146,8 @@ Ký hiệu: **N** = nullable. "Trigger" nghĩa là giá trị do database sinh r
 ```
 
 ### 5.2. Đăng ký thủ quỹ
+
+> Đã triển khai theo hợp đồng khác, xem [API.md](API.md). Phần dưới giữ đề xuất gốc để truy vết.
 
 - `POST /api/v1/cashier-registrations` là API **công khai, không cần đăng nhập**. Vẫn cần CSRF, giới hạn tần suất và CAPTCHA.
   - Body: `{fullName, requestedLogin, phone?, email?, requestedBuildingId, note?}`.

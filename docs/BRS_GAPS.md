@@ -1,5 +1,7 @@
 # Đối chiếu BRS BlueMoon 2.0
 
+> Bảng dưới ghi tình trạng tại baseline `b0351da`, trước khi triển khai BRS 2.0. Tình trạng hiện hành tới V23 nằm ở [tiến độ](PROGRESS.md).
+
 Baseline là `main` tại `b0351da`. BRS FINAL §1–7 là nguồn yêu cầu cho bản này. Mã US/TS và kết quả Sprint 1–3 trong các tài liệu cũ được giữ để truy vết lịch sử. Bảng dưới đây ghi tình trạng trước khi sửa.
 
 | Mã BRS | Tình trạng baseline | Điểm cần xử lý |

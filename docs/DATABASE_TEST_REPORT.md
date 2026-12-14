@@ -1,5 +1,7 @@
 # Báo cáo kiểm thử Smart Database (V12–V17)
 
+> Báo cáo lịch sử, ghi kết quả ngày 08/12/2026 trên V17 với 3 tòa. Từ V22 chỉ còn tòa A. Kết quả kiểm thử V18–V23 nằm ở [tiến độ](PROGRESS.md).
+
 Ngày chạy: 08/12/2026. Nhánh `feat/smart-database`. Người thực hiện: Ngô Uyên (`ogneyu`). Báo cáo chỉ ghi những gì đã chạy thật. Các mục chưa kiểm thử được liệt kê ở mục 9.
 
 ## 1. Môi trường

@@ -1,5 +1,11 @@
 # Hợp đồng REST BlueMoon BRS 2.0
 
+## V18–V23 · Xe, thu hộ, cổng chủ hộ, đăng ký thủ quỹ và tòa A
+
+- Bảng "API hiện hành" bên dưới là hợp đồng đầy đủ tới V23. Các nhóm mới: đăng ký xe US25 (`/household-vehicles`), thu hộ điện, nước, internet US26 (`POST /charges/utilities`), cổng chủ hộ US27 (`/resident-portal/**`, role USER) và đăng ký thủ quỹ tự đặt mật khẩu (`/cashier-registration`, `/accounts/registration-requests`).
+- Từ V22 chỉ còn tòa A hoạt động. `GET /cashier-registration/buildings` trả tòa A và máy chủ tự gán tòa A cho yêu cầu đăng ký.
+- Từ V23, `POST/PATCH /apartments` nhận diện tích 20–450 m². Căn làm tổng diện tích một tầng vượt 450 m² trả 400 `FLOOR_AREA_EXCEEDS_SITE` kèm diện tích còn trống. Trùng mã vẫn trả `DUPLICATE_APARTMENT_CODE`.
+
 ## Mã giao dịch ngắn (V15)
 
 - Mọi phản hồi có giao dịch đều thêm `shortCode`, dạng `PT2612-0001` cho phiếu thu phí và `DG2612-0001` cho phiếu đóng góp. Các phản hồi này gồm `POST /charges/{id}/payments`, `POST /payments`, `GET /payments/operations/{key}`, lịch sử theo khoản và quỹ, `/transactions`, chi tiết và phiếu.
@@ -45,21 +51,26 @@ Các API dưới đây yêu cầu ADMIN. Hợp đồng đọc căn của ADMIN/C
 
 Xóa mềm là thao tác sửa sai hồ sơ. Chuyển đi tạo sự kiện lưu được và đọc lại sau khi đóng hộ. Chủ hộ và trạng thái căn được cập nhật cùng transaction. Báo cáo cư trú trả thêm `temporaryStay`, `temporaryAbsence` cho đợt đang hiệu lực. Khoản phải thu mới lưu tên chủ hộ tại thời điểm phát sinh. Khoản cũ tra đúng hộ gốc thông qua `charges.household_id`.
 
-Prefix `/api/v1`. Phiên Spring Security và CSRF bảo vệ các yêu cầu ghi. JSON dùng chuỗi cho tiền và ID. A là ADMIN, C là CASHIER.
+Prefix `/api/v1`. Phiên Spring Security và CSRF bảo vệ các yêu cầu ghi. JSON dùng chuỗi cho tiền và ID. A là ADMIN, C là CASHIER, U là USER (chủ hộ, V20). Công khai là không cần đăng nhập.
 
 | Phạm vi | API hiện hành | Quyền và đầu vào chính |
 | --- | --- | --- |
 | Phiên và cá nhân | `GET /health`, `GET /auth/csrf`, `POST /auth/login`, `POST /auth/logout`, `GET/PATCH /me`, `POST /me/password` | Role từ server. Đổi mật khẩu cá nhân với `currentPassword, newPassword, confirmPassword`. |
 | Tài khoản | `GET/POST /accounts`, `GET/PATCH/DELETE /accounts/{id}`, `POST /accounts/{id}/password` | A quản lý CASHIER. Tạo với `login, displayName, initialPassword`; đổi ACTIVE/LOCKED; reset hoặc xóa mềm. |
 | Căn | `GET/POST /apartments`, `GET/PATCH /apartments/{id}` | A,C đọc danh sách và chi tiết chung. A thêm `code, areaM2` (20–450 m²) hoặc đổi `status`. Tổng diện tích một tầng vượt 450 m² trả 400 `FLOOR_AREA_EXCEEDS_SITE`. |
+| Đăng ký thủ quỹ | `GET /cashier-registration/buildings`, `POST /cashier-registration`, `GET /accounts/registration-requests`, `POST /accounts/registration-requests/{id}/review` | Công khai gửi `fullName, login, phone/email, note, password, confirmPassword`, trả 204. Tòa mặc định là A. A xem hàng chờ theo `status` và duyệt với `decision` APPROVED/REJECTED, từ chối cần `reason`. |
 | Nhân khẩu | `GET/POST /residents`, `GET/DELETE /residents/{id}`, `POST /residents/{id}/verify`, `GET /apartments/options` | A. Thêm với `apartmentCode, fullName, phone, role, residencyType`. |
+| Xe | `GET /household-vehicles?apartmentCode=...`, `POST /household-vehicles` | A. Đăng ký với `apartmentCode, vehicleType` (CAR/MOTORBIKE), `plate`, trả 201. Căn cần có chủ hộ hiện hành, biển số duy nhất. Lỗi `VEHICLE_REQUIRES_HEAD`, `VEHICLE_PLATE_EXISTS`, `INVALID_VEHICLE_PLATE`. |
 | Phí | `GET/POST /fee-types`, `GET/PATCH /fee-types/{id}`, `GET/POST /fee-types/{id}/rates` | A. Thêm phí với `name, description, unit, calculationType, unitPrice, effectiveMonth`. Thêm giá với `unitPrice, effectiveMonth, reason`. |
 | Kỳ | `GET/POST /billing-periods`, `GET /billing-periods/{id}`, các đường dẫn `/regenerate`, `/finalize`, `/charges`, `/notices/{householdId}` theo kỳ | A. Tạo với `month`; bổ sung và chốt nhận `revision`. DRAFT/FINALIZED hiển thị Đang thu/Đã chốt. |
 | Khoản phải thu | `GET /charges`, `GET /charges/fee-options`, `GET /charges/{id}`, `GET/POST /charges/{id}/payments` | A,C đọc. C ghi một khoản với `payerName, amount, method, note`. Thu được ở kỳ đang thu và kỳ đã chốt. |
+| Thu hộ tiện ích | `POST /charges/utilities` | C. Nhận `apartmentCode, month, kind` (ELECTRICITY/WATER/INTERNET), `amount` nguyên đồng, trả 201 khoản mới. Kỳ phải tồn tại và chưa chốt, mỗi căn tối đa một khoản mỗi loại trong kỳ. Lỗi `UTILITY_PERIOD_MISSING`, `UTILITY_PERIOD_FINALIZED`, `UTILITY_CHARGE_EXISTS`, `UTILITY_APARTMENT_VACANT`. |
 | Quỹ | `GET/POST /campaigns`, `GET /campaigns/{id}`, `GET /campaigns/{id}/payments`, `POST /campaigns/{id}/close` | A,C đọc. A tạo với `title, purpose, target, endOn` hoặc đóng. Server tự đóng sau ngày kết thúc giờ Việt Nam. |
 | Góp | `GET /contribution-household?apartmentCode=...`, `POST /payments` | C. Ghi một quỹ với `campaignId, apartmentId, payerName, amount, method, note`. |
 | Lịch sử | `GET /transactions`, `GET /transactions/{id}`, `GET /transactions/export`, `GET /transactions/{id}/receipt` | A,C xem và xuất CSV theo bộ lọc. C xem bản in; in lại không ghi tiền. |
 | Dashboard và báo cáo | `GET /dashboard`, `GET /reports/fees`, `GET /reports/campaigns`, `GET /reports/residency`, `GET /reports/export` | Dashboard theo role từ server. Báo cáo và CSV dành cho A. |
+| Cổng chủ hộ | `GET /resident-portal/home`, `GET /resident-portal/charges`, `GET /resident-portal/charges/{id}`, `GET /resident-portal/transactions`, `GET /resident-portal/campaigns`, `GET/POST /resident-portal/members`, `GET/POST /resident-portal/feedback` | U. Phạm vi lấy từ liên kết tài khoản, căn, hộ và chủ hộ hiện hành. Yêu cầu nhân khẩu nhận `fullName, phone, role` (MEMBER/TENANT), `residencyType`. Phản ánh nhận `content` tối đa 2000 ký tự. Gửi thành công trả 204. |
+| Quản lý cổng chủ hộ | `GET/POST /resident-portal/admin/accounts`, `PATCH /resident-portal/admin/accounts/{id}`, `GET /resident-portal/admin/members`, `POST /resident-portal/admin/members/{id}/review`, `GET /resident-portal/admin/feedback`, `POST /resident-portal/admin/feedback/{id}/review` | A. Cấp tài khoản với `apartmentCode` và `account {login, displayName, initialPassword}`, mỗi căn một tài khoản. Khóa hoặc mở với `locked`. Duyệt yêu cầu với `decision` APPROVED/REJECTED, chỉ duyệt một lần. |
 
 Hai luồng thu dùng `Idempotency-Key` UUID, phương thức `CASH`/`TRANSFER`. Ghi mới trả 201, lặp đúng yêu cầu và người thu trả 200, sai nội dung dùng lại mã hoặc vượt dư trả 409. API không có thao tác sửa, xóa, hoàn tiền hoặc mở lại kỳ/quỹ.
 

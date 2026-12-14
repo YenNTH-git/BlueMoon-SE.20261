@@ -48,7 +48,7 @@ Bản hiện hành theo BRS FINAL 2.0. Xem [đối chiếu mã BRS](BRS_GAPS.md)
 - [Tài liệu bài tập](Tai%20lieu%20bai%20tap.pdf). Trang 6–8 nêu bối cảnh, 9–39 hướng dẫn vòng đời và quản lý dự án, 40–50 phân tích yêu cầu, 51–85 kiến trúc và giao diện, 86–95 xây dựng, 96–116 kiểm thử.
 - Xem [kiến trúc](ARCHITECTURE.md) để đối chiếu với template giảng viên.
 
-V1 phục vụ Ban quản trị và thủ quỹ. Phí dịch vụ và phí quản lý bắt buộc tính từ diện tích và đơn giá hiệu lực. Đợt đóng góp tự nguyện ghi số tiền thực nhận. Thống kê công nợ dùng các khoản bắt buộc. US25–27 giữ trạng thái “Won’t v1”. Các câu hỏi về giá thật, căn trống, quyền và dữ liệu cá nhân nằm trong [quyết định](DECISIONS.md).
+V1 phục vụ Ban quản trị và thủ quỹ. Phí dịch vụ và phí quản lý bắt buộc tính từ diện tích và đơn giá hiệu lực. Đợt đóng góp tự nguyện ghi số tiền thực nhận. Thống kê công nợ dùng các khoản bắt buộc. US25–27 giữ ưu tiên gốc “Won’t v1” trong backlog. Phần mở rộng của ba story đã triển khai theo yêu cầu ngày 13/12/2026, xem đầu tài liệu và [tiến độ](PROGRESS.md). Các câu hỏi về giá thật, căn trống, quyền và dữ liệu cá nhân nằm trong [quyết định](DECISIONS.md).
 
 ## Story và Backlog
 

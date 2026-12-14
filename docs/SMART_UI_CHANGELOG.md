@@ -1,5 +1,7 @@
 # BlueMoon Smart UI
 
+> Nhật ký lịch sử của Smart UI Preview, dữ liệu mô phỏng nhiều tòa. Từ V22 giao diện chính chỉ dùng tòa A. Các thay đổi sau đó nằm ở [tiến độ](PROGRESS.md).
+
 ## UI-S8 · Kiểm thử tích hợp frontend
 
 - Kiểm luồng liên vai trò, từ chối đăng ký, tòa phụ trách, giao dịch phí và góp, UUID gửi lại/phục hồi, in và CSV. Kiểm drawer, focus và tràn ngang trên năm chiều rộng. Mô phỏng tuần tự hóa thao tác ghi giữa các tab hỗ trợ Web Locks; phần cư trú preview giữ chế độ tra cứu và xuất dữ liệu mẫu khi được phép.

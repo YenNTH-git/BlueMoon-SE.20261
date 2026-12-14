@@ -115,22 +115,52 @@ Căn 1:N hộ theo thời gian, hộ 1:N cư dân, cư dân 1:N sự kiện. K�
 
 ```mermaid
 erDiagram
-  APARTMENTS ||--o{ HOUSEHOLDS : contains
-  HOUSEHOLDS ||--o{ RESIDENTS : includes
-  RESIDENTS ||--o{ RESIDENCY_EVENTS : records
-  FEE_TYPES ||--o{ FEE_RATES : prices
-  FEE_TYPES ||--o{ CAMPAIGNS : categorizes
-  BILLING_PERIODS ||--o{ CHARGES : generates
-  APARTMENTS ||--o{ CHARGES : receives
-  HOUSEHOLDS ||--o{ CHARGES : owes
-  FEE_TYPES ||--o{ CHARGES : categorizes
-  FEE_RATES ||--o{ CHARGES : prices
-  CHARGES o|--o{ PAYMENTS : receives
-  CAMPAIGNS o|--o{ PAYMENTS : receives
-  HOUSEHOLDS o|--o{ PAYMENTS : contributes
-  ACCOUNTS ||--o{ PAYMENTS : records
-  PAYMENTS ||--o| PAYMENT_REVERSALS : reverses
-  ACCOUNTS ||--o{ AUDIT_EVENTS : performs
+  BUILDINGS ||--o{ APARTMENTS : "building_id"
+  APARTMENTS ||--o| APARTMENT_CODE_HISTORY : "apartment_id (V22)"
+  APARTMENTS ||--o{ HOUSEHOLDS : "apartment_id"
+  HOUSEHOLDS ||--o{ RESIDENTS : "household_id"
+  HOUSEHOLDS |o--o| RESIDENTS : "head_resident_id"
+  RESIDENTS |o--o{ RESIDENTS : "relationship_head_id"
+  RESIDENTS ||--o{ RESIDENCY_EVENTS : "resident_id"
+  HOUSEHOLDS ||--o{ HOUSEHOLD_VEHICLES : "household_id (V18)"
+  RESIDENTS ||--o{ HOUSEHOLD_VEHICLES : "registered_head_id"
+  ACCOUNTS |o--o{ ACCOUNTS : "created_by"
+  BUILDINGS ||--o{ CASHIER_BUILDING_ASSIGNMENTS : "building_id"
+  BUILDINGS ||--o{ CASHIER_REGISTRATION_REQUESTS : "requested_building_id"
+  ACCOUNTS ||--o{ CASHIER_BUILDING_ASSIGNMENTS : "cashier_id / assigned_by / ended_by"
+  ACCOUNTS |o--o| CASHIER_REGISTRATION_REQUESTS : "account_id (trigger)"
+  ACCOUNTS |o--o{ CASHIER_REGISTRATION_REQUESTS : "reviewed_by"
+  CASHIER_REGISTRATION_REQUESTS |o--o{ CASHIER_BUILDING_ASSIGNMENTS : "registration_request_id"
+  ACCOUNTS ||--o| RESIDENT_PORTAL_ACCOUNTS : "account_id (V20)"
+  APARTMENTS ||--o| RESIDENT_PORTAL_ACCOUNTS : "apartment_id"
+  HOUSEHOLDS ||--o{ RESIDENT_PORTAL_ACCOUNTS : "household_id"
+  RESIDENTS ||--o{ RESIDENT_PORTAL_ACCOUNTS : "head_resident_id"
+  RESIDENT_PORTAL_ACCOUNTS ||--o{ RESIDENT_MEMBER_REQUESTS : "account_id"
+  RESIDENTS |o--o| RESIDENT_MEMBER_REQUESTS : "resident_id"
+  RESIDENT_PORTAL_ACCOUNTS ||--o{ RESIDENT_FEEDBACK : "account_id"
+  ACCOUNTS |o--o{ RESIDENT_MEMBER_REQUESTS : "reviewed_by"
+  ACCOUNTS |o--o{ RESIDENT_FEEDBACK : "reviewed_by"
+  FEE_TYPES ||--o{ FEE_RATES : "fee_type_id"
+  FEE_TYPES |o--o{ CAMPAIGNS : "fee_type_id"
+  ACCOUNTS |o--o{ FEE_RATES : "created_by"
+  ACCOUNTS |o--o{ BILLING_PERIODS : "finalized_by"
+  BILLING_PERIODS ||--o{ CHARGES : "period_id"
+  BILLING_PERIODS ||--o{ BILLING_GENERATION_ISSUES : "period_id"
+  APARTMENTS ||--o{ CHARGES : "apartment_id"
+  HOUSEHOLDS ||--o{ CHARGES : "household_id"
+  FEE_TYPES ||--o{ CHARGES : "fee_type_id"
+  FEE_RATES |o--o{ CHARGES : "fee_rate_id (NULL từ V19)"
+  CHARGES |o--o{ PAYMENTS : "charge_id"
+  CAMPAIGNS |o--o{ PAYMENTS : "campaign_id"
+  APARTMENTS |o--o{ PAYMENTS : "apartment_id"
+  HOUSEHOLDS |o--o{ PAYMENTS : "contribution_household_id"
+  ACCOUNTS ||--o{ PAYMENTS : "recorded_by"
+  ACCOUNTS ||--o{ PAYMENT_OPERATIONS : "owner_id"
+  PAYMENT_OPERATIONS ||--o| PAYMENTS : "operation_id, recorded_by"
+  PAYMENT_CODE_COUNTERS ||..o{ PAYMENTS : "short_code (trigger)"
+  PAYMENTS ||--o| PAYMENT_REVERSALS : "payment_id"
+  ACCOUNTS ||--o{ PAYMENT_REVERSALS : "reversed_by"
+  ACCOUNTS ||--o{ AUDIT_EVENTS : "actor_id"
 ```
 
 ## Migration bổ sung Sprint 1
