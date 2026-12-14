@@ -1,5 +1,12 @@
 # Tiến độ BlueMoon
 
+## 14/12/2026 · Đồng bộ tài liệu với V23
+
+- Rà soát tài liệu so với migration V1–V23, controller và `SecurityConfig` trên `main` tại `2d5889d`. Chỉ sửa tài liệu, không đổi code.
+- ERD trong DATABASE, README_DATABASE và SMART_DATABASE_DESIGN được vẽ lại từ khóa ngoại V1–V23, bổ sung `household_vehicles`, ba bảng cổng chủ hộ và `apartment_code_history`. API.md bổ sung 24 endpoint của xe, thu hộ, cổng chủ hộ và đăng ký thủ quỹ.
+- README và README_DATABASE trỏ demo, launcher và seed về V23. Ma trận quyền có thêm USER. REQUIREMENTS ghi US25–27 giữ ưu tiên gốc và phần mở rộng đã triển khai. Các báo cáo trước V22 có ghi chú lịch sử.
+- Kiểm tra liên kết nội bộ và anchor trong README và `docs/` đạt, trừ năm liên kết tới tài liệu gốc không đưa vào Git. Chưa render ERD bằng mermaid-cli. `tests/smart_db_smoke.py` vẫn khóa ở V17, để cập nhật riêng.
+
 ## 14/12/2026 · Số liệu tòa A theo đề
 
 - V23 lưu số liệu tòa A theo đề: ngã tư Văn Phú, khởi công 2021, hoàn thành 2023, khu đất 450 m², 30 tầng gồm 1 tầng kiot, 4 tầng đế, 24 tầng nhà ở và 1 tầng penthouse. `apartments.floor_zone` suy từ tầng. Trigger và API chặn căn hoặc tổng diện tích một tầng vượt 450 m². View `building_floor_usage` báo diện tích đã dùng theo tầng.
