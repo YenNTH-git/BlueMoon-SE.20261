@@ -137,7 +137,7 @@ Không sửa migration đã phát hành. Thay đổi schema mới dùng số phi
 
 ## 2. Cài đặt và chạy
 
-> **Cách nhanh:** Dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart` cho `bluemoon_smart_demo` V23 đã có dữ liệu. Launcher xác minh V23 rồi chạy với Flyway tắt. `.\scripts\New-BlueMoonDemo.ps1` dành cho việc dựng một demo riêng. Xem [README](../README.md#chạy-nhanh-một-lệnh).
+> **Cách nhanh:** Dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart` cho `bluemoon_smart_demo` V23 đã có dữ liệu. Launcher xác minh V23 rồi chạy với Flyway tắt. `.\scripts\New-BlueMoonDemo.ps1` dành cho việc dựng một demo riêng. Xem [README](../README.md#chạy-nhanh).
 
 ### Yêu cầu
 

@@ -1,6 +1,6 @@
 # BlueMoon
 
-Website quản lý chung cư của nhóm 23, Đại học Bách khoa Hà Nội. Bản BRS 2.0 dùng React, Spring Boot và MySQL. Quản trị viên quản lý cư trú, giá phí, kỳ thu, quỹ và tài khoản thủ quỹ. Thủ quỹ ghi từng lần thu, tra cứu lịch sử và in phiếu. Dashboard và báo cáo dùng dữ liệu lưu trong MySQL. Xem [đối chiếu BRS](docs/BRS_GAPS.md).
+Website quản lý chung cư của nhóm 23, Đại học Bách khoa Hà Nội. Bản BRS 2.0 dùng React, Spring Boot và MySQL. Quản trị viên quản lý cư trú, đăng ký xe, giá phí, kỳ thu, quỹ, tài khoản thủ quỹ và tài khoản chủ hộ. Thủ quỹ ghi từng lần thu, nhập khoản thu hộ điện, nước, internet, tra cứu lịch sử và in phiếu. Chủ hộ (role USER) xem căn, khoản phải đóng, giao dịch và gửi yêu cầu nhân khẩu hoặc phản ánh. Dữ liệu tòa A theo đề: khu đất 450 m², 30 tầng. Dashboard và báo cáo dùng dữ liệu lưu trong MySQL. Xem [đối chiếu BRS](docs/BRS_GAPS.md).
 
 ## Clone và chuẩn bị môi trường
 
@@ -17,7 +17,7 @@ Cài JDK 17, Node.js/npm, MySQL Server và MySQL CLI nếu các lệnh trên ch�
 
 Trong Windows PowerShell 5.1, đọc tài liệu tiếng Việt bằng `Get-Content README.md -Encoding UTF8`.
 
-## Chạy nhanh 
+## Chạy nhanh
 
 Yêu cầu: JDK 17+, Node.js, MySQL Server 8 đang chạy ở `127.0.0.1:3306`. Chạy từ thư mục gốc repo trong PowerShell.
 
@@ -36,14 +36,14 @@ Script tạo schema riêng `bluemoon_demo` cùng hai tài khoản MySQL có mậ
 .\scripts\Stop-BlueMoon.ps1 -Profile demo    # tắt
 ```
 
-**Schema Smart V22 đã có dữ liệu**. Chạy các lệnh sau từ thư mục gốc, chọn mặc định `127.0.0.1:3306/bluemoon_smart_demo`, `smart_app`, `smart_migrate`, backend 8080 và frontend 5173. Nhập mật khẩu của hai tài khoản MySQL qua dấu nhắc ẩn. Dùng tài khoản web ADMIN hoặc CASHIER đã có trong demo.
+**Schema Smart V23 đã có dữ liệu**. Chạy các lệnh sau từ thư mục gốc, chọn mặc định `127.0.0.1:3306/bluemoon_smart_demo`, `smart_app`, `smart_migrate`, backend 8080 và frontend 5173. Nhập mật khẩu của hai tài khoản MySQL qua dấu nhắc ẩn. Dùng tài khoản web ADMIN hoặc CASHIER đã có trong demo. Seed không tạo tài khoản USER, ADMIN cấp ở mục **Tài khoản chủ hộ**.
 
 ```powershell
 .\scripts\Start-BlueMoon.ps1 -Profile smart   # lần đầu hỏi mật khẩu và lưu cấu hình bằng DPAPI
 .\scripts\Stop-BlueMoon.ps1 -Profile smart
 ```
 
-Hồ sơ `smart` kiểm tra Flyway V22 đã thành công và khởi động với Flyway tắt. Với schema cũ hơn V22, sao lưu và khởi động backend một lần với Flyway bật trước khi chạy hồ sơ `smart`. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
+Hồ sơ `smart` kiểm tra Flyway V23 đã thành công và khởi động với Flyway tắt. Với schema cũ hơn V23, sao lưu và khởi động backend một lần với Flyway bật trước khi chạy hồ sơ `smart`. Để chỉ nhập lại cấu hình mà chưa khởi động, dùng `.\scripts\Start-BlueMoon.ps1 -Profile smart -ConfigureOnly`.
 
 **Với database của bạn** (`bluemoon_db`, đã tạo bằng mục Chuẩn bị MySQL local): chạy `.\scripts\Start-BlueMoon.ps1`. Lần đầu script hỏi schema, hai tài khoản MySQL và cổng. Lần đầu trên schema trống thì thêm `-BootstrapAdmin` để tạo ADMIN.
 
@@ -120,7 +120,7 @@ Spring Boot chạy Flyway khi khởi động trước khi kiểm tra schema Hibe
 
 ## Dữ liệu giả lập cho demo
 
-Cách nhanh nhất là `.\scripts\New-BlueMoonDemo.ps1` ở mục [Chạy nhanh](#chạy-nhanh-một-lệnh). Muốn nạp thủ công vào một schema demo V22 rỗng đã có ADMIN, làm theo [README_DATABASE](docs/README_DATABASE.md#bước-5-nạp-dữ-liệu-demo-tùy-chọn). Nội dung dữ liệu và các lớp bảo vệ chống chạy nhầm được mô tả ở [thiết kế database](docs/SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo). Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
+Cách nhanh nhất là `.\scripts\New-BlueMoonDemo.ps1` ở mục [Chạy nhanh](#chạy-nhanh). Muốn nạp thủ công vào một schema demo V23 rỗng đã có ADMIN, làm theo [README_DATABASE](docs/README_DATABASE.md#bước-5-nạp-dữ-liệu-demo-tùy-chọn). Nội dung dữ liệu và các lớp bảo vệ chống chạy nhầm được mô tả ở [thiết kế database](docs/SMART_DATABASE_DESIGN.md#11-dữ-liệu-demo). Chỉ dùng cho schema demo, không chạy trên dữ liệu thật.
 
 **Dữ liệu mẫu gửi xe.** Sau khi demo đã có dữ liệu nền và backend đã áp dụng V18, mở MySQL từ thư mục gốc repo bằng `mysql --default-character-set=utf8mb4 -h 127.0.0.1 -u root -p bluemoon_demo`. Trong dấu nhắc MySQL chạy:
 
@@ -133,7 +133,7 @@ Với tên schema demo khác, thay tên ở cả hai chỗ chọn và xác nhậ
 
 ## Nâng cấp dữ liệu BRS
 
-Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên V1–V5 và chạy tiếp V6–V11. Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
+Trước khi nâng cấp schema hiện dùng, dừng bản cũ, sao lưu và kiểm tra phục hồi vào schema riêng. Flyway giữ nguyên các migration đã áp dụng và chạy tiếp các bản còn thiếu tới V23. V22 gộp mọi căn về tòa A và đổi mã căn cần thiết, V23 chặn căn mới làm một tầng vượt 450 m². Xem [dữ liệu cũ và cách phục hồi](docs/DATABASE.md) để đối chiếu khoản đã lập, tổng tiền, căn cần rà soát và quỹ thiếu thông tin trước khi chuyển sang bản mới.
 
 ## Kiểm thử BRS
 
@@ -172,6 +172,10 @@ V19 tạo ba loại phí, chỉ phát sinh khoản phải thu khi CASHIER nhập
 Sau khi backend áp dụng V20, vào **Tài khoản chủ hộ → Cấp tài khoản** bằng ADMIN. Nhập mã căn đang có chủ hộ, tên đăng nhập, tên hiển thị và mật khẩu ban đầu. Mỗi căn có một tài khoản USER. Tài khoản này vào **Căn hộ**, **Hộ gia đình**, **Khoản phải đóng**, **Giao dịch**, **Đóng góp**, **Phản ánh** và **Tài khoản cá nhân**.
 
 ADMIN duyệt yêu cầu thêm người ở **Hộ gia đình và nhân khẩu → Chờ xác minh**, và xử lý phản ánh trong mục **Phản ánh**. Thử hai tài khoản trên schema riêng bằng `python tests/resident_portal_smoke.py http://127.0.0.1:18224` với biến môi trường kiểm thử như trên.
+
+### Tòa A và diện tích căn
+
+Từ V22 hệ thống chỉ có tòa A với tầng 1–30. Tầng 1 là kiot, tầng 2–5 là khối đế, tầng 6–29 là nhà ở và tầng 30 là penthouse. Khi ADMIN thêm hoặc sửa căn, diện tích mỗi căn tối đa 450 m² và tổng diện tích một tầng không vượt 450 m². Vượt mức thì máy chủ trả `FLOOR_AREA_EXCEEDS_SITE` kèm diện tích còn trống. Mã căn cũ trước V22 vẫn tra cứu được trong lịch sử giao dịch.
 
 ### Đăng ký thủ quỹ
 
