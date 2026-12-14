@@ -4,9 +4,9 @@ Chủ dự án đã duyệt hệ thống **Enterprise Management** với bề m�
 
 ## Quy ước Smart UI
 
-- Sidebar desktop và drawer mobile dùng cùng điều hướng theo vai trò. ADMIN có nhóm cư trú, thu phí và hệ thống. CASHIER đặt tra căn cùng các thao tác thu. “Tài khoản cá nhân” mở hồ sơ; các chức năng bảo mật nằm trong ngữ cảnh tài khoản và giữ đường dẫn hiện hành.
+- Sidebar desktop và drawer mobile dùng cùng điều hướng theo vai trò. ADMIN có nhóm cư trú, thu phí và hệ thống. CASHIER đặt tra căn cùng các thao tác thu. USER (chủ hộ) có Căn hộ, Hộ gia đình, Khoản phải đóng, Giao dịch, Đóng góp, Phản ánh và Tài khoản cá nhân. “Tài khoản cá nhân” mở hồ sơ; các chức năng bảo mật nằm trong ngữ cảnh tài khoản và giữ đường dẫn hiện hành.
 - Giữ logo, navy, banner mặt trăng, thẻ phân hệ, kiểu chữ, token và quy tắc in A4 đã duyệt. Các trang nghiệp vụ dùng lại panel, bảng cuộn có tên, thông báo trạng thái và dialog hiện hành.
-- Phạm vi tòa dùng cùng một mẫu bộ lọc trên các danh sách sau khi Backend cung cấp quyền. Một tòa hiển thị bằng văn bản; nhiều tòa dùng bộ chọn có nhãn. Tên và phạm vi số tổng hiển thị gần dữ liệu.
+- Phạm vi tòa dùng cùng một mẫu bộ lọc trên các danh sách sau khi Backend cung cấp quyền. Một tòa hiển thị bằng văn bản; nhiều tòa dùng bộ chọn có nhãn. Từ V22 hệ thống chỉ còn tòa A, nên giao diện chính hiển thị Tòa A bằng văn bản. Bộ chọn nhiều tòa chỉ còn trong Smart UI Preview. Tên và phạm vi số tổng hiển thị gần dữ liệu.
 - Hồ sơ căn ưu tiên thông tin nhận diện, cư trú và số dư ở đầu. Các mục chi tiết có trạng thái tải, rỗng và lỗi riêng; giữ ngữ cảnh căn và tab khi mở lại đường dẫn. Đổi tab bằng bàn phím, hiển thị focus rõ và chuyển focus về đích khi đổi route.
 - Dialog cho duyệt, từ chối, đổi phân công và chốt kỳ trình bày hành động, đối tượng và hệ quả. Trạng thái thành công dựa trên phản hồi máy chủ. Dữ liệu preview có nhãn mô phỏng và nằm ngoài production.
 - Smart UI Preview đặt nhãn mô phỏng trên mỗi màn và trên bản in/CSV mẫu. Bộ chọn tòa dùng cùng vị trí trên các màn nghiệp vụ. Dashboard thủ quỹ tách tổng công nợ theo phạm vi khỏi số thu do chính tài khoản ghi nhận trong ngày.
