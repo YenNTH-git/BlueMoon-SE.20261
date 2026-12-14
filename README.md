@@ -17,7 +17,7 @@ Cài JDK 17, Node.js/npm, MySQL Server và MySQL CLI nếu các lệnh trên ch�
 
 Trong Windows PowerShell 5.1, đọc tài liệu tiếng Việt bằng `Get-Content README.md -Encoding UTF8`.
 
-## Chạy nhanh (một lệnh)
+## Chạy nhanh 
 
 Yêu cầu: JDK 17+, Node.js, MySQL Server 8 đang chạy ở `127.0.0.1:3306`. Chạy từ thư mục gốc repo trong PowerShell.
 
